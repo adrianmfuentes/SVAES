@@ -28,7 +28,7 @@
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/build": "^22.1.1",
+    "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.1.6",
     "@hey-api/client-fetch": "^0.13.1",
