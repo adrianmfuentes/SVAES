@@ -12,7 +12,7 @@ dependencies = [
     "passlib[bcrypt]>=1.9.6",
     "bcrypt<5.2.0",
     "PyJWT>=2.15.1",
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
     "email-validator>=2.4.0",
     "pydantic-settings>=2.16.4",
     "slowapi>=0.1.10",
