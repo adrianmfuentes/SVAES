@@ -37,6 +37,7 @@ describe('LangToggleComponent', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     TestBed.resetTestingModule();
   });
 
@@ -50,6 +51,8 @@ describe('LangToggleComponent', () => {
   });
 
   it('should call setLang switching to other language', () => {
+    // El componente aplica el idioma tras una animación salvo con prefers-reduced-motion.
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
     component.setLang('en');
 
     expect(tsMock.loadTranslationsWithCache).toHaveBeenCalledWith('en');
