@@ -13,11 +13,16 @@ updates:
     schedule:
       interval: "weekly"
 
-  # Dockerfile de la API (python:3.12-slim)
+  # Dockerfile de la API (python:3.13-slim-trixie)
+  # Python se queda en 3.13: con 3.15 faltan wheels (cffi, bcrypt, pydantic-core...) y
+  # el build usa `uv sync --no-build`, así que rompe el deploy. Subir a mano cuando el lock tenga wheels.
   - package-ecosystem: "docker"
     directory: "/api"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
