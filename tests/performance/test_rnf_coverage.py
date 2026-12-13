@@ -774,8 +774,8 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
     Verifica que los casos de uso principales existen en el código fuente
     y que las reglas de verificación están definidas en rule_names.py.
     """
-    use_cases_dir = _API_SRC / "application" / "use_cases"
-    assert use_cases_dir.exists(), f"use_cases/ no encontrado en {_API_SRC}"
+    use_cases_dirs = list((_API_SRC / "features").glob("*/application/use_cases"))
+    assert use_cases_dirs, f"features/*/application/use_cases no encontrado en {_API_SRC}"
 
     # Key functional requirements → expected use case files
     rf_to_uc_map = {
@@ -790,10 +790,7 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
         "RF-09 (API Keys)": "manage_api_keys.py",
     }
 
-    all_uc_files = {f.name for f in use_cases_dir.rglob("*.py")}
-    all_uc_files.update(
-        f.name for f in (_API_SRC / "features").glob("*/application/use_cases/*.py")
-    )
+    all_uc_files = {f.name for d in use_cases_dirs for f in d.rglob("*.py")}
     missing_traces: list[str] = []
 
     for rf, uc_file in rf_to_uc_map.items():
