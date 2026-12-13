@@ -23,4 +23,7 @@ jobs:
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Con GITHUB_TOKEN el merge no dispara workflows de `push` (Sonar), y la validación de
+          # promoción a deploy exige ese análisis. AUTOMERGE_PAT va en los secretos de Dependabot
+          # (Settings > Secrets > Dependabot) con permisos de contents y pull-requests.
+          GH_TOKEN: ${{ secrets.AUTOMERGE_PAT || secrets.GITHUB_TOKEN }}
