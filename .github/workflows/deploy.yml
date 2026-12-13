@@ -52,7 +52,7 @@ jobs:
   build-and-push:
     needs: check-sonar-status
     name: Build and Push Images
-    runs-on: [self-hosted, ARM64, oracle-ampere]
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     permissions:
       contents: read
@@ -138,13 +138,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # Runner self-hosted persistente: evita que crezcan imágenes huérfanas y caché de build.
-      - name: Cleanup runner
-        if: always()
-        continue-on-error: true
-        run: |
-          docker image prune -f
-          docker builder prune -f --filter "until=168h"
 
   deploy:
     name: Deploy to Server
