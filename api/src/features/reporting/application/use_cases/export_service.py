@@ -41,7 +41,7 @@ class ExportService(IExportService):
         )
 
         await self._pdf_renderer.render(pdf_path, result, release, safe_lang)
-        _log.info("PDF exported: result_id=%s lang=%s path=%s", result_id, safe_lang, pdf_path)
+        _log.info("PDF exported: result_id=%s", result_id)
         return pdf_path
 
     async def export_project_results_to_csv(self, project_id: UUID) -> str:
