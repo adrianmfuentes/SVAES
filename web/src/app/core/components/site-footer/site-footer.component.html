@@ -2,7 +2,9 @@
   <div class="site-footer__panel">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
-        <img class="site-footer__logo" src="/images/logo/svaes-logo-ink.svg" alt="SVAES" width="140" height="51" />
+        <a routerLink="/" (click)="scrollToTopFromFooter($event)">
+          <img class="site-footer__logo" src="/images/logo/svaes-logo-ink.svg" alt="SVAES" width="140" height="51" />
+        </a>
         <p class="site-footer__tagline">{{ 'landing.footer_tagline' | t }}</p>
         <p class="site-footer__academic">{{ 'landing.footer_academic' | t }}</p>
       </div>

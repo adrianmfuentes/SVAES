@@ -1562,6 +1562,8 @@
   "landing.step_eval_desc": "Un motor escrito en Rust aplica las reglas en paralelo, según el perfil que elijas.",
   "landing.step_decide_title": "Decide",
   "landing.step_decide_desc": "Recibes un veredicto con la evidencia de cada regla. Puedes exportarlo a PDF o CSV, o pedirlo por API.",
+  "landing.academic_banner_label": "Proyecto académico",
+  "landing.academic_banner_text": "Trabajo Fin de Máster en Ingeniería Web, Universidad de Oviedo. Prototipo de investigación, no es un servicio comercial.",
   "landing.hero_secondary": "Ver cómo funciona",
   "landing.problem_p1": "Antes de publicar una versión, alguien revisa a mano que las tareas están cerradas, que cada commit apunta a una tarea y que la documentación existe. Esa lista se olvida, se hace con prisa y no deja rastro.",
   "landing.problem_p2": "SVAES la ejecuta contra las herramientas donde ya viven los datos y guarda, para cada regla, qué miró y por qué decidió lo que decidió.",

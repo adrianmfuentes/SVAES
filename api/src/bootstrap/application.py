@@ -36,6 +36,7 @@ from shared.infrastructure.config import Settings, get_settings
 from shared.infrastructure.logger import _configure_root_logger, get_logger
 from features.identity.container import close_jwt_handler, get_jwt_handler
 from bootstrap.seed import seed_admin_user, seed_system_profile
+from bootstrap.seed_demo import seed_demo_data
 
 from shared.domain.exceptions import (
     EntityNotFoundError,
@@ -60,6 +61,7 @@ async def lifespan(app: FastAPI):
     _log.info("Database migrations applied")
     await seed_admin_user(settings)
     await seed_system_profile()
+    await seed_demo_data(settings)
     from sqlalchemy import text
     from shared.infrastructure.database.get_async_session import AsyncSessionLocal, engine
 

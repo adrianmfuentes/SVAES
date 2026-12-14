@@ -52,6 +52,13 @@ export class SiteFooterComponent {
     main?.focus({ preventScroll: true });
   }
 
+  /**
+   * Scroll to the top of the page when clicking on the logo in footer
+   */
+  scrollToTopFromFooter(event: Event): void {
+    this.scrollToTop(event);
+  }
+
   openFeedback(): void {
     this.showFeedback.set(true);
     document.body.style.overflow = 'hidden';

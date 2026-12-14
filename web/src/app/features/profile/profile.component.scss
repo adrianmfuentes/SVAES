@@ -333,6 +333,35 @@
       border-color: var(--verdict-invalid-border);
     }
 
+    .delete-account-card,
+    .export-data-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-info-card,
+    .change-password-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-info-card form,
+    .change-password-card form {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .profile-info-card .form-footer,
+    .change-password-card .form-footer {
+      margin-top: auto;
+    }
+
+    .delete-account-card .form-footer,
+    .export-data-card .form-footer {
+      margin-top: auto !important;
+    }
+
     .delete-account-desc {
       font-size: 0.8125rem;
       color: var(--muted);

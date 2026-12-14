@@ -1562,6 +1562,8 @@
   "landing.step_eval_desc": "An engine written in Rust applies the rules in parallel, following the profile you choose.",
   "landing.step_decide_title": "Decide",
   "landing.step_decide_desc": "You get a verdict with the evidence behind each rule. Export it to PDF or CSV, or request it through the API.",
+  "landing.academic_banner_label": "Academic project",
+  "landing.academic_banner_text": "Master's Thesis in Web Engineering, University of Oviedo. Research prototype, not a commercial service.",
   "landing.hero_secondary": "See how it works",
   "landing.problem_p1": "Before a release goes out, someone checks by hand that tasks are closed, that every commit points to a task and that the documentation exists. That list gets forgotten, gets rushed and leaves no trace.",
   "landing.problem_p2": "SVAES runs it against the tools where the data already lives and keeps, for each rule, what it looked at and why it decided what it decided.",

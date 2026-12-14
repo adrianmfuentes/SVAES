@@ -141,36 +141,57 @@
     }
   }
 
-  // Body: heading on the left, the form pushed to the right edge.
+  // Body: one card, intro on the left and the form on the right, centred in the free space.
   .auth__main {
+    @include glass.paper;
+
     display: grid;
-    flex: 1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-    gap: clamp(1rem, 4vw, 4rem);
-    align-items: center;
-    max-width: var(--max);
-    width: 100%;
-    margin-inline: auto;
-    padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+    flex: 0 1 auto;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: stretch;
+    max-width: 62rem;
+    width: calc(100% - 2 * var(--gutter));
+    margin: auto;
+    padding: 0;
   }
 
   .auth__intro,
   .auth__panel {
-    @include glass.paper;
-
     min-width: 0;
-    padding: clamp(1rem, 3vw, 2.5rem);
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+  }
+
+  .auth__intro {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
   }
 
   .auth__intro h1 {
-    max-width: 12ch;
-    font-size: clamp(2.5rem, 5.2vw, 4.75rem);
-    line-height: 0.98;
+    max-width: 18ch;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
   }
 
-  .auth__intro p {
-    max-width: 38ch;
-    margin-top: 1.5rem;
+  // Academic notice pinned to the bottom of the intro panel.
+  .auth__academic {
+    max-width: 44ch;
+    margin-top: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--fg-2);
+    font-size: 0.875rem;
+
+    strong {
+      color: var(--fg);
+    }
+  }
+
+  .auth__intro > p:not(.auth__academic) {
+    max-width: 46ch;
+    margin: 1rem 0 1.5rem;
     color: var(--fg-2);
     text-wrap: pretty;
   }
@@ -406,13 +427,16 @@
   @media (max-width: 880px) {
     .auth__main {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-      align-items: start;
+      margin-block: 1rem;
+    }
+
+    .auth__intro {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
     }
 
     .auth__intro h1 {
-      max-width: 14ch;
-      font-size: clamp(2.25rem, 9vw, 3.75rem);
+      font-size: clamp(1.75rem, 7vw, 2.25rem);
     }
   }
 
