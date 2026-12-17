@@ -12,7 +12,7 @@
       <div *ngIf="!loading()" class="profile-grid">
 
         <!-- Profile info card -->
-        <div class="card">
+        <div class="card profile-info-card">
           <h2 class="card-title">{{ 'profile_page.info' | t }}</h2>
 
           <div class="field-readonly">
@@ -107,7 +107,7 @@
         </div>
 
         <!-- Password card -->
-        <div class="card">
+        <div class="card change-password-card">
           <h2 class="card-title">{{ 'profile_page.change_password' | t }}</h2>
 
           <form [formGroup]="pwForm" (ngSubmit)="savePassword()">

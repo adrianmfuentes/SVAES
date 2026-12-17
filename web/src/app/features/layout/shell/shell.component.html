@@ -1,152 +1,52 @@
 <div class="app-layout">
   <a class="skip-link" href="#main-content">{{ 'a11y.skip_to_main' | t }}</a>
 
-  <button class="sidebar-overlay" [class.is-open]="sidebarOpen" (click)="closeSidebar()" (keydown.escape)="closeSidebar()" aria-label="Close sidebar"></button>
-
+  <button
+    type="button"
+    class="sidebar-overlay"
+    [class.is-open]="sidebarOpen"
+    tabindex="-1"
+    aria-hidden="true"
+    (click)="closeSidebar()"
+  ></button>
   <aside class="sidebar" id="sidebar" [class.is-open]="sidebarOpen">
     <div class="sidebar-brand">
-      <a routerLink="/" class="sidebar-logo" aria-label="SVAES"><img class="brand-logo brand-logo--sm" src="/images/logo/svaes-logo.svg" alt="" width="88" height="32" /></a>
-    </div>
-
-    <nav class="sidebar-nav" *ngIf="isAdmin" [attr.aria-label]="'shell.nav_admin_label' | t" (click)="closeSidebar()" (keydown.enter)="closeSidebar()">
-      <div class="nav-section">{{ 'shell.nav_system' | t }}</div>
-
-      <a
-        routerLink="/app/system"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_overview' | t }}
+      <a routerLink="/" class="sidebar-logo" [attr.aria-label]="'shell.sidebar_logo' | t">
+        <img class="sidebar-logo__img" src="/images/logo/svaes-logo-moon.svg" alt="" width="140" height="51" />
       </a>
-
-      <div class="nav-section">{{ 'shell.nav_management' | t }}</div>
-
-      <a
-        routerLink="/app/admin"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_administration' | t }}
-      </a>
-
-      <a
-        routerLink="/app/logs"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_logs' | t }}
-      </a>
-
-      <div class="nav-section">{{ 'shell.nav_account' | t }}</div>
-
-      <a
-        routerLink="/app/profile"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_my_profile' | t }}
-      </a>
-    </nav>
-
-    <nav class="sidebar-nav" *ngIf="!isAdmin" [attr.aria-label]="'shell.nav_user_label' | t" (click)="closeSidebar()" (keydown.enter)="closeSidebar()">
-      <div class="nav-section">{{ 'shell.nav_main' | t }}</div>
-
-      <a
-        routerLink="/app/dashboard"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_dashboard' | t }}
-      </a>
-
-      <a
-        routerLink="/app/releases"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_releases' | t }}
-      </a>
-
-      <div class="nav-section">{{ 'shell.nav_configuration' | t }}</div>
-
-      <a
-        routerLink="/app/projects"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_projects' | t }}
-      </a>
-
-      <a
-        *ngIf="isManager"
-        routerLink="/app/org-settings"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_org_settings' | t }}
-      </a>
-
-      <a
-        routerLink="/app/connectors"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_connectors' | t }}
-      </a>
-
-      <a
-        routerLink="/app/profiles"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_profiles' | t }}
-      </a>
-
-      <a
-        *ngIf="isManager"
-        routerLink="/app/notification-channels"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_notification_channels' | t }}
-      </a>
-
-      <div class="nav-section">{{ 'shell.nav_account' | t }}</div>
-
-      <a
-        routerLink="/app/profile"
-        routerLinkActive="nav-item-active"
-        [routerLinkActiveOptions]="{ exact: false }"
-        class="nav-item"
-      >
-        {{ 'shell.nav_my_profile' | t }}
-      </a>
-    </nav>
-
-    <div class="sidebar-footer">
-      <div class="lang-switcher">
-        <app-lang-toggle theme="dark" />
-      </div>
-      <button class="sidebar-logout" (click)="logout()">
-        {{ 'shell.logout' | t }}
+      <button type="button" class="sidebar-close" (click)="closeSidebar()" [attr.aria-label]="'shell.close_nav' | t">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+        </svg>
       </button>
     </div>
+    <nav class="sidebar-nav" [attr.aria-label]="(isAdmin ? 'shell.nav_admin_label' : 'shell.nav_user_label') | t" (click)="closeSidebar()">
+      @for (group of navGroups; track group.id) {
+        <section class="nav-group" [attr.aria-labelledby]="'nav-group-' + group.id">
+          <h2 class="nav-section" [id]="'nav-group-' + group.id">{{ group.labelKey | t }}</h2>
+          <ul class="nav-list">
+            @for (item of group.items; track item.path) {
+              <li>
+                <a
+                  class="nav-item"
+                  [routerLink]="item.path"
+                  routerLinkActive="nav-item-active"
+                  ariaCurrentWhenActive="page"
+                >{{ item.labelKey | t }}</a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </nav>
+    <div class="sidebar-footer">
+      <app-lang-toggle theme="dark" />
+      <button type="button" class="sidebar-logout" (click)="logout()">{{ 'shell.logout' | t }}</button>
+    </div>
   </aside>
-
-  <main class="main-content" id="main-content" tabindex="-1">
+  <div class="main-content">
     <header class="topbar">
-      <button class="hamburger" (click)="toggleSidebar()"
+      <button #hamburger type="button" class="hamburger" (click)="toggleSidebar()"
               [attr.aria-label]="'shell.toggle_nav' | t"
               [attr.aria-expanded]="sidebarOpen"
               aria-controls="sidebar">
@@ -193,10 +93,10 @@
         <span class="topbar-role">{{ roleLabel }}</span>
       </div>
     </header>
-    <div class="content-inner">
+    <main class="content-inner" id="main-content" tabindex="-1">
       <router-outlet></router-outlet>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <app-toast></app-toast>
 </div>

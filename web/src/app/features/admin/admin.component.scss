@@ -12,7 +12,7 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 2.25rem;
+      font-size: var(--fs-2xl);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -22,7 +22,7 @@
 
     .page-badge {
       font-family: var(--font-mono);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.04em;
       color: var(--verdict-warning);
@@ -42,7 +42,7 @@
     .admin-tab,
     .ar-status-tab {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -82,7 +82,7 @@
 
     .tab-title {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: var(--fs-xl);
       font-weight: 600;
       line-height: 1.2;
       letter-spacing: -0.01em;
@@ -91,7 +91,7 @@
     }
 
     .data-table th {
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -118,7 +118,7 @@
 
     .mono-cell {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
     }
 
@@ -126,7 +126,7 @@
       display: inline-flex;
       align-items: center;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -149,7 +149,7 @@
 
     .type-chip {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       background: var(--paper-secondary);
       border: 0.0625rem solid var(--border);
@@ -159,7 +159,7 @@
 
     .role-select {
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       background: var(--paper);
       border: 0.0625rem solid var(--border-strong);
@@ -171,14 +171,14 @@
 
     .role-text {
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       font-weight: 500;
     }
 
     .tab-meta {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 500;
       letter-spacing: 0.04em;
       color: var(--verdict-unevaluated);
@@ -213,7 +213,7 @@
       border: 0.0625rem solid var(--verdict-invalid-border);
       border-radius: var(--rounded-md);
       padding: var(--spacing-sm) var(--spacing-md);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       margin-bottom: var(--spacing-md);
     }
 
@@ -241,14 +241,14 @@
     }
 
     .modal-title {
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       line-height: 1.4;
       margin: 0;
     }
 
     .modal-close {
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       color: var(--muted);
       background: none;
       border: none;
@@ -273,7 +273,7 @@
     .form-group label {
       display: block;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -293,7 +293,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 0.75rem;
       font-family: var(--font-sans);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       outline: none;
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -307,7 +307,7 @@
     }
 
     .field-hint {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       margin-top: var(--spacing-xs);
     }
@@ -318,7 +318,7 @@
 
     .role-fixed {
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--verdict-warning);
     }
@@ -327,7 +327,7 @@
       display: inline-flex;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 0.625rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.04em;
       color: var(--muted);
@@ -357,14 +357,14 @@
     .info-body { flex: 1; }
 
     .info-title {
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--ink);
       margin-bottom: var(--spacing-sm);
     }
 
     .info-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       line-height: 1.65;
       margin: 0 0 var(--spacing-sm);
@@ -411,14 +411,14 @@
     @media (max-width: 48rem) {
       .page-header { flex-wrap: wrap; gap: var(--spacing-sm); }
 
-      .page-title { font-size: 1.75rem; }
+      .page-title { font-size: var(--fs-2xl); }
 
       .admin-tabs { overflow-x: auto; white-space: nowrap; }
 
       .admin-tab,
       .ar-status-tab {
         padding: var(--spacing-sm) var(--spacing-sm);
-        font-size: 0.625rem;
+        font-size: var(--fs-xs);
         min-height: 2.5rem;
       }
 
@@ -474,7 +474,7 @@
       .data-table td::before {
         content: attr(data-label);
         font-family: var(--font-sans);
-        font-size: 0.6875rem;
+        font-size: var(--fs-xs);
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -514,10 +514,10 @@
       .form-group textarea {
         padding: 0.625rem 0.75rem;
         min-height: 2.75rem;
-        font-size: 0.875rem;
+        font-size: var(--fs-sm);
       }
 
-      .form-group label { font-size: 0.625rem; }
+      .form-group label { font-size: var(--fs-xs); }
 
       .info-panel {
         flex-direction: column;
@@ -530,6 +530,6 @@
         white-space: nowrap;
       }
 
-      .tab-title { font-size: 1.25rem; }
+      .tab-title { font-size: var(--fs-lg); }
     }
   

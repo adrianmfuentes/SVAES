@@ -8,7 +8,7 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 2.25rem;
+      font-size: var(--fs-2xl);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -25,7 +25,7 @@
 
     .card-title {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: var(--fs-xl);
       font-weight: 600;
       line-height: 1.2;
       letter-spacing: -0.01em;
@@ -41,7 +41,7 @@
 
     .field-label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -50,12 +50,12 @@
     }
 
     .field-value {
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       color: var(--ink);
     }
 
     .field-hint {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       margin-top: 0.125rem;
     }
@@ -63,7 +63,7 @@
     .form-group label {
       display: block;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -79,7 +79,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 0.75rem;
       font-family: var(--font-sans);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       outline: none;
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
       box-sizing: border-box;
@@ -92,7 +92,7 @@
     }
 
     .field-error {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--verdict-invalid);
       margin-top: var(--spacing-xs);
     }
@@ -103,7 +103,7 @@
       border: 0.0625rem solid var(--verdict-invalid-border);
       border-radius: var(--rounded-md);
       padding: var(--spacing-sm) var(--spacing-md);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       margin-bottom: var(--spacing-md);
     }
 
@@ -118,7 +118,7 @@
     }
 
     .save-confirm {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--verdict-valid);
     }
 
@@ -148,7 +148,7 @@
       border: 0.0625rem solid var(--verdict-valid-border, #bbf7d0);
       border-radius: var(--rounded-md);
       padding: var(--spacing-sm) var(--spacing-md);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       margin-bottom: var(--spacing-md);
     }
 
@@ -165,7 +165,7 @@
     }
 
     .new-key-label {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--verdict-valid);
       margin-bottom: var(--spacing-sm);
@@ -179,7 +179,7 @@
 
     .new-key-value {
       font-family: var(--font-mono);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       background: var(--surface-raised);
       border: 0.0625rem solid var(--border);
@@ -191,7 +191,7 @@
 
     .btn-copy {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -221,7 +221,7 @@
 
     .data-table th {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -233,7 +233,7 @@
     }
 
     .data-table td {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       padding: var(--spacing-sm) var(--spacing-md);
       border-bottom: 0.0625rem solid var(--border);
@@ -249,13 +249,13 @@
 
     .mono-sm {
       font-family: var(--font-mono);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
     }
 
     .btn-danger-sm {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -279,7 +279,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 1.125rem;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -292,7 +292,7 @@
 
     .btn-ghost {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -317,7 +317,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 1.125rem;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -333,8 +333,37 @@
       border-color: var(--verdict-invalid-border);
     }
 
+    .delete-account-card,
+    .export-data-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-info-card,
+    .change-password-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-info-card form,
+    .change-password-card form {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .profile-info-card .form-footer,
+    .change-password-card .form-footer {
+      margin-top: auto;
+    }
+
+    .delete-account-card .form-footer,
+    .export-data-card .form-footer {
+      margin-top: auto !important;
+    }
+
     .delete-account-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       margin: 0 0 var(--spacing-sm);
       line-height: 1.5;
@@ -345,7 +374,7 @@
     }
 
     .export-data-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       margin: 0 0 var(--spacing-sm);
       line-height: 1.5;
@@ -380,14 +409,14 @@
     }
 
     .modal-title {
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       line-height: 1.4;
       margin: 0;
     }
 
     .modal-close {
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       color: var(--muted);
       background: none;
       border: none;
@@ -411,7 +440,7 @@
 
     .modal-body-text {
       font-family: var(--font-sans);
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       line-height: 1.65;
       margin: 0 0 var(--spacing-md);
@@ -427,13 +456,13 @@
       border: 0.0625rem solid var(--verdict-invalid-border);
       border-radius: var(--rounded-md);
       padding: var(--spacing-sm) var(--spacing-md);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
     }
 
     .error-sm { margin-bottom: 0; margin-top: var(--spacing-sm); }
 
     .empty-keys {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       padding: var(--spacing-md) 0;
     }
@@ -446,7 +475,7 @@
 
     .key-form-title {
       font-family: var(--font-sans);
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--ink);
       margin: 0 0 var(--spacing-md);
@@ -464,13 +493,13 @@
     .required-star {
       color: var(--verdict-invalid);
       margin-left: 0.25rem;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
     }
 
     .badge-2fa {
       display: inline-block;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -497,7 +526,7 @@
     }
 
     .totp-instructions {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       margin: 0 0 var(--spacing-md);
       line-height: 1.5;
@@ -527,7 +556,7 @@
 
     .totp-secret-label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -536,7 +565,7 @@
 
     .totp-secret {
       font-family: var(--font-mono);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       background: var(--paper-secondary);
       border: 0.0625rem solid var(--border);
@@ -554,7 +583,7 @@
     }
 
     .notif-prefs-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       margin: 0 0 var(--spacing-md);
       line-height: 1.5;
@@ -588,13 +617,13 @@
     }
 
     .toggle-label-title {
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       font-weight: 500;
     }
 
     .toggle-label-desc {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
     }
 
@@ -631,7 +660,7 @@
     }
 
     @media (max-width: 48rem) {
-      .page-title { font-size: 1.75rem; }
+      .page-title { font-size: var(--fs-2xl); }
 
       .key-form-row { flex-direction: column; }
 
@@ -644,10 +673,10 @@
       .form-group input {
         padding: 0.625rem 0.75rem;
         min-height: 2.75rem;
-        font-size: 0.875rem;
+        font-size: var(--fs-sm);
       }
 
-      .form-group label { font-size: 0.625rem; }
+      .form-group label { font-size: var(--fs-xs); }
 
       .form-footer {
         flex-direction: column-reverse;
@@ -665,7 +694,7 @@
       }
 
       .card { padding: var(--spacing-md); }
-      .card-title { font-size: 1.25rem; margin-bottom: var(--spacing-md); }
+      .card-title { font-size: var(--fs-lg); margin-bottom: var(--spacing-md); }
 
       .totp-qr { width: 9rem; height: 9rem; }
 
@@ -677,7 +706,7 @@
       }
 
       .modal-header { margin-bottom: var(--spacing-md); }
-      .modal-title { font-size: 0.9375rem; }
+      .modal-title { font-size: var(--fs-base); }
 
       .modal-footer {
         flex-direction: column-reverse;
@@ -695,6 +724,6 @@
         min-height: 2.75rem;
       }
 
-      .modal-body-text { font-size: 0.8125rem; }
+      .modal-body-text { font-size: var(--fs-sm); }
     }
   

@@ -1,159 +1,172 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartData, ChartOptions, TooltipItem } from 'chart.js';
+import { Component, ElementRef, Input, OnChanges, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { TemporalPoint } from '../../services/dashboard.service';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../../core/i18n/translation.service';
+import { credibleInterval, probAboveTarget } from '../../stats';
 
-type GradientStop = [number, string];
-
-function makeGradient(ctx: CanvasRenderingContext2D, top: number, bottom: number, stops: GradientStop[]): CanvasGradient {
-  const g = ctx.createLinearGradient(0, top, 0, bottom);
-  stops.forEach(([offset, color]) => g.addColorStop(offset, color));
-  return g;
+export interface ChartPoint {
+  readonly date: string;
+  /** Verifications that day, split by verdict. */
+  readonly n: number;
+  readonly valid: number;
+  readonly warnings: number;
+  readonly invalid: number;
+  /** Verifications and valid ones accumulated up to and including this day. */
+  readonly cumN: number;
+  readonly cumValid: number;
+  /** Observed cumulative pass rate and its 95 % credible interval, in percent. */
+  readonly rate: number;
+  readonly lo: number;
+  readonly hi: number;
+  /** Probability, in percent, that the true rate is at or above the target. */
+  readonly prob: number;
+  /** Horizontal position in percent, proportional to the calendar date. */
+  readonly x: number;
+  readonly label: string;
+  readonly summary: string;
 }
 
-function gradientFill(stops: GradientStop[]) {
-  return (context: { chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } } }) => {
-    const { ctx, chartArea } = context.chart;
-    if (!chartArea) return 'transparent';
-    return makeGradient(ctx, chartArea.top, chartArea.bottom, stops);
-  };
-}
+/** Plot margins, in percent of the width, so the first and last marks are not cut off. */
+const X_MIN = 5;
+const X_MAX = 95;
+/** Minimum horizontal gap between two date labels, in percent. */
+const LABEL_GAP = 14;
 
+const DAY = 86_400_000;
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+
+/**
+ * Pass rate over time, drawn the way a statistician would report it. Each day is a handful of
+ * verifications, so a daily percentage would swing between 0 and 100 on one sample. Instead the top
+ * panel shows the cumulative pass rate with its 95 % Bayesian credible interval, which is valid for
+ * any sample size and narrows as evidence accumulates. The middle panel shows the probability that
+ * the true rate clears the 80 % target, the quantity the decision actually depends on. The bottom
+ * panel shows the sample size behind both, verifications per day split by verdict, on the same calendar-scaled axis (days with no
+ * verifications leave a visible gap instead of being squeezed out).
+ */
 @Component({
   selector: 'app-success-rate-chart',
   standalone: true,
-  imports: [BaseChartDirective, TranslatePipe],
+  imports: [DecimalPipe, TranslatePipe],
   templateUrl: './success-rate-chart.component.html',
-  styleUrls: ['./success-rate-chart.component.scss'],
+  styleUrl: './success-rate-chart.component.scss',
 })
 export class SuccessRateChartComponent implements OnChanges {
   private readonly ts = inject(TranslationService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   @Input() data: TemporalPoint[] = [];
   @Input() loading = false;
   @Input() error: string | null = null;
 
-  chartData: ChartData<'line'> = { labels: [], datasets: [] };
+  points: ChartPoint[] = [];
+  /** Largest daily sample, the scale of the bottom panel. */
+  maxN = 0;
+  /** Index of the point whose figures the readout shows; the latest by default. */
+  active = 0;
+  /** Polyline through the cumulative rates, in the 0-100 box of the top panel. */
+  line = '';
 
-  chartOptions: ChartOptions<'line'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: { duration: 700, easing: 'easeInOutQuart' },
-    interaction: { mode: 'index', intersect: false },
-    plugins: {
-      legend: {
-        display: true,
-        position: 'bottom',
-        labels: {
-          font: { family: 'IBM Plex Sans', size: 11, weight: 500 },
-          color: '#7A7670',
-          usePointStyle: true,
-          pointStyle: 'line',
-          pointStyleWidth: 20,
-          padding: 20,
-          boxHeight: 2,
-        },
-      },
-      tooltip: {
-        enabled: true,
-        backgroundColor: 'rgba(30,27,22,0.88)',
-        titleColor: '#F5F2ED',
-        bodyColor: '#C8C3BB',
-        borderColor: 'rgba(255,255,255,0.08)',
-        borderWidth: 1,
-        padding: { x: 14, y: 10 },
-        cornerRadius: 8,
-        titleFont: { family: 'IBM Plex Sans', size: 11 },
-        bodyFont: { family: 'IBM Plex Sans', size: 12 },
-        callbacks: {
-          label: (item: TooltipItem<'line'>) =>
-            `  ${item.dataset.label}  ${(item.raw as number).toFixed(1)}%`,
-        },
-      },
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        ticks: {
-          font: { family: 'IBM Plex Sans', size: 11 },
-          color: '#9E9890',
-          maxRotation: 30,
-          maxTicksLimit: 8,
-        },
-        border: { display: false },
-      },
-      y: {
-        min: 0,
-        max: 100,
-        grid: {
-          color: 'rgba(180,170,158,0.18)',
-          lineWidth: 1,
-        },
-        ticks: {
-          font: { family: 'IBM Plex Sans', size: 11 },
-          color: '#9E9890',
-          callback: (v) => `${v}%`,
-          stepSize: 25,
-          maxTicksLimit: 5,
-        },
-        border: { display: false, dash: [4, 4] },
-      },
-    },
-  };
+  readonly thresholds = [0, 50, 80, 100] as const;
+  readonly probTicks = [0, 50, 95] as const;
+  /** Probability line through the middle panel. */
+  probLine = '';
 
   ngOnChanges(): void {
-    if (!this.data?.length) return;
+    const days = [...this.data].sort((a, b) => a.date.localeCompare(b.date));
+    const times = days.map((d) => Date.parse(d.date + 'T00:00:00Z'));
+    const t0 = times[0] ?? 0;
+    const span = (times.at(-1) ?? 0) - t0;
 
-    const pct = (n: number, total: number) => (total > 0 ? (n / total) * 100 : 0);
-    const single = this.data.length === 1;
-
-    const buildDataset = (
-      verdictKey: 'valid' | 'with_warnings' | 'invalid',
-      labelKey: string,
-      color: string,
-      gradStops: GradientStop[],
-      borderDash: number[],
-    ) => ({
-      label: this.ts.translateInstant(labelKey),
-      data: this.data.map((d) => pct(d[verdictKey], d.valid + d.with_warnings + d.invalid)),
-      borderColor: color,
-      backgroundColor: single ? color + '33' : gradientFill(gradStops) as unknown as string,
-      fill: true,
-      tension: 0.45,
-      borderWidth: 2.5,
-      borderDash,
-      pointRadius: single ? 5 : 0,
-      pointHoverRadius: 6,
-      pointHitRadius: 24,
-      pointBackgroundColor: color,
-      pointBorderColor: '#fff',
-      pointBorderWidth: 2,
+    let cumN = 0;
+    let cumValid = 0;
+    let lastLabelX = -Infinity;
+    this.points = days.map((d, i) => {
+      const n = d.valid + d.with_warnings + d.invalid;
+      cumN += n;
+      cumValid += d.valid;
+      const ci = credibleInterval(cumValid, cumN);
+      const rate = cumN ? (cumValid / cumN) * 100 : 0;
+      const x = span > 0 ? X_MIN + ((times[i] - t0) / span) * (X_MAX - X_MIN) : 50;
+      const showLabel = x - lastLabelX >= LABEL_GAP || i === 0;
+      if (showLabel) lastLabelX = x;
+      return {
+        date: d.date,
+        n,
+        valid: d.valid,
+        warnings: d.with_warnings,
+        invalid: d.invalid,
+        cumN,
+        cumValid,
+        rate: round1(rate),
+        lo: round1(ci.lo),
+        hi: round1(ci.hi),
+        prob: round1(probAboveTarget(cumValid, cumN)),
+        x,
+        label: showLabel ? d.date.slice(5) : '',
+        summary: '',
+      };
     });
+    // The final date is always labelled; drop the previous label if it would collide with it.
+    const last = this.points.at(-1);
+    if (last && !last.label) {
+      const prev = [...this.points].reverse().find((p) => p.label);
+      const collides = prev && last.x - prev.x < LABEL_GAP;
+      this.points = this.points.map((p) => {
+        if (p === last) return { ...p, label: p.date.slice(5) };
+        if (collides && p === prev) return { ...p, label: '' };
+        return p;
+      });
+    }
+    this.points = this.points.map((p) => ({ ...p, summary: this.summarise(p) }));
+    this.probLine = this.points.map((p) => `${p.x},${100 - p.prob}`).join(' ');
+    this.maxN = Math.max(0, ...this.points.map((p) => p.n));
+    this.line = this.points.map((p) => `${p.x},${100 - p.rate}`).join(' ');
+    this.active = Math.max(0, this.points.length - 1);
+  }
 
-    this.chartData = {
-      labels: this.data.map((d) => d.date),
-      datasets: [
-        // Solid line: valid
-        buildDataset('valid', 'verdict.VALID', '#27AE60', [
-          [0, 'rgba(39,174,96,0.22)'],
-          [0.6, 'rgba(39,174,96,0.06)'],
-          [1, 'rgba(39,174,96,0.0)'],
-        ], []),
-        // Dash-dot line: with warnings
-        buildDataset('with_warnings', 'verdict.VALID_WITH_WARNINGS', '#E0991A', [
-          [0, 'rgba(224,153,26,0.16)'],
-          [0.6, 'rgba(224,153,26,0.04)'],
-          [1, 'rgba(224,153,26,0.0)'],
-        ], [8, 4, 2, 4]),
-        // Dashed line: invalid
-        buildDataset('invalid', 'verdict.INVALID', '#D94F3D', [
-          [0, 'rgba(217,79,61,0.16)'],
-          [0.6, 'rgba(217,79,61,0.04)'],
-          [1, 'rgba(217,79,61,0.0)'],
-        ], [6, 4]),
-      ],
-    };
+  /** Calendar days between the first and last verification, for the header. */
+  get spanDays(): number {
+    if (this.points.length < 2) return 1;
+    const a = Date.parse(this.points[0].date + 'T00:00:00Z');
+    const b = Date.parse(this.points[this.points.length - 1].date + 'T00:00:00Z');
+    return Math.round((b - a) / DAY) + 1;
+  }
+
+  get current(): ChartPoint | null {
+    return this.points[this.active] ?? null;
+  }
+
+  select(i: number): void {
+    this.active = i;
+  }
+
+  /** Arrow keys move between days; only the active day is in the tab order. */
+  onKeydown(event: KeyboardEvent): void {
+    const last = this.points.length - 1;
+    const next =
+      event.key === 'ArrowRight' ? Math.min(last, this.active + 1)
+      : event.key === 'ArrowLeft' ? Math.max(0, this.active - 1)
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? last
+      : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    this.active = next;
+    this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.hit')[next]?.focus();
+  }
+
+  private summarise(p: ChartPoint): string {
+    const t = (key: string, params?: Record<string, string | number>): string => this.ts.translateInstant(key, params);
+    return t('dashboard.chart_readout', {
+      date: p.date,
+      n: p.n,
+      total: p.cumN,
+      rate: p.rate,
+      lo: p.lo,
+      hi: p.hi,
+      prob: p.prob,
+    });
   }
 }

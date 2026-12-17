@@ -1,105 +1,122 @@
 import { TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
 import { SuccessRateChartComponent } from './success-rate-chart.component';
 import { TranslationService } from '../../../../core/i18n/translation.service';
+import { TemporalPoint } from '../../services/dashboard.service';
 
 const tsMock = {
-  translateInstant: vi.fn((key: string) => {
-    const translations: Record<string, string> = {
-      'verdict.VALID': 'VALID',
-      'verdict.VALID_WITH_WARNINGS': 'WITH_WARNINGS',
-      'verdict.INVALID': 'INVALID',
-      'verdict.NOT_EVALUATED': 'NOT_EVALUATED',
-    };
-    return translations[key] ?? key;
-  }),
+  translateInstant: vi.fn((key: string, params?: Record<string, string | number>) =>
+    params ? `${key}:${JSON.stringify(params)}` : key,
+  ),
   currentLang: 'es',
   lang$: of('es'),
 };
+
+const day = (date: string, valid: number, with_warnings: number, invalid: number): TemporalPoint => ({
+  date,
+  valid,
+  with_warnings,
+  invalid,
+});
 
 describe('SuccessRateChartComponent', () => {
   let component: SuccessRateChartComponent;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      providers: [
-        { provide: TranslationService, useValue: tsMock },
-      ],
-    });
-
-    const fixture = TestBed.createComponent(SuccessRateChartComponent);
-    component = fixture.componentInstance;
+    TestBed.configureTestingModule({ providers: [{ provide: TranslationService, useValue: tsMock }] });
+    component = TestBed.createComponent(SuccessRateChartComponent).componentInstance;
   });
 
-  afterEach(() => {
-    TestBed.resetTestingModule();
+  const load = (data: TemporalPoint[]) => {
+    component.data = data;
+    component.ngOnChanges();
+    return component.points;
+  };
+
+  it('has no points without data', () => {
+    expect(load([])).toEqual([]);
+    expect(component.current).toBeNull();
+    expect(component.maxN).toBe(0);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('accumulates counts and the pass rate day after day', () => {
+    const pts = load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 0, 1, 1), day('2026-11-03', 2, 0, 0)]);
+    expect(pts.map((p) => p.cumN)).toEqual([1, 3, 5]);
+    expect(pts.map((p) => p.cumValid)).toEqual([1, 1, 3]);
+    expect(pts.map((p) => p.rate)).toEqual([100, 33.3, 60]);
   });
 
-  describe('ngOnChanges', () => {
-    it('should build chartData from non-empty data as percentages', () => {
-      component.data = [
-        { date: '2025-01-01', valid: 5, with_warnings: 2, invalid: 1 },
-        { date: '2025-01-02', valid: 8, with_warnings: 1, invalid: 0 },
-      ];
-      component.ngOnChanges();
+  it('attaches a credible interval that narrows as evidence accumulates', () => {
+    const pts = load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 4, 0, 5)]);
+    const width = (i: number) => pts[i].hi - pts[i].lo;
+    expect(pts[0].hi).toBeGreaterThan(95);
+    expect(pts[0].lo).toBeGreaterThan(0);
+    expect(width(1)).toBeLessThan(width(0));
+    expect(pts[1].lo).toBeLessThan(pts[1].rate);
+    expect(pts[1].hi).toBeGreaterThan(pts[1].rate);
+  });
 
-      expect(component.chartData.labels).toEqual(['2025-01-01', '2025-01-02']);
-      expect(component.chartData.datasets).toHaveLength(3);
+  it('adds the probability of clearing the target, growing with unbroken passes', () => {
+    const pts = load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 1, 0, 0), day('2026-11-03', 1, 0, 0)]);
+    expect(pts[0].prob).toBeGreaterThan(20);
+    expect(pts[2].prob).toBeGreaterThan(pts[1].prob);
+    expect(pts[1].prob).toBeGreaterThan(pts[0].prob);
+  });
 
-      const validData = component.chartData.datasets[0].data as number[];
-      expect(validData[0]).toBeCloseTo(62.5);
-      expect(validData[1]).toBeCloseTo((8 / 9) * 100);
+  it('sorts by date and places days on a calendar scale, not evenly', () => {
+    const pts = load([day('2026-11-10', 1, 0, 0), day('2026-11-01', 1, 0, 0), day('2026-11-02', 1, 0, 0)]);
+    expect(pts.map((p) => p.date)).toEqual(['2026-11-01', '2026-11-02', '2026-11-10']);
+    expect(pts[0].x).toBe(5);
+    expect(pts[2].x).toBe(95);
+    expect(pts[1].x).toBeCloseTo(5 + 90 / 9, 5);
+  });
 
-      const warnData = component.chartData.datasets[1].data as number[];
-      expect(warnData[0]).toBeCloseTo(25);
-      expect(warnData[1]).toBeCloseTo((1 / 9) * 100);
+  it('centres a single day', () => {
+    expect(load([day('2026-11-01', 1, 0, 0)])[0].x).toBe(50);
+  });
 
-      const invalidData = component.chartData.datasets[2].data as number[];
-      expect(invalidData[0]).toBeCloseTo(12.5);
-      expect(invalidData[1]).toBeCloseTo(0);
-    });
+  it('drops date labels that would overlap and always labels the last day', () => {
+    const pts = load([
+      day('2026-11-01', 1, 0, 0),
+      day('2026-11-02', 1, 0, 0),
+      day('2026-11-03', 1, 0, 0),
+      day('2026-11-30', 1, 0, 0),
+    ]);
+    expect(pts[0].label).toBe('11-01');
+    expect(pts[1].label).toBe('');
+    expect(pts[3].label).toBe('11-30');
+  });
 
-    it('should return 0% for all categories when total is 0', () => {
-      component.data = [{ date: '2025-01-01', valid: 0, with_warnings: 0, invalid: 0 }];
-      component.ngOnChanges();
-      const allZero = component.chartData.datasets.every(ds => (ds.data as number[])[0] === 0);
-      expect(allZero).toBe(true);
-    });
+  it('scales the bottom panel to the largest day and the cursor starts on the latest', () => {
+    load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 2, 1, 2)]);
+    expect(component.maxN).toBe(5);
+    expect(component.current?.date).toBe('2026-11-02');
+  });
 
-    it('should not update chartData when data is empty', () => {
-      component.data = [];
-      const initial = component.chartData;
-      component.ngOnChanges();
-      expect(component.chartData).toBe(initial);
-    });
+  it('describes each day in words for assistive technology', () => {
+    const [p] = load([day('2026-11-01', 1, 0, 1)]);
+    expect(p.summary).toContain('dashboard.chart_readout');
+    expect(p.summary).toContain('"date":"2026-11-01"');
+    expect(p.summary).toContain('"total":2');
+    expect(p.summary).toContain('"prob"');
+  });
 
-    it('should set correct labels for each dataset', () => {
-      component.data = [{ date: '2025-01', valid: 1, with_warnings: 0, invalid: 0 }];
-      component.ngOnChanges();
+  it('moves between days with the arrow keys, clamped at both ends', () => {
+    load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 1, 0, 0), day('2026-11-03', 1, 0, 0)]);
+    const key = (k: string) => component.onKeydown(new KeyboardEvent('keydown', { key: k }));
+    key('ArrowRight');
+    expect(component.active).toBe(2);
+    key('Home');
+    expect(component.active).toBe(0);
+    key('ArrowLeft');
+    expect(component.active).toBe(0);
+    key('End');
+    expect(component.active).toBe(2);
+  });
 
-      expect(component.chartData.datasets[0].label).toBe('VALID');
-      expect(component.chartData.datasets[1].label).toBe('WITH_WARNINGS');
-      expect(component.chartData.datasets[2].label).toBe('INVALID');
-    });
-
-    it('should encode verdict via distinct line styles, not color alone', () => {
-      component.data = [{ date: '2025-01', valid: 1, with_warnings: 0, invalid: 0 }];
-      component.ngOnChanges();
-
-      const [validDs, warnDs, invalidDs] = component.chartData.datasets;
-      expect(validDs.borderDash).toEqual([]);
-      expect(warnDs.borderDash).toEqual([8, 4, 2, 4]);
-      expect(invalidDs.borderDash).toEqual([6, 4]);
-
-      const dashes = component.chartData.datasets.map(ds => JSON.stringify(ds.borderDash));
-      expect(new Set(dashes).size).toBe(3);
-    });
+  it('spans the calendar days between the first and last day', () => {
+    load([day('2026-11-01', 1, 0, 0), day('2026-11-10', 1, 0, 0)]);
+    expect(component.spanDays).toBe(10);
   });
 });

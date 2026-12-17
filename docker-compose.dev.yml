@@ -6,8 +6,12 @@
 # Requires: .env.dev  (copy from .env.dev.example and fill in SMTP credentials)
 #
 # Services exposed on localhost:
-#   http://localhost      → Angular app (via nginx)
-#   http://localhost:8000 → FastAPI (direct, Swagger at /docs)
+#   http://localhost:4200 → Angular app (ng serve, hot reload: edit web/src and the browser updates)
+#   http://localhost:8000 → FastAPI (direct, Swagger at /docs; uvicorn --reload on api/src changes)
+#
+# Hot reload notes: web/ and api/src are bind-mounted. File watching over Windows bind mounts does
+# not deliver inotify events, so both use polling. celery-worker/celery-beat have no hot reload:
+# `docker compose -f docker-compose.dev.yml restart celery-worker celery-beat` after changing tasks.
 # ═══════════════════════════════════════════════════════════════════════════════
 
 name: svaes-dev
@@ -90,6 +94,7 @@ services:
       - .env.dev
     environment:
       UVICORN_LOG_LEVEL: warning
+      WATCHFILES_FORCE_POLLING: "true"
       DATABASE_URL: postgresql+psycopg://svaes:svaes_dev@postgres:5432/svaes
       REDIS_URL: redis://:redis_dev@redis:6379/0
       CELERY_BROKER_URL: redis://:redis_dev@redis:6379/0
@@ -115,7 +120,20 @@ services:
       timeout: 5s
       retries: 10
       start_period: 120s
+    command:
+      - /app/.venv/bin/python
+      - -m
+      - uvicorn
+      - main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - /app/src
     volumes:
+      - ./api/src:/app/src
       - ./web/public/images:/app/static/images:ro
     depends_on:
       postgres:
@@ -204,26 +222,35 @@ services:
       - svaes-dev-network
 
   web:
-    build:
-      context: ./web
-      dockerfile: Dockerfile
+    image: node:22-alpine
     container_name: svaes-dev-web
     restart: unless-stopped
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - >-
+        corepack enable &&
+        corepack prepare pnpm@11.9.0 --activate &&
+        pnpm install --frozen-lockfile --ignore-scripts &&
+        pnpm exec ng serve --host 0.0.0.0 --port 4200 --poll 1000
+        --proxy-config proxy.docker.conf.json
     ports:
-      - "4200:8080"
+      - "4200:4200"
     volumes:
-      - ./nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web:/app
+      - dev_web_node_modules:/app/node_modules
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/ 2>/dev/null || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:4200/ 2>/dev/null || exit 1"]
       interval: 10s
       timeout: 3s
-      retries: 3
-      start_period: 5s
+      retries: 30
+      start_period: 120s
     networks:
       - svaes-dev-network
     depends_on:
@@ -232,6 +259,7 @@ services:
 
 volumes:
   dev_postgres_data:
+  dev_web_node_modules:
 
 networks:
   svaes-dev-network:

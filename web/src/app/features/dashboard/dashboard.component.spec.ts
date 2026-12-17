@@ -50,20 +50,33 @@ describe('DashboardComponent', () => {
     component = fixture.componentInstance;
   });
 
-  describe('passRateClass', () => {
-    it('should return rate--valid for >= 80', () => {
-      expect(component.passRateClass(80)).toBe('rate--valid');
-      expect(component.passRateClass(100)).toBe('rate--valid');
+  describe('headline', () => {
+    const withMetrics = (patch: Partial<DashboardMetrics>) => {
+      component.metrics.set({ ...mockMetrics, ...patch });
+      return component.headline();
+    };
+
+    it('is null until metrics arrive', () => {
+      expect(component.headline()).toBeNull();
     });
 
-    it('should return rate--warning for 50-79', () => {
-      expect(component.passRateClass(50)).toBe('rate--warning');
-      expect(component.passRateClass(79)).toBe('rate--warning');
+    it('puts invalid releases first, singular and plural', () => {
+      expect(withMetrics({ invalid_releases: 1 })).toEqual({
+        key: 'dashboard.headline_invalid_one',
+        params: { n: 1 },
+        tone: 'invalid',
+      });
+      expect(withMetrics({ invalid_releases: 3 })?.key).toBe('dashboard.headline_invalid_other');
     });
 
-    it('should return rate--invalid for < 50', () => {
-      expect(component.passRateClass(49)).toBe('rate--invalid');
-      expect(component.passRateClass(0)).toBe('rate--invalid');
+    it('falls back to pending releases when none are invalid', () => {
+      expect(withMetrics({ invalid_releases: 0, pending_releases: 1 })?.key).toBe('dashboard.headline_pending_one');
+      expect(withMetrics({ invalid_releases: 0, pending_releases: 4 })?.key).toBe('dashboard.headline_pending_other');
+    });
+
+    it('reports all clear, or an empty organisation', () => {
+      expect(withMetrics({ invalid_releases: 0, pending_releases: 0 })?.tone).toBe('ok');
+      expect(withMetrics({ invalid_releases: 0, pending_releases: 0, total_releases: 0 })?.key).toBe('dashboard.headline_empty');
     });
   });
 
@@ -73,6 +86,7 @@ describe('DashboardComponent', () => {
       expect(svcMock.getMetrics).toHaveBeenCalled();
       expect(component.metrics()).toEqual(mockMetrics);
       expect(component.metricsLoading()).toBe(false);
+      expect(component.updatedAt()).toBeTruthy();
     });
 
     it('should load recent releases', () => {
@@ -92,6 +106,23 @@ describe('DashboardComponent', () => {
       svcMock.getRecentReleases.mockReturnValue(throwError(() => new Error('fail')));
       component.ngOnInit();
       expect(component.releasesError()).toBe('releases.loading_error');
+    });
+  });
+
+  describe('refresh', () => {
+    it('reloads the metrics without blanking the page and stamps the time', () => {
+      component.ngOnInit();
+      const before = component.updatedAt();
+      component.refresh();
+      expect(component.metricsLoading()).toBe(false);
+      expect(component.refreshing()).toBe(false);
+      expect(component.updatedAt()).toBe(before);
+      expect(component.metrics()).toEqual(mockMetrics);
+    });
+
+    it('reports the age as just now right after a load', () => {
+      component.ngOnInit();
+      expect(component.age()).toEqual({ key: 'dashboard.updated_now', params: {} });
     });
   });
 });

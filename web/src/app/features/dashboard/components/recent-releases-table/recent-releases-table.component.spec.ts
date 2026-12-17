@@ -94,4 +94,15 @@ describe('RecentReleasesTableComponent', () => {
       expect(tsMock.translateInstant).toHaveBeenCalledWith('releases.relative_days', { n: 3 });
     });
   });
+
+  describe('verdictKind', () => {
+    it('maps every verdict to a drawn mark', () => {
+      expect(component.verdictKind('VALID')).toBe('valid');
+      expect(component.verdictKind('WITH_WARNINGS')).toBe('warning');
+      expect(component.verdictKind('VALID_WITH_WARNINGS')).toBe('warning');
+      expect(component.verdictKind('INVALID')).toBe('invalid');
+      expect(component.verdictKind('NOT_EVALUATED')).toBe('unevaluated');
+      expect(component.verdictKind()).toBe('unevaluated');
+    });
+  });
 });
