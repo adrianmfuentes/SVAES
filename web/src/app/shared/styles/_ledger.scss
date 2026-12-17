@@ -82,7 +82,7 @@
     min-height: 100dvh;
     color: var(--fg);
     font-family: var(--sans);
-    font-size: 1rem;
+    font-size: var(--fs-base);
     line-height: 1.65;
   }
 
@@ -126,7 +126,7 @@
     gap: 0.5rem;
     min-height: 44px;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     font-weight: 500;
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
@@ -169,7 +169,7 @@
 
   .auth__intro h1 {
     max-width: 18ch;
-    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-size: var(--fs-display);
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.12;
@@ -182,7 +182,7 @@
     padding-top: 1.25rem;
     border-top: 1px solid var(--line);
     color: var(--fg-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
 
     strong {
       color: var(--fg);
@@ -197,14 +197,14 @@
   }
 
   .auth__title {
-    font-size: 1.75rem;
+    font-size: var(--fs-2xl);
     line-height: 1.15;
   }
 
   .auth__hint {
     margin-top: 0.75rem;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     text-wrap: pretty;
   }
 
@@ -216,7 +216,7 @@
       display: block;
       margin-bottom: 0.25rem;
       color: var(--fg);
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       letter-spacing: 0;
       text-transform: none;
@@ -234,7 +234,7 @@
       background: transparent;
       color: var(--fg);
       font-family: inherit;
-      font-size: 1rem;
+      font-size: var(--fs-base);
       transition: border-color 0.2s;
 
       &::placeholder {
@@ -266,7 +266,7 @@
   .field-error {
     margin-top: 0.4rem;
     color: var(--bad);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
   }
 
   .field__note {
@@ -275,7 +275,7 @@
     gap: 1rem;
     margin-top: 0.4rem;
     color: var(--fg-2);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
 
     code {
       font-family: var(--font-mono);
@@ -303,7 +303,7 @@
     border-radius: 2px;
     background: var(--bg-2);
     color: var(--bad);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
 
     svg {
       flex: none;
@@ -322,7 +322,7 @@
     border: 1px solid transparent;
     border-radius: 2px;
     font-family: inherit;
-    font-size: 1rem;
+    font-size: var(--fs-base);
     font-weight: 700;
     line-height: 1;
     text-decoration: none;
@@ -364,7 +364,7 @@
     background: none;
     color: var(--fg);
     font-family: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
     text-underline-offset: 0.3rem;
@@ -386,7 +386,7 @@
     gap: 0 1.25rem;
     margin-top: 1.25rem;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   // Footer
@@ -399,7 +399,7 @@
     margin-bottom: clamp(0.75rem, 2vw, 1.5rem);
     padding-block: 0.5rem;
     color: var(--fg-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
 
     nav {
       display: flex;
@@ -436,7 +436,7 @@
     }
 
     .auth__intro h1 {
-      font-size: clamp(1.75rem, 7vw, 2.25rem);
+      font-size: var(--fs-2xl);
     }
   }
 

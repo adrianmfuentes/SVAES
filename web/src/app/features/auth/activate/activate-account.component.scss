@@ -20,7 +20,7 @@
     .activate-logo {
       font-family: var(--font-display);
   font-weight: 600;
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       letter-spacing: 0.04em;
       color: var(--ink);
     }
@@ -49,7 +49,7 @@
       padding: var(--spacing-md);
       border-top: 0.0625rem solid var(--border);
       font-family: var(--font-sans);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
     }
 
@@ -76,7 +76,7 @@
       align-items: center;
       justify-content: center;
       font-family: var(--font-sans);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       border: 0.0625rem solid var(--border-strong);
       color: var(--muted);
@@ -98,7 +98,7 @@
 
     .step-label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -134,7 +134,7 @@
 
     .step-title {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: var(--fs-xl);
       font-weight: 600;
       line-height: 1.2;
       letter-spacing: -0.01em;
@@ -144,7 +144,7 @@
 
     .step-desc {
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       line-height: 1.55;
       color: var(--muted);
       margin: 0;
@@ -160,7 +160,7 @@
 
     .form-group label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -179,7 +179,7 @@
 
     .form-group input {
       font-family: var(--font-sans);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       background: var(--paper);
       color: var(--ink);
       border: 0.0625rem solid var(--border-strong);
@@ -193,7 +193,7 @@
 
     .form-group input.input-mono {
       font-family: var(--font-mono);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       letter-spacing: 0.02em;
     }
 
@@ -215,7 +215,7 @@
       background: none;
       border: none;
       cursor: pointer;
-      font-size: 1rem;
+      font-size: var(--fs-base);
       color: var(--muted);
       border-radius: 0 var(--rounded-md) var(--rounded-md) 0;
       transition: color 0.12s ease;
@@ -225,7 +225,7 @@
 
     .field-error {
       font-family: var(--font-sans);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--verdict-invalid);
     }
 
@@ -246,7 +246,7 @@
       align-items: center;
       gap: var(--spacing-sm);
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       transition: color 0.15s ease;
     }
@@ -256,7 +256,7 @@
     .checklist-icon {
       width: 1rem;
       text-align: center;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       flex-shrink: 0;
     }
@@ -287,7 +287,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 1.125rem;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -315,7 +315,7 @@
 
     .alert-error {
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--verdict-invalid);
       background: var(--verdict-invalid-bg);
       border: 0.0625rem solid var(--verdict-invalid-border);
@@ -339,7 +339,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       font-weight: 600;
     }
 
@@ -357,7 +357,7 @@
 
     .state-title {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: var(--fs-xl);
       font-weight: 600;
       color: var(--ink);
       margin: 0;
@@ -365,7 +365,7 @@
 
     .state-desc {
       font-family: var(--font-sans);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       line-height: 1.65;
       color: var(--muted);
       margin: 0;
@@ -382,28 +382,28 @@
       }
       .activate-footer { padding: var(--spacing-sm) var(--spacing-md); }
 
-      .step-title { font-size: 1.25rem; }
-      .step-desc { font-size: 0.75rem; }
+      .step-title { font-size: var(--fs-lg); }
+      .step-desc { font-size: var(--fs-xs); }
       .step-body { gap: var(--spacing-sm); }
 
       .stepper { gap: 0; }
-      .step-circle { width: 1.5rem; height: 1.5rem; font-size: 0.6875rem; }
-      .step-label { font-size: 0.625rem; }
+      .step-circle { width: 1.5rem; height: 1.5rem; font-size: var(--fs-xs); }
+      .step-label { font-size: var(--fs-xs); }
 
-      .form-group label { font-size: 0.625rem; }
+      .form-group label { font-size: var(--fs-xs); }
       .form-group input {
         padding: 0.625rem 0.75rem;
         min-height: 2.75rem;
-        font-size: 0.875rem;
+        font-size: var(--fs-sm);
       }
-      .form-group input.input-mono { font-size: 0.75rem; }
+      .form-group input.input-mono { font-size: var(--fs-xs); }
 
       .password-checklist {
         grid-template-columns: 1fr;
         padding: var(--spacing-sm);
         gap: 0.125rem 0;
       }
-      .checklist-item { font-size: 0.75rem; }
+      .checklist-item { font-size: var(--fs-xs); }
 
       .step-footer { padding-top: var(--spacing-md); }
       .step-footer--two {
@@ -418,17 +418,17 @@
         min-height: 2.75rem;
       }
 
-      .btn-primary, .btn-secondary { font-size: 0.625rem; }
+      .btn-primary, .btn-secondary { font-size: var(--fs-xs); }
 
       .state-card { padding: var(--spacing-md) 0; }
-      .state-title { font-size: 1.25rem; }
-      .state-desc { font-size: 0.875rem; }
+      .state-title { font-size: var(--fs-lg); }
+      .state-desc { font-size: var(--fs-sm); }
     }
 
     @media (max-width: 22.5rem) {
       .activate-card { padding: var(--spacing-md); }
       .activate-main { padding: var(--spacing-sm); }
-      .step-title { font-size: 1.125rem; }
+      .step-title { font-size: var(--fs-lg); }
       .stepper { flex-wrap: wrap; }
       .step-line { display: none; }
     }

@@ -10,7 +10,7 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 2.25rem;
+      font-size: var(--fs-2xl);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -20,7 +20,7 @@
 
     .system-badge {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -38,7 +38,7 @@
     }
 
     .refresh-label {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
     }
 
@@ -47,7 +47,7 @@
       align-items: center;
       gap: 0.3125rem;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -68,7 +68,7 @@
 
     .section-label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -80,7 +80,7 @@
       font-weight: 400;
       letter-spacing: 0;
       text-transform: none;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       opacity: 0.7;
     }
@@ -105,7 +105,7 @@
 
     .service-name {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -131,7 +131,7 @@
     .service-unknown  .service-dot { background: var(--border-strong); }
 
     .service-status-label {
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       font-weight: 500;
     }
 
@@ -141,7 +141,7 @@
 
     .service-detail {
       font-family: var(--font-mono);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       margin-top: 0.25rem;
     }
@@ -161,7 +161,7 @@
 
     .metric-label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -171,7 +171,7 @@
 
     .metric-value {
       font-family: var(--font-display);
-      font-size: 2rem;
+      font-size: var(--fs-2xl);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -180,11 +180,11 @@
 
     .metric-mono {
       font-family: var(--font-mono);
-      font-size: 1rem;
+      font-size: var(--fs-base);
     }
 
     .metric-sub {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       margin-top: 0.25rem;
     }
@@ -205,14 +205,14 @@
 
     .action-title {
       font-family: var(--font-sans);
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--ink);
       margin-bottom: var(--spacing-xs);
     }
 
     .action-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       line-height: 1.6;
       margin: 0 0 var(--spacing-sm);
@@ -227,14 +227,14 @@
     }
 
     .confirm-label {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       white-space: nowrap;
     }
 
     .btn-ghost-sm {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -254,7 +254,7 @@
       display: flex;
       align-items: center;
       gap: 0.375rem;
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       border-radius: var(--rounded-md);
       padding: var(--spacing-xs) var(--spacing-sm);
       margin-top: var(--spacing-xs);
@@ -276,7 +276,7 @@
     .result-count { color: inherit; opacity: 0.8; }
 
     .reload-error {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--verdict-invalid);
       margin-top: var(--spacing-xs);
     }
@@ -296,7 +296,7 @@
       display: inline-flex;
       align-items: center;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -321,7 +321,7 @@
     }
 
     @media (max-width: 48rem) {
-      .page-title { font-size: 1.75rem; }
+      .page-title { font-size: var(--fs-2xl); }
 
       .page-header { flex-wrap: wrap; }
 

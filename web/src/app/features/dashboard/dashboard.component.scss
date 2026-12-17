@@ -1,192 +1,134 @@
+@use './dash';
+@use '../../shared/styles/ledger-glass' as glass;
+
+// The page bleeds over the shell's content padding so the polar-white sheet reaches every edge.
 :host {
-  display: block;
+  @include dash.base;
+
+  min-height: calc(100% + var(--pad-y, 2.5rem) * 2);
+  margin: calc(var(--pad-y, 2.5rem) * -1) calc(var(--pad-x, 2.5rem) * -1);
+  padding: var(--pad-y, 2.5rem) var(--pad-x, 2.5rem) calc(var(--pad-y, 2.5rem) * 1.5);
+  background: var(--bg);
 }
 
 .dashboard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-}
-
-.page-header {
-  margin-bottom: 0;
-}
-
-.page-title {
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin: 0;
-}
-
-/* ─── Filter bar ─────────────────────────────────────────────────────────── */
-
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  flex-wrap: wrap;
-}
-
-.period-control {
-  display: flex;
-  border: 0.0625rem solid var(--border-strong);
-  border-radius: var(--rounded-md);
-  overflow: hidden;
-}
-
-.period-btn {
-  padding: 0.4375rem 0.875rem;
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  background: transparent;
-  border: none;
-  border-right: 0.0625rem solid var(--border-strong);
-  cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
-
-  &:last-child {
-    border-right: none;
-  }
-
-  &:hover {
-    background: var(--paper-secondary);
-    color: var(--ink);
-  }
-
-  &.period-btn--active {
-    background: var(--ink);
-    color: var(--paper);
-  }
-}
-
-.project-select {
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  padding: 0.4375rem 0.75rem;
-  background: var(--paper);
-  color: var(--ink);
-  border: 0.0625rem solid var(--border-strong);
-  border-radius: var(--rounded-md);
-  cursor: pointer;
-  min-width: 10rem;
-}
-
-.record-count {
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  color: var(--muted);
-  margin-left: auto;
-}
-
-/* ─── KPI grid ───────────────────────────────────────────────────────────── */
-
-.kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-md);
+  gap: 1.5rem;
+  max-width: 96rem;
+  margin-inline: auto;
 }
 
-/* ─── KPI value variants ─────────────────────────────────────────────────── */
-
-.rate--valid {
-  color: var(--verdict-valid);
-}
-
-.rate--warning {
-  color: var(--verdict-warning);
-}
-
-.rate--invalid {
-  color: var(--verdict-invalid);
-}
-
-.pass-rate-status {
-  display: block;
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.75;
-}
-
-/* ─── Status distribution badges ─────────────────────────────────────────── */
-
-.dist-badges {
+.head {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
   flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+
+  &__title {
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--fs-2xl);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  // The one sentence the page exists to answer: can this ship, and what is in the way.
+  &__lede {
+    max-width: 60ch;
+    margin: 0.5rem 0 0;
+    color: var(--fg-2);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+
+    &--invalid {
+      color: var(--bad);
+    }
+
+    &--pending {
+      color: var(--warn);
+    }
+
+    &--ok {
+      color: var(--ok);
+    }
+  }
 }
 
-.dist-badge {
-  display: inline-flex;
+// When the figures were taken, and the way to retake them.
+.stamp {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--rounded-sm);
-  padding: 0.125rem 0.5rem;
-  border: 0.0625rem solid;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
 
-  &.dist-badge--valid {
-    color: var(--verdict-valid);
-    background: var(--verdict-valid-bg);
-    border-color: var(--verdict-valid-border);
+  &__meta {
+    display: grid;
+    gap: 0.125rem;
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+    text-align: right;
   }
 
-  &.dist-badge--warning {
-    color: var(--verdict-warning);
-    background: var(--verdict-warning-bg);
-    border-color: var(--verdict-warning-border);
+  &__time {
+    @include dash.mono;
+
+    color: var(--fg);
+    font-weight: 700;
   }
 
-  &.dist-badge--invalid {
-    color: var(--verdict-invalid);
-    background: var(--verdict-invalid-bg);
-    border-color: var(--verdict-invalid-border);
+  &__age {
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
   }
 
-  &.dist-badge--pending {
-    color: var(--verdict-unevaluated);
-    background: var(--verdict-unevaluated-bg);
-    border-color: var(--verdict-unevaluated-border);
+  &__btn {
+    @include glass.hover-tint(var(--accent), 0.1);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    color: var(--accent);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.7;
+    }
+  }
+
+  &__icon.is-spinning {
+    animation: stamp-spin 0.9s linear infinite;
   }
 }
 
-/* ─── Bottom row ─────────────────────────────────────────────────────────── */
+@keyframes stamp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-.bottom-row {
+@media (prefers-reduced-motion: reduce) {
+  .stamp__icon.is-spinning {
+    animation: none;
+  }
+}
+
+.mid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-md);
-  align-items: start;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.5rem;
 }
 
-/* ─── Responsive ─────────────────────────────────────────────────────────── */
-
-@media (max-width: 56.25rem) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .bottom-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 35rem) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 72rem) {
+  .mid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

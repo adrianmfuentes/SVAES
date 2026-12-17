@@ -21,8 +21,8 @@ export class LandingComponent implements OnInit {
   readonly menuOpen = signal(false);
 
   readonly sections: readonly { readonly id: SectionId; readonly labelKey: string }[] = [
-    { id: 'que-hace', labelKey: 'landing.nav_product' },
     { id: 'investigacion', labelKey: 'landing.nav_research' },
+    { id: 'que-hace', labelKey: 'landing.nav_product' },
   ];
 
   /** The four things SVAES does with a release, in order. */

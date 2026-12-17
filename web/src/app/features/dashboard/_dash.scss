@@ -1,0 +1,75 @@
+@use '../../shared/styles/ledger' as m;
+
+// Shared by every dashboard component: public-page tokens, a hairline frame instead of a card,
+// and the measurement typography (Manrope for text, IBM Plex Mono for figures).
+@mixin base {
+  @include m.tokens;
+
+  display: block;
+  color: var(--fg);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+
+  .sr-only {
+    @include m.sr-only;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  // :where keeps the reset at zero specificity so component rules can set their own margins.
+  :where(h2, h3, p, ul, ol, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(ul, ol) {
+    list-style: none;
+  }
+}
+
+@mixin panel {
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+@mixin heading {
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+@mixin mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+@mixin notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bad);
+  color: var(--bad);
+  font-size: var(--fs-base);
+}
+
+// The four verdicts as fills that stay distinguishable without colour: solid, striped, hatched, dotted.
+@mixin fill($kind) {
+  @if $kind == valid {
+    background-color: var(--ok);
+  } @else if $kind == warning {
+    background-color: rgb(122 82 0 / 14%);
+    background-image: repeating-linear-gradient(90deg, var(--warn) 0 2px, transparent 2px 6px);
+  } @else if $kind == invalid {
+    background-color: var(--bad);
+    background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 40%) 0 2px, transparent 2px 6px);
+  } @else {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(45deg, var(--fg-3) 0 1px, transparent 1px 5px);
+  }
+}

@@ -1,0 +1,103 @@
+<section class="sheet" [attr.aria-busy]="loading">
+  @if (error) {
+    <p class="notice" role="alert">{{ error }}</p>
+  } @else if (loading || !metrics) {
+    <div class="block" aria-hidden="true">
+      <div class="skel skel--title"></div>
+      <div class="skel skel--bar"></div>
+    </div>
+    <div class="block" aria-hidden="true">
+      <div class="skel skel--title"></div>
+      <div class="skel skel--bar"></div>
+    </div>
+    <span class="sr-only">{{ 'common.loading' | t }}</span>
+  } @else {
+    <section class="block" aria-labelledby="gauge-title">
+      <h2 id="gauge-title" class="block__title">{{ 'dashboard.pass_rate' | t }}</h2>
+      <p class="sr-only">{{ rate | number: '1.1-1' }}% · {{ 'a11y.pass_rate_' + zone | t }}</p>
+
+      <div class="gauge" aria-hidden="true" [style.--at]="rate + '%'">
+        <span class="gauge__value" [class]="'gauge__value gauge__value--' + labelAlign">{{ rate | number: '1.1-1' }}%</span>
+        <div class="gauge__bar">
+          @for (z of zones; track z.id) {
+            <span class="zone" [class]="'zone zone--' + z.id" [class.zone--on]="z.id === zone" [style.flex-basis.%]="z.width"></span>
+          }
+        </div>
+        <span class="gauge__marker"></span>
+        @if (stats?.ci; as ci) {
+          <span class="gauge__ci" [style.--lo]="ci.lo + '%'" [style.--hi]="ci.hi + '%'"></span>
+        }
+      </div>
+
+      <ul class="scale" aria-hidden="true">
+        @for (z of zones; track z.id) {
+          <li class="scale__item" [class.scale__item--on]="z.id === zone" [style.flex-basis.%]="z.width">
+            <span class="scale__name">{{ z.labelKey | t }}</span>
+            <span class="scale__range">{{ z.range }}</span>
+          </li>
+        }
+      </ul>
+      @if (stats; as s) {
+        <dl class="stats">
+          <div class="stats__row">
+            <dt>{{ 'dashboard.stat_ci' | t }}</dt>
+            <dd>{{ s.ci.lo | number: '1.0-0' }}–{{ s.ci.hi | number: '1.0-0' }}%</dd>
+          </div>
+          <div class="stats__row">
+            <dt>{{ 'dashboard.stat_prob' | t }}</dt>
+            <dd>{{ s.prob | number: '1.0-0' }}%</dd>
+          </div>
+          <div class="stats__row">
+            <dt>{{ 'dashboard.stat_next' | t }}</dt>
+            <dd>{{ s.next | number: '1.0-0' }}%</dd>
+          </div>
+          <div class="stats__row">
+            <dt>{{ 'dashboard.stat_needed' | t }}</dt>
+            <dd>
+              @if (s.needed === null) {
+                {{ 'dashboard.needed_far' | t }}
+              } @else if (s.needed === 0) {
+                {{ 'dashboard.needed_done' | t }}
+              } @else {
+                +{{ s.needed | number }}
+              }
+            </dd>
+          </div>
+        </dl>
+        <p class="method">{{ 'dashboard.stat_method' | t }}</p>
+      }
+    </section>
+
+    <section class="block" aria-labelledby="ruler-title">
+      <h2 id="ruler-title" class="block__title">{{ 'dashboard.release_status' | t }}</h2>
+
+      <div class="ruler-wrap" aria-hidden="true">
+        @if (ticks; as n) {
+          <div class="ruler__ticks" [style.--n]="n"></div>
+        }
+        <div class="ruler">
+          @for (s of segments; track s.kind) {
+            @if (s.count > 0) {
+              <span class="seg" [class]="'seg seg--' + s.kind" [style.--count]="s.count"></span>
+            }
+          }
+        </div>
+      </div>
+
+      <ul class="legend">
+        @for (s of segments; track s.kind) {
+          <li class="legend__item">
+            <span class="swatch" [class]="'swatch swatch--' + s.kind" aria-hidden="true"></span>
+            <span class="legend__label">{{ s.labelKey | t }}</span>
+            <span class="legend__n">{{ s.count | number }}</span>
+          </li>
+        }
+        <li class="legend__item legend__item--total">
+          <span class="legend__label">{{ 'dashboard.total_releases' | t }}</span>
+          <span class="legend__n">{{ metrics.total_releases | number }}</span>
+        </li>
+      </ul>
+      <p class="foot">{{ 'dashboard.verifications_summary' | t: { v: metrics.total_verifications, r: metrics.total_releases } }}</p>
+    </section>
+  }
+</section>

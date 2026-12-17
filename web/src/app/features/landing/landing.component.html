@@ -23,8 +23,8 @@
 
       <div class="site-header__actions">
         <app-lang-toggle theme="light" />
-        <a routerLink="/auth/login" class="btn btn--ghost site-header__login">{{ 'landing.login_button' | t }}</a>
-        <a routerLink="/request-access" class="btn btn--solid site-header__cta">{{ 'landing.register_button' | t }}</a>
+        <a routerLink="/request-access" class="site-nav__link site-header__request">{{ 'landing.register_button' | t }}</a>
+        <a routerLink="/auth/login" class="btn btn--solid site-header__login">{{ 'landing.login_button' | t }}</a>
         <button
           type="button"
           class="menu-toggle"
@@ -55,8 +55,8 @@
         </ul>
       </nav>
       <div class="mobile-menu__actions">
-        <a routerLink="/auth/login" class="btn btn--ghost">{{ 'landing.login_button' | t }}</a>
-        <a routerLink="/request-access" class="btn btn--solid">{{ 'landing.register_button' | t }}</a>
+        <a routerLink="/auth/login" class="btn btn--solid">{{ 'landing.login_button' | t }}</a>
+        <a routerLink="/request-access" class="btn btn--ghost">{{ 'landing.register_button' | t }}</a>
       </div>
     </div>
   </header>
@@ -67,7 +67,9 @@
       <h1 id="hero-title" class="hero__title">{{ 'landing.hero_title' | t }}</h1>
       <p class="hero__lead">{{ 'landing.hero_lead' | t }}</p>
       <div class="hero__actions">
-        <a routerLink="/request-access" class="btn btn--solid">{{ 'landing.register_button' | t }}</a>
+        <a class="btn btn--solid" href="https://github.com/adrianmfuentes/SVAES" target="_blank" rel="noopener noreferrer">
+          {{ 'landing.hero_cta_code' | t }} <span class="sr-only">{{ 'landing.footer_new_tab' | t }}</span>
+        </a>
         <a href="#que-hace" class="hero__more" (click)="goTo('que-hace', $event)">{{ 'landing.hero_secondary' | t }}</a>
       </div>
 
@@ -78,32 +80,6 @@
         <div><dt class="v-neutral">{{ 'verdict.NOT_EVALUATED' | t }}</dt><dd>{{ 'landing.verdict_unevaluated_desc' | t }}</dd></div>
       </dl>
       </div>
-    </section>
-
-    <section class="proc" aria-labelledby="que-hace">
-      <h2 id="que-hace" class="h2" tabindex="-1">{{ 'landing.product_title' | t }}</h2>
-      <div class="prose">
-        <p>{{ 'landing.problem_p1' | t }}</p>
-        <p>{{ 'landing.problem_p2' | t }}</p>
-      </div>
-
-      <h3 id="verification-demo-title" class="h3">{{ 'landing.demo_title' | t }}</h3>
-      <p class="proc__intro">{{ 'landing.demo_intro' | t }}</p>
-      <ol class="steps" aria-labelledby="verification-demo-title">
-        @for (station of stations; track station; let i = $index) {
-          <li class="step">
-            <span class="step__number" aria-hidden="true">{{ i + 1 }}</span>
-            <div>
-              <h4 class="step__title">{{ 'landing.step_' + station + '_title' | t }}</h4>
-              <p>{{ 'landing.step_' + station + '_desc' | t }}</p>
-              <p class="step__record" [class.step__record--verdict]="station === 'decide'">
-                <strong [class.mono]="station !== 'decide'">{{ 'landing.demo_' + station + '_value' | t }}</strong>
-                {{ 'landing.demo_' + station + '_detail' | t }}
-              </p>
-            </div>
-          </li>
-        }
-      </ol>
     </section>
 
     <section class="research" aria-labelledby="investigacion">
@@ -142,6 +118,32 @@
         </div>
       </div>
       </div>
+    </section>
+
+    <section class="proc" aria-labelledby="que-hace">
+      <h2 id="que-hace" class="h2" tabindex="-1">{{ 'landing.product_title' | t }}</h2>
+      <div class="prose">
+        <p>{{ 'landing.problem_p1' | t }}</p>
+        <p>{{ 'landing.problem_p2' | t }}</p>
+      </div>
+
+      <h3 id="verification-demo-title" class="h3">{{ 'landing.demo_title' | t }}</h3>
+      <p class="proc__intro">{{ 'landing.demo_intro' | t }}</p>
+      <ol class="steps" aria-labelledby="verification-demo-title">
+        @for (station of stations; track station; let i = $index) {
+          <li class="step">
+            <span class="step__number" aria-hidden="true">{{ i + 1 }}</span>
+            <div>
+              <h4 class="step__title">{{ 'landing.step_' + station + '_title' | t }}</h4>
+              <p>{{ 'landing.step_' + station + '_desc' | t }}</p>
+              <p class="step__record" [class.step__record--verdict]="station === 'decide'">
+                <strong [class.mono]="station !== 'decide'">{{ 'landing.demo_' + station + '_value' | t }}</strong>
+                {{ 'landing.demo_' + station + '_detail' | t }}
+              </p>
+            </div>
+          </li>
+        }
+      </ol>
     </section>
   </main>
 

@@ -21,8 +21,8 @@ export class SiteFooterComponent {
   private readonly glossaryEl = viewChild<ElementRef<HTMLDialogElement>>('glossaryEl');
 
   readonly sections: readonly FooterSection[] = [
-    { id: 'que-hace', labelKey: 'landing.nav_product' },
     { id: 'investigacion', labelKey: 'landing.nav_research' },
+    { id: 'que-hace', labelKey: 'landing.nav_product' },
   ];
 
   readonly glossary: readonly string[] = ['rv', 'api', 'csv', 'pdf', 'tfg', 'tfm'];

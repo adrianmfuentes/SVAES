@@ -12,7 +12,7 @@
   display: block;
   color: var(--fg);
   font-family: var(--sans);
-  font-size: 1rem;
+  font-size: var(--fs-base);
   line-height: 1.65;
   font-variant-numeric: tabular-nums;
 }
@@ -91,7 +91,7 @@ ol {
   border: 1px solid transparent;
   border-radius: 2px;
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
@@ -165,7 +165,7 @@ ol {
     min-height: 44px;
     padding: 0 0.75rem;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     font-weight: 500;
     text-decoration: none;
     border-radius: 4px;
@@ -200,7 +200,7 @@ ol {
     min-height: 48px;
     border-bottom: 1px solid var(--line);
     color: var(--fg);
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
     font-weight: 600;
     text-decoration: none;
   }
@@ -215,7 +215,7 @@ ol {
 
 // ───────────────────────── Page: one narrow column of text, hairline rules between sections
 .h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-size: var(--fs-2xl);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -224,7 +224,7 @@ ol {
 
 .h3 {
   margin-top: 2.5rem;
-  font-size: 1.125rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -233,7 +233,7 @@ ol {
   padding: 0.5rem var(--gutter);
   background: var(--fg);
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   text-align: center;
   text-wrap: balance;
@@ -243,8 +243,8 @@ ol {
   }
 }
 
-// Three bands, each with its own ground: ribbed light (hero, same family as the footer),
-// plain paper (process), ribbed blue (research) which hands over to the footer's deeper ribs.
+// Ribbed glass only frames the page (hero, footer); the two content bands are flat paper
+// so the text never competes with the ribs.
 .hero,
 .proc,
 .research {
@@ -271,17 +271,8 @@ ol {
 }
 
 .research {
-  @include glass.flutes(
-    var(--bg-2),
-    radial-gradient(ellipse 30rem 18rem at 95% 0, #9cc0dc 98%, transparent),
-    radial-gradient(ellipse 26rem 16rem at 5% 100%, #b7cfe3 98%, transparent)
-  );
-}
-
-.research__panel {
-  @include glass.paper;
-
-  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
 }
 
 .prose {
@@ -295,7 +286,7 @@ ol {
 .hero {
   &__title {
     max-width: 22ch;
-    font-size: clamp(2rem, 4.4vw, 3rem);
+    font-size: var(--fs-display);
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: -0.025em;
@@ -306,7 +297,7 @@ ol {
     max-width: 62ch;
     margin-top: 1.25rem;
     color: var(--fg-2);
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
   }
 
   &__actions {
@@ -379,7 +370,7 @@ ol {
   }
 
   &__title {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     font-weight: 700;
   }
 
@@ -391,7 +382,7 @@ ol {
     margin-top: 0.5rem;
     padding-left: 0.875rem;
     border-left: 1px solid var(--line-strong);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
 
     strong {
       display: block;
@@ -407,7 +398,7 @@ ol {
     padding: 0.75rem 1rem;
     border: 1px solid var(--line-strong);
     color: var(--fg);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   &__caveat {
@@ -428,7 +419,7 @@ ol {
   &__label {
     margin-bottom: 0.25rem;
     color: var(--fg-3);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
     font-weight: 700;
   }
 
@@ -441,7 +432,7 @@ ol {
 @media (max-width: 63.99rem) {
   .site-nav,
   .site-header__login,
-  .site-header__cta {
+  .site-header__request {
     display: none;
   }
 

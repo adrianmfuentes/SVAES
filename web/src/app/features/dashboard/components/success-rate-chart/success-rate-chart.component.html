@@ -1,25 +1,122 @@
-<div class="chart-card card">
-  <div class="chart-header">
-    <h2 class="chart-title">{{ 'dashboard.success_rate_chart' | t }}</h2>
-    @if (data.length > 0) {
-      <span class="chart-subtitle">{{ 'dashboard.last_n_periods' | t : { n: data.length } }}</span>
+<section class="evo" aria-labelledby="evo-title" [attr.aria-busy]="loading">
+  <header class="evo__head">
+    <h2 id="evo-title" class="evo__title">{{ 'dashboard.success_rate_chart' | t }}</h2>
+    @if (points.length) {
+      <p class="evo__meta">{{ 'dashboard.chart_span' | t: { n: spanDays } }}</p>
     }
-  </div>
+  </header>
 
-  @if (loading) {
-    <div class="chart-skeleton"></div>
-  } @else if (error) {
-    <div class="error-banner">{{ error }}</div>
-  } @else if (data.length === 0) {
-    <div class="chart-empty">{{ 'dashboard.no_data' | t }}</div>
+  @if (error) {
+    <p class="notice" role="alert">{{ error }}</p>
+  } @else if (loading) {
+    <div class="skel" aria-hidden="true"></div>
+    <span class="sr-only">{{ 'common.loading' | t }}</span>
+  } @else if (points.length === 0) {
+    <p class="empty">{{ 'dashboard.empty_data' | t }}</p>
   } @else {
-    <div class="chart-wrapper">
-      <canvas baseChart
-        [type]="'line'"
-        [data]="chartData"
-        [options]="chartOptions"
-        [attr.aria-label]="'a11y.chart_pass_rate' | t">
-      </canvas>
+    @if (current; as c) {
+      <p class="readout" aria-hidden="true">
+        <span class="readout__date">{{ c.date }}</span>
+        <span>{{ 'dashboard.chart_day_n' | t: { n: c.n } }}</span>
+        <span>{{ 'dashboard.chart_cumulative_n' | t: { total: c.cumN } }}</span>
+        <strong class="readout__rate">{{ c.rate | number: '1.0-1' }}%</strong>
+        <span>{{ 'dashboard.chart_ci' | t: { lo: c.lo, hi: c.hi } }}</span>
+        <span>{{ 'dashboard.chart_prob_n' | t: { prob: c.prob } }}</span>
+      </p>
+    }
+
+    <div class="figure" role="group" [attr.aria-label]="'dashboard.chart_group' | t" (keydown)="onKeydown($event)">
+      <!-- Top panel: cumulative pass rate with its 95 % interval -->
+      <p class="sub" aria-hidden="true">{{ 'dashboard.chart_cumulative' | t }}</p>
+      <div class="panel panel--rate" aria-hidden="true">
+        <ul class="axis">
+          @for (t of thresholds; track t) {
+            <li class="axis__tick" [class.axis__tick--key]="t === 80" [style.bottom.%]="t">{{ t }}</li>
+          }
+        </ul>
+        <div class="plot">
+          @for (t of thresholds; track t) {
+            <span class="rule" [class.rule--key]="t === 80" [class.rule--base]="t === 0" [style.bottom.%]="t"></span>
+          }
+          <svg class="plot__line" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+            <polyline [attr.points]="line" />
+          </svg>
+          @for (p of points; track p.date; let i = $index) {
+            <span class="whisker" [class.is-active]="i === active" [style.left.%]="p.x" [style.bottom.%]="p.lo" [style.height.%]="p.hi - p.lo"></span>
+            <span class="dot" [class.is-active]="i === active" [style.left.%]="p.x" [style.bottom.%]="p.rate"></span>
+          }
+        </div>
+      </div>
+
+      <!-- Middle panel: probability that the true rate clears the target -->
+      <p class="sub" aria-hidden="true">{{ 'dashboard.chart_prob' | t }}</p>
+      <div class="panel panel--prob" aria-hidden="true">
+        <ul class="axis">
+          @for (t of probTicks; track t) {
+            <li class="axis__tick" [class.axis__tick--key]="t === 95" [style.bottom.%]="t">{{ t }}</li>
+          }
+        </ul>
+        <div class="plot">
+          @for (t of probTicks; track t) {
+            <span class="rule" [class.rule--key]="t === 95" [class.rule--base]="t === 0" [style.bottom.%]="t"></span>
+          }
+          <svg class="plot__line" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+            <polyline [attr.points]="probLine" />
+          </svg>
+          @for (p of points; track p.date; let i = $index) {
+            <span class="dot dot--square" [class.is-active]="i === active" [style.left.%]="p.x" [style.bottom.%]="p.prob"></span>
+          }
+        </div>
+      </div>
+
+      <!-- Bottom panel: the sample size behind each estimate -->
+      <p class="sub" aria-hidden="true">{{ 'dashboard.chart_daily' | t }}</p>
+      <div class="panel panel--count" aria-hidden="true">
+        <ul class="axis">
+          <li class="axis__tick" style="bottom: 0">0</li>
+          <li class="axis__tick" style="bottom: 100%">{{ maxN }}</li>
+        </ul>
+        <div class="plot">
+          <span class="rule rule--base" style="bottom: 0"></span>
+          @for (p of points; track p.date; let i = $index) {
+            <span class="bar" [class.is-active]="i === active" [style.left.%]="p.x" [style.height.%]="maxN ? (p.n / maxN) * 100 : 0">
+              <span class="part part--valid" [style.flex-grow]="p.valid"></span>
+              <span class="part part--warning" [style.flex-grow]="p.warnings"></span>
+              <span class="part part--invalid" [style.flex-grow]="p.invalid"></span>
+            </span>
+          }
+        </div>
+        <div class="dates">
+          @for (p of points; track p.date) {
+            @if (p.label) {
+              <span class="dates__label" [style.left.%]="p.x">{{ p.label }}</span>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- One focusable stop per day, spanning both panels -->
+      <div class="hits">
+        @for (p of points; track p.date; let i = $index) {
+          <button
+            type="button"
+            class="hit"
+            [class.is-active]="i === active"
+            [style.left.%]="p.x"
+            [attr.aria-label]="p.summary"
+            [attr.tabindex]="i === active ? 0 : -1"
+            (mouseenter)="select(i)"
+            (focus)="select(i)"></button>
+        }
+      </div>
     </div>
+
+    <ul class="key">
+      <li class="key__item"><span class="swatch swatch--dot" aria-hidden="true"></span>{{ 'dashboard.chart_key_rate' | t }}</li>
+      <li class="key__item"><span class="swatch swatch--sq" aria-hidden="true"></span>{{ 'dashboard.chart_key_prob' | t }}</li>
+      <li class="key__item"><span class="swatch swatch--valid" aria-hidden="true"></span>{{ 'verdict.VALID' | t }}</li>
+      <li class="key__item"><span class="swatch swatch--warning" aria-hidden="true"></span>{{ 'verdict.VALID_WITH_WARNINGS' | t }}</li>
+      <li class="key__item"><span class="swatch swatch--invalid" aria-hidden="true"></span>{{ 'verdict.INVALID' | t }}</li>
+    </ul>
   }
-</div>
+</section>
