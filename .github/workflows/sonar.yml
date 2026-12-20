@@ -119,8 +119,6 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8
-        with:
-          components: llvm-tools-preview
 
       - name: Cache Cargo registry and build artifacts
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -134,11 +132,6 @@ jobs:
           restore-keys: |
             cargo-${{ runner.os }}-
 
-      - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
-        with:
-          tool: cargo-llvm-cov
-
       - name: Lint and audit Rust engine
         working-directory: engine
         run: |
@@ -148,9 +141,9 @@ jobs:
           cargo install cargo-audit --locked
           cargo audit
 
-      - name: Run Rust engine coverage
+      - name: Run Rust engine tests
         working-directory: engine
-        run: cargo llvm-cov --lcov --output-path lcov.info --ignore-filename-regex "main\.rs$"
+        run: cargo test --locked
 
       - name: SonarQube Scan
         if: github.event_name == 'push'
