@@ -12,6 +12,7 @@ export interface ChartPoint {
   readonly valid: number;
   readonly warnings: number;
   readonly invalid: number;
+  readonly incomplete: number;
   /** Verifications and valid ones accumulated up to and including this day. */
   readonly cumN: number;
   readonly cumValid: number;
@@ -83,7 +84,8 @@ export class SuccessRateChartComponent implements OnChanges {
     let cumValid = 0;
     let lastLabelX = -Infinity;
     this.points = days.map((d, i) => {
-      const n = d.valid + d.with_warnings + d.invalid;
+      const incomplete = d.incomplete ?? 0;
+      const n = d.valid + d.with_warnings + d.invalid + incomplete;
       cumN += n;
       cumValid += d.valid;
       const ci = credibleInterval(cumValid, cumN);
@@ -97,6 +99,7 @@ export class SuccessRateChartComponent implements OnChanges {
         valid: d.valid,
         warnings: d.with_warnings,
         invalid: d.invalid,
+        incomplete,
         cumN,
         cumValid,
         rate: round1(rate),

@@ -47,6 +47,11 @@ describe('SuccessRateChartComponent', () => {
     expect(pts.map((p) => p.rate)).toEqual([100, 33.3, 60]);
   });
 
+  it('counts incomplete verifications as not passed', () => {
+    const [pt] = load([{ ...day('2026-11-01', 1, 0, 0), incomplete: 1 }]);
+    expect([pt.n, pt.incomplete, pt.rate]).toEqual([2, 1, 50]);
+  });
+
   it('attaches a credible interval that narrows as evidence accumulates', () => {
     const pts = load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 4, 0, 5)]);
     const width = (i: number) => pts[i].hi - pts[i].lo;

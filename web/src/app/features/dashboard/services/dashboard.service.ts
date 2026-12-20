@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap } from 'rxjs/operators';
 
-export interface TemporalPoint { date: string; valid: number; with_warnings: number; invalid: number; }
+export interface TemporalPoint { date: string; valid: number; with_warnings: number; invalid: number; incomplete?: number; }
 export interface FailedRule { rule_id: string; rule_name: string; count: number; percentage: number; }
 
 export interface DashboardMetrics {
