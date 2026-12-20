@@ -1,0 +1,128 @@
+      <div class="card api-keys-card">
+        <h2 class="card-title">{{ 'profile_page.api_keys' | t }}</h2>
+
+        @if (newKeyValue()) {
+          <div class="new-key-banner">
+            <div class="new-key-label">{{ 'profile_page.new_key_warning' | t }}</div>
+            <div class="new-key-row">
+              <code class="new-key-value">{{ newKeyValue() }}</code>
+              <button class="btn-copy" (click)="copyKey()">
+                {{
+                  keyCopied() ? ('profile_page.copied_btn' | t) : ('profile_page.copy_btn' | t)
+                }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (keysLoading()) {
+          <div class="skeleton-list">
+            <div class="skeleton sk-row"></div>
+            <div class="skeleton sk-row" style="width: 80%"></div>
+          </div>
+        }
+
+        @if (!keysLoading() && apiKeys().length > 0) {
+          <div class="data-table-wrap">
+            <app-data-table>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'common.name' | t }}</th>
+                  <th scope="col">{{ 'profile_page.col_prefix' | t }}</th>
+                  <th scope="col">{{ 'profile_page.created_at_label' | t }}</th>
+                  <th scope="col">{{ 'profile_page.col_expires' | t }}</th>
+                  <th scope="col"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (k of apiKeys(); track k) {
+                  <tr>
+                    <td class="cell-primary">{{ k.name }}</td>
+                    <td>
+                      <code class="mono-sm">{{ k.prefix }}…</code>
+                    </td>
+                    <td class="cell-muted">{{ k.created_at | date: 'dd MMM yyyy' }}</td>
+                    <td class="cell-muted">
+                      {{ k.expires_at ? (k.expires_at | date: 'dd MMM yyyy') : '—' }}
+                    </td>
+                    <td class="cell-action">
+                      <button class="btn-danger-sm" (click)="revokeKey(k.id)">
+                        {{ 'profile_page.revoke_btn' | t }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </app-data-table>
+          </div>
+        }
+
+        @if (!keysLoading() && apiKeys().length === 0 && !newKeyValue()) {
+          <div class="empty-keys">
+            {{ 'profile_page.no_active_keys' | t }}
+          </div>
+        }
+
+        <div class="key-form-section">
+          <h3 class="key-form-title">{{ 'profile_page.new_api_key_title' | t }}</h3>
+          <form [formGroup]="keyForm" (ngSubmit)="createKey()">
+            <div class="key-form-row">
+              <div class="form-group form-group-flex">
+                <label for="key-name"
+                  >{{ 'profile_page.key_name' | t
+                  }}<span class="required-star" aria-hidden="true">*</span></label
+                >
+                <input
+                  id="key-name"
+                  type="text"
+                  formControlName="name"
+                  aria-required="true"
+                  [placeholder]="'profile_page.key_name_placeholder' | t"
+                  autocomplete="off"
+                />
+                @if (keyForm.get('name')?.hasError('required') && keyForm.get('name')?.touched) {
+                  <div class="field-error">
+                    {{ 'profile_page.key_name_required' | t }}
+                  </div>
+                }
+              </div>
+              <div class="form-group form-group-narrow">
+                <label for="key-expires"
+                  >{{ 'profile_page.expires_days_label' | t }}
+                  <span class="optional">({{ 'profile_page.optional_abbr' | t }})</span></label
+                >
+                <input
+                  id="key-expires"
+                  type="number"
+                  formControlName="expires_in_days"
+                  placeholder="365"
+                  min="1"
+                />
+              </div>
+            </div>
+
+            @if (keyCreateError()) {
+              <div class="alert-error">{{ keyCreateError() }}</div>
+            }
+
+            <div class="form-footer">
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="keyForm.invalid || keyCreating()"
+                [title]="
+                  keyForm.invalid
+                    ? ('common.disabled_tooltip.form_invalid' | t)
+                    : ('common.disabled_tooltip.operation_in_progress' | t)
+                "
+              >
+                {{
+                  keyCreating()
+                    ? ('profile_page.creating_key' | t)
+                    : ('profile_page.create_key_btn' | t)
+                }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>

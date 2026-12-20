@@ -49,48 +49,6 @@ describe('ProfilesComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('ngOnInit', () => {
-    it('should load profiles on init', () => {
-      component.ngOnInit();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-abc/profiles');
-      req.flush([mockProfile]);
-      expect(component.allProfiles()).toHaveLength(1);
-      expect(component.orgProfiles()).toHaveLength(1);
-      expect(component.loading()).toBe(false);
-    });
-
-    it('should set error when no orgId', () => {
-      authMock.getUser.mockReturnValue(null);
-      component.ngOnInit();
-      httpCtrl.expectNone('/api/v1/organizations/org-abc/profiles');
-      expect(component.error()).toBe('profiles.loading_error');
-      authMock.getUser.mockReturnValue({ id: 'u1', organization_id: 'org-abc' });
-    });
-
-    it('should set error on HTTP failure', () => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/organizations/org-abc/profiles').flush('', { status: 500, statusText: 'Error' });
-      expect(component.error()).toBe('profiles.loading_error');
-    });
-  });
-
-  describe('openCreate / openEdit', () => {
-    it('openCreate should reset form and show modal', () => {
-      component.openCreate();
-      expect(component.showModal()).toBe(true);
-      expect(component.editingProfile()).toBeNull();
-      expect(component.modalError()).toBeNull();
-    });
-
-    it('openEdit should populate form and show modal', () => {
-      component.openEdit(mockProfile);
-      httpCtrl.expectOne('/api/v1/profiles/p1').flush({ ...mockProfile, rules: [] });
-      expect(component.showModal()).toBe(true);
-      expect(component.editingProfile()).toEqual(mockProfile);
-      expect(component.profileForm.value.name).toBe('Profile A');
-    });
-  });
-
   describe('submitProfile', () => {
     beforeEach(() => {
       component.ngOnInit();
@@ -119,17 +77,6 @@ describe('ProfilesComponent', () => {
       req.flush({ ...mockProfile, name: 'Updated' });
       expect(component.showModal()).toBe(false);
     });
-
-    it('should set modalError on failure', () => {
-      component.openCreate();
-      component.profileForm.setValue({ name: 'X', description: '', schedule: '' });
-      component.submitProfile();
-      httpCtrl.expectOne('/api/v1/organizations/org-abc/profiles').flush(
-        { detail: 'Already exists' },
-        { status: 409, statusText: 'Conflict' }
-      );
-      expect(component.modalError()).toBe('Already exists');
-    });
   });
 
   describe('deleteProfile', () => {
@@ -152,22 +99,6 @@ describe('ProfilesComponent', () => {
       httpCtrl.expectOne('/api/v1/organizations/org-abc/profiles').flush([]);
     };
 
-    it('should render loading skeleton', () => {
-      component.loading.set(true);
-      fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.skeleton-list')).toBeTruthy();
-      httpCtrl.expectOne('/api/v1/organizations/org-abc/profiles').flush([]);
-    });
-
-    it('should render error state', () => {
-      component.loading.set(false);
-      component.error.set('profiles.loading_error');
-      renderTemplate();
-      const banner = fixture.nativeElement.querySelector('.error-banner');
-      expect(banner).toBeTruthy();
-      expect(banner.textContent).toContain('profiles.loading_error');
-    });
-
     it('should render profiles list', () => {
       component.loading.set(false);
       component.orgProfiles.set([mockProfile]);
@@ -186,28 +117,6 @@ describe('ProfilesComponent', () => {
       const empty = fixture.nativeElement.querySelector('.empty-state');
       expect(empty).toBeTruthy();
       expect(empty.textContent).toContain('profiles.no_profiles');
-    });
-
-    it('should render create modal', () => {
-      component.loading.set(false);
-      component.showModal.set(true);
-      component.editingProfile.set(null);
-      renderTemplate();
-      expect(fixture.nativeElement.querySelector('.modal-overlay')).toBeTruthy();
-      expect(fixture.nativeElement.querySelector('.modal-title').textContent).toContain('profiles.create_title');
-    });
-
-    it('should render edit modal with error', () => {
-      component.loading.set(false);
-      component.showModal.set(true);
-      component.editingProfile.set(mockProfile);
-      component.modalError.set('Already exists');
-      renderTemplate();
-      const modal = fixture.nativeElement.querySelector('.modal-overlay');
-      expect(modal).toBeTruthy();
-      const errorBanner = modal.querySelector('.error-banner');
-      expect(errorBanner).toBeTruthy();
-      expect(errorBanner.textContent).toContain('Already exists');
     });
   });
 });

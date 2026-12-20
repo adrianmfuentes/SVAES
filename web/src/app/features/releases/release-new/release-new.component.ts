@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal, ErrorHandler } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -13,7 +13,7 @@ import { ProjectOption as Project, ProjectService } from '../../projects/service
 @Component({
   selector: 'app-release-new',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './release-new.component.html',
   styleUrls: ['./release-new.component.scss'],
 })
@@ -55,36 +55,45 @@ export class ReleaseNewComponent implements OnInit {
   }
 
   private loadRelease(): void {
-    this.releaseService.getReleaseForEdit(this.releaseId!).pipe(
-      catchError(() => {
-        void this.router.navigate(['/app/releases']).catch(error => this.errorHandler.handleError(error));
-        return of(null);
-      })
-    ).subscribe(data => {
-      if (data) {
-        this.form.patchValue({
-          name: data.name ?? '',
-          version: data.version ?? '',
-          description: data.description ?? '',
-        });
-        this.form.get('project_id')?.clearValidators();
-        this.form.get('project_id')?.updateValueAndValidity();
-      }
-      this.loading.set(false);
-    });
+    this.releaseService
+      .getReleaseForEdit(this.releaseId!)
+      .pipe(
+        catchError(() => {
+          void this.router
+            .navigate(['/app/releases'])
+            .catch((error) => this.errorHandler.handleError(error));
+          return of(null);
+        }),
+      )
+      .subscribe((data) => {
+        if (data) {
+          this.form.patchValue({
+            name: data.name ?? '',
+            version: data.version ?? '',
+            description: data.description ?? '',
+          });
+          this.form.get('project_id')?.clearValidators();
+          this.form.get('project_id')?.updateValueAndValidity();
+        }
+        this.loading.set(false);
+      });
   }
 
   private loadProjects(): void {
-    this.projectService.listAccessible()
+    this.projectService
+      .listAccessible()
       .pipe(catchError(() => of([] as Project[])))
-      .subscribe(data => {
+      .subscribe((data) => {
         this.projects.set(data);
         this.loading.set(false);
       });
   }
 
   submit(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.submitting.set(true);
     this.submitError.set(null);
 
@@ -92,30 +101,44 @@ export class ReleaseNewComponent implements OnInit {
     const body: Record<string, unknown> = { name, version, description: description || '' };
 
     if (this.isEditMode() && this.releaseId) {
-      this.releaseService.updateRelease(this.releaseId, body).pipe(
-        catchError((err: HttpErrorResponse) => {
-          this.submitError.set(err.error?.detail ?? this.ts.translateInstant('release_new.edit_error'));
-          this.submitting.set(false);
-          return of(null);
-        })
-      ).subscribe(res => {
-        if (res) {
-          void this.router.navigate(['/app/releases', this.releaseId]).catch(error => this.errorHandler.handleError(error));
-        }
-      });
+      this.releaseService
+        .updateRelease(this.releaseId, body)
+        .pipe(
+          catchError((err: HttpErrorResponse) => {
+            this.submitError.set(
+              err.error?.detail ?? this.ts.translateInstant('release_new.edit_error'),
+            );
+            this.submitting.set(false);
+            return of(null);
+          }),
+        )
+        .subscribe((res) => {
+          if (res) {
+            void this.router
+              .navigate(['/app/releases', this.releaseId])
+              .catch((error) => this.errorHandler.handleError(error));
+          }
+        });
     } else {
       const { project_id } = this.form.value;
-      this.releaseService.createRelease(project_id!, body).pipe(
-        catchError((err: HttpErrorResponse) => {
-          this.submitError.set(err.error?.detail ?? this.ts.translateInstant('release_new.error'));
-          this.submitting.set(false);
-          return of(null);
-        })
-      ).subscribe(res => {
-        if (res) {
-          void this.router.navigate(['/app/releases', res.id]).catch(error => this.errorHandler.handleError(error));
-        }
-      });
+      this.releaseService
+        .createRelease(project_id!, body)
+        .pipe(
+          catchError((err: HttpErrorResponse) => {
+            this.submitError.set(
+              err.error?.detail ?? this.ts.translateInstant('release_new.error'),
+            );
+            this.submitting.set(false);
+            return of(null);
+          }),
+        )
+        .subscribe((res) => {
+          if (res) {
+            void this.router
+              .navigate(['/app/releases', res.id])
+              .catch((error) => this.errorHandler.handleError(error));
+          }
+        });
     }
   }
 }

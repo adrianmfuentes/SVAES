@@ -1,38 +1,21 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { catchError, of } from 'rxjs';
 import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-
-interface AuditLog {
-  id: string;
-  timestamp: string;
-  action: string;
-  category: string;
-  actor_id: string;
-  actor_role: string;
-  target_type?: string;
-  target_id?: string;
-  result: 'success' | 'failure' | 'denied';
-  ip_address?: string;
-}
-
-interface AuditLogsResponse {
-  total: number;
-  logs: AuditLog[];
-}
+import { AuditLogService, AuditLog } from './services/audit-log.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
 
 @Component({
   selector: 'app-logs',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [DataTableComponent, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './logs.component.html',
   styleUrl: './logs.component.scss',
 })
 export class LogsComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly auditLogs = inject(AuditLogService);
   private readonly ts = inject(TranslationService);
 
   readonly pageSize = 25;
@@ -47,9 +30,10 @@ export class LogsComponent implements OnInit {
   filterResult = '';
 
   ngOnInit(): void {
-    this.http.get<AuditLogsResponse>('/api/v1/audit/logs?limit=500')
+    this.auditLogs
+      .list()
       .pipe(catchError(() => of(null)))
-      .subscribe(data => {
+      .subscribe((data) => {
         if (data === null) {
           this.notAvailable.set(true);
         } else {
@@ -63,11 +47,11 @@ export class LogsComponent implements OnInit {
   applyFilters(): void {
     this.page.set(0);
     this.filtered.set(
-      this.allLogs().filter(log => {
+      this.allLogs().filter((log) => {
         const matchCat = !this.filterCategory || log.category === this.filterCategory;
         const matchResult = !this.filterResult || log.result === this.filterResult;
         return matchCat && matchResult;
-      })
+      }),
     );
   }
 
@@ -86,8 +70,12 @@ export class LogsComponent implements OnInit {
     return Math.ceil(this.filtered().length / this.pageSize);
   }
 
-  prevPage(): void { this.page.update(p => Math.max(0, p - 1)); }
-  nextPage(): void { this.page.update(p => Math.min(this.totalPages() - 1, p + 1)); }
+  prevPage(): void {
+    this.page.update((p) => Math.max(0, p - 1));
+  }
+  nextPage(): void {
+    this.page.update((p) => Math.min(this.totalPages() - 1, p + 1));
+  }
 
   maskId(id: string): string {
     if (!id || id.length < 8) return '••••••••';

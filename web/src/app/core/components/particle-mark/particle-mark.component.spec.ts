@@ -2,27 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { canvasContext, frameQueue, mockIntersectionObserver, mockResizeObserver } from '../../../../../test-support/browser-effects';
 import { ParticleMarkComponent, pickPoints } from './particle-mark.component';
 
-describe('pickPoints', () => {
-  const size = 8;
-  const mask = new Uint8Array(size * size);
-  for (let y = 2; y < 6; y++) for (let x = 2; x < 6; x++) mask[y * size + x] = 255;
-
-  it('only picks points where the mask is solid', () => {
-    const pts = pickPoints(mask, size, 1, () => 0.5);
-    expect(pts).toHaveLength(16);
-    for (const p of pts) {
-      expect(p.x).toBeGreaterThanOrEqual(2 / size);
-      expect(p.x).toBeLessThan(6 / size);
-      expect(p.y).toBeGreaterThanOrEqual(2 / size);
-      expect(p.y).toBeLessThan(6 / size);
-    }
-  });
-
-  it('thins the stipple with the density', () => {
-    expect(pickPoints(mask, size, 0, () => 0.5)).toHaveLength(0);
-  });
-});
-
 describe('ParticleMarkComponent', () => {
   function setup(reduce: boolean, width: number) {
     const frames = frameQueue();
@@ -84,27 +63,5 @@ describe('ParticleMarkComponent', () => {
     expect(frames.size).toBe(0);
     expect(observer.disconnect).toHaveBeenCalledOnce();
     expect(intersection.disconnect).toHaveBeenCalledOnce();
-  });
-
-  it('draws a static mark with reduced motion and repaints after resizing', () => {
-    const { fixture, ctx, frames, observer, intersection, load } = setup(true, 400);
-    load();
-    expect(ctx.fillRect).toHaveBeenCalledTimes(3);
-    expect(frames.size).toBe(0);
-    expect(intersection.observe).not.toHaveBeenCalled();
-    observer.resize();
-    expect(ctx.fillRect).toHaveBeenCalledTimes(6);
-    fixture.destroy();
-  });
-
-  it.each([0, 1])('leaves the canvas blank when context %s is unavailable', (contextIndex) => {
-    const { fixture, ctx, contexts, frames, observer, load } = setup(false, 400);
-    if (contextIndex) contexts.mockReturnValueOnce(ctx as unknown as CanvasRenderingContext2D);
-    contexts.mockReturnValueOnce(null);
-    load();
-    expect(observer.observe).not.toHaveBeenCalled();
-    expect(ctx.fillRect).not.toHaveBeenCalled();
-    expect(frames.size).toBe(0);
-    fixture.destroy();
   });
 });

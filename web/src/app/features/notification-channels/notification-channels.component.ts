@@ -44,6 +44,9 @@ export class NotificationChannelsComponent implements OnInit {
 
   forms: Record<string, FormGroup> = {};
 
+  /** Channel whose settings are expanded; only one at a time. */
+  openType = signal<string | null>(null);
+
   ngOnInit(): void {
     this.loadAll();
   }
@@ -82,6 +85,16 @@ export class NotificationChannelsComponent implements OnInit {
         this.forms[type].disable();
       }
     }
+  }
+
+  toggleOpen(type: string): void {
+    this.openType.update((open) => (open === type ? null : type));
+  }
+
+  statusKey(type: string): string {
+    const channel = this.channelFor(type);
+    if (!channel?.configured) return 'notification_channels.not_configured';
+    return channel.enabled ? 'notification_channels.configured' : 'notification_channels.paused';
   }
 
   channelFor(type: string): NotificationChannel | undefined {

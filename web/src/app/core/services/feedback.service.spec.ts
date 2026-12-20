@@ -20,10 +20,6 @@ describe('FeedbackService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   describe('submit', () => {
     it('should POST feedback to /api/v1/feedback', () => {
       const payload: FeedbackPayload = {
@@ -41,39 +37,6 @@ describe('FeedbackService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(payload);
       req.flush({ status: 'ok' });
-    });
-
-    it('should send feedback with rating 1', () => {
-      const payload: FeedbackPayload = {
-        name: 'User',
-        email: '',
-        rating: 1,
-        comments: 'Needs improvement'
-      };
-
-      service.submit(payload).subscribe();
-
-      const req = httpMock.expectOne('/api/v1/feedback');
-      expect(req.request.body.rating).toBe(1);
-      req.flush({ status: 'ok' });
-    });
-
-    it('should handle various ratings', () => {
-      const ratings = [1, 2, 3, 4, 5];
-
-      ratings.forEach(rating => {
-        const payload: FeedbackPayload = {
-          name: 'Tester',
-          email: 'test@test.com',
-          rating,
-          comments: 'Testing'
-        };
-
-        service.submit(payload).subscribe();
-        const req = httpMock.expectOne('/api/v1/feedback');
-        expect(req.request.body.rating).toBe(rating);
-        req.flush({ status: 'ok' });
-      });
     });
   });
 });

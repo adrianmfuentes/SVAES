@@ -1,0 +1,11 @@
+@use '../../styles/app-page' as r;
+
+app-data-table {
+  display: contents;
+
+  @include r.table;
+
+  .data-table-fixed {
+    table-layout: fixed;
+  }
+}

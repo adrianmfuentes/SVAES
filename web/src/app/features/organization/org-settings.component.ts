@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
@@ -7,11 +7,13 @@ import { AuthService } from '../../core/services/auth.service';
 import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { OrgUser, OrgService } from './services/org.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
+import { ModalComponent } from '../../shared/ui/modal/modal.component';
 
 @Component({
   selector: 'app-org-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [ModalComponent, DataTableComponent, FormsModule, TranslatePipe],
   templateUrl: './org-settings.component.html',
   styleUrls: ['./org-settings.component.scss'],
 })
@@ -50,7 +52,7 @@ export class OrgSettingsComponent implements OnInit {
   transferSuccess = signal<string | null>(null);
 
   nonOwnerMembers(): OrgUser[] {
-    return this.members().filter(m => m.role !== 'MANAGER');
+    return this.members().filter((m) => m.role !== 'MANAGER');
   }
 
   ngOnInit(): void {
@@ -64,12 +66,15 @@ export class OrgSettingsComponent implements OnInit {
 
   private loadMembers(): void {
     this.membersLoading.set(true);
-    this.orgService.listMembers(this.orgId)
-      .pipe(catchError(() => {
-        this.membersError.set(this.ts.translateInstant('org_settings.loading_members_error'));
-        return of([] as OrgUser[]);
-      }))
-      .subscribe(data => {
+    this.orgService
+      .listMembers(this.orgId)
+      .pipe(
+        catchError(() => {
+          this.membersError.set(this.ts.translateInstant('org_settings.loading_members_error'));
+          return of([] as OrgUser[]);
+        }),
+      )
+      .subscribe((data) => {
         this.members.set(data);
         this.membersLoading.set(false);
       });
@@ -93,22 +98,25 @@ export class OrgSettingsComponent implements OnInit {
     this.inviteError.set(null);
     this.inviteSuccess.set(null);
 
-    this.orgService.inviteMember(this.orgId, {
-      email: this.inviteEmail,
-      role: this.inviteRole,
-    }).pipe(
-      catchError(err => {
-        const msg = err.error?.detail || this.ts.translateInstant('org_settings.invite_error');
-        this.inviteError.set(msg);
-        return of(null);
+    this.orgService
+      .inviteMember(this.orgId, {
+        email: this.inviteEmail,
+        role: this.inviteRole,
       })
-    ).subscribe(res => {
-      this.inviting.set(false);
-      if (res) {
-        this.inviteSuccess.set(this.ts.translateInstant('org_settings.invite_success'));
-        setTimeout(() => this.closeInviteModal(), 1500);
-      }
-    });
+      .pipe(
+        catchError((err) => {
+          const msg = err.error?.detail || this.ts.translateInstant('org_settings.invite_error');
+          this.inviteError.set(msg);
+          return of(null);
+        }),
+      )
+      .subscribe((res) => {
+        this.inviting.set(false);
+        if (res) {
+          this.inviteSuccess.set(this.ts.translateInstant('org_settings.invite_success'));
+          setTimeout(() => this.closeInviteModal(), 1500);
+        }
+      });
   }
 
   confirmRemoveMember(member: OrgUser): void {
@@ -130,7 +138,7 @@ export class OrgSettingsComponent implements OnInit {
     this.orgService.removeMember(this.orgId, member.id).subscribe({
       next: () => {
         this.removing.set(false);
-        this.members.update(members => members.filter(m => m.id !== member.id));
+        this.members.update((members) => members.filter((m) => m.id !== member.id));
         this.memberToRemove.set(null);
       },
       error: (err: HttpErrorResponse) => {
@@ -164,22 +172,25 @@ export class OrgSettingsComponent implements OnInit {
     this.transferring.set(true);
     this.transferError.set(null);
 
-    this.orgService.transferOwnership(this.orgId, {
-      new_owner_id: this.transferTargetId,
-    }).pipe(
-      catchError(err => {
-        const msg = err.error?.detail || this.ts.translateInstant('org_settings.transfer_error');
-        this.transferError.set(msg);
-        this.transferring.set(false);
-        return of(null);
+    this.orgService
+      .transferOwnership(this.orgId, {
+        new_owner_id: this.transferTargetId,
       })
-    ).subscribe(res => {
-      if (res !== null) {
-        this.transferSuccess.set(this.ts.translateInstant('org_settings.transfer_success'));
-        setTimeout(() => {
-          this.authService.logout();
-        }, 2000);
-      }
-    });
+      .pipe(
+        catchError((err) => {
+          const msg = err.error?.detail || this.ts.translateInstant('org_settings.transfer_error');
+          this.transferError.set(msg);
+          this.transferring.set(false);
+          return of(null);
+        }),
+      )
+      .subscribe((res) => {
+        if (res !== null) {
+          this.transferSuccess.set(this.ts.translateInstant('org_settings.transfer_success'));
+          setTimeout(() => {
+            this.authService.logout();
+          }, 2000);
+        }
+      });
   }
 }

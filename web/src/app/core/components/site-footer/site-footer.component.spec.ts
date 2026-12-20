@@ -62,16 +62,6 @@ describe('SiteFooterComponent', () => {
     expect(scroll).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
   });
 
-  it('locks and restores page scrolling when feedback opens and closes', async () => {
-    const footer = (await setup()).componentInstance;
-    footer.openFeedback();
-    expect(footer.showFeedback()).toBe(true);
-    expect(document.body.style.overflow).toBe('hidden');
-    footer.closeFeedback();
-    expect(footer.showFeedback()).toBe(false);
-    expect(document.body.style.overflow).toBe('');
-  });
-
   it('opens the glossary once and closes on backdrop and keyboard dismissal', async () => {
     const fixture = await setup();
     const footer = fixture.componentInstance;

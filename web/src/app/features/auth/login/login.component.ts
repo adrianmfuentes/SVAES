@@ -1,19 +1,22 @@
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, ErrorHandler } from '@angular/core';
 import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef,
+  ErrorHandler,
+} from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+
 import { AuthService } from '../../../core/services/auth.service';
 import { SeoService } from '../../../core/services/seo.service';
 
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { LangToggleComponent } from '../../../core/components/lang-toggle/lang-toggle.component';
 import { catchError, finalize, of } from 'rxjs';
-
+import { AccountService } from '../services/account.service';
 
 const STATUS_ERROR_MAP: Record<number, string> = {
   400: 'login.error.invalid_data',
@@ -54,7 +57,7 @@ function parseLoginErrorKey(err: HttpErrorResponse): string {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
+  imports: [ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
@@ -64,7 +67,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private readonly errorHandler = inject(ErrorHandler);
   private readonly authService = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly http = inject(HttpClient);
+  private readonly account = inject(AccountService);
   private readonly seo = inject(SeoService);
 
   readonly loginForm = this.fb.group({
@@ -94,12 +97,15 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.seo.setPage({
       title: 'Iniciar sesión',
-      description: 'Acceda a su cuenta de SVAES para gestionar releases, reglas de verificación y conectores.',
+      description:
+        'Acceda a su cuenta de SVAES para gestionar releases, reglas de verificación y conectores.',
       path: '/auth/login',
     });
 
     if (this.authService.isAuthenticated()) {
-      void this.router.navigate(['/app/dashboard']).catch(error => this.errorHandler.handleError(error));
+      void this.router
+        .navigate(['/app/dashboard'])
+        .catch((error) => this.errorHandler.handleError(error));
     }
   }
 
@@ -196,13 +202,20 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.authService.storeTokens(response, this.pendingEmail);
           const destination = this.authService.isAdmin() ? '/app/system' : '/app/dashboard';
-          void this.router.navigate([destination]).catch(error => this.errorHandler.handleError(error));
+          void this.router
+            .navigate([destination])
+            .catch((error) => this.errorHandler.handleError(error));
         },
       });
   }
 
   onSubmitTotp(): void {
-    if (this.totpForm.invalid || this.loading || this.cooldownSeconds > 0 || !this.pendingTotpToken) {
+    if (
+      this.totpForm.invalid ||
+      this.loading ||
+      this.cooldownSeconds > 0 ||
+      !this.pendingTotpToken
+    ) {
       this.totpForm.markAllAsTouched();
       return;
     }
@@ -234,7 +247,9 @@ export class LoginComponent implements OnInit, OnDestroy {
           }
           this.authService.storeTokens(response, this.pendingEmail);
           const destination = this.authService.isAdmin() ? '/app/system' : '/app/dashboard';
-          void this.router.navigate([destination]).catch(error => this.errorHandler.handleError(error));
+          void this.router
+            .navigate([destination])
+            .catch((error) => this.errorHandler.handleError(error));
         },
       });
   }
@@ -273,8 +288,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     const { email } = this.forgotForm.value;
 
-    this.http
-      .post('/api/v1/auth/forgot-password', { email })
+    this.account
+      .forgotPassword({ email })
       .pipe(
         finalize(() => {
           this.loading = false;

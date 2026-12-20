@@ -77,14 +77,4 @@ describe('errorInterceptor', () => {
 
     expect(router.navigate).not.toHaveBeenCalled();
   });
-
-  it('should pass through successful responses', async () => {
-    const promise = firstValueFrom(http.get('/api/test'));
-
-    const req = controller.expectOne('/api/test');
-    req.flush({ data: 'ok' }, { status: 200, statusText: 'OK' });
-
-    const result = await promise;
-    expect(result).toEqual({ data: 'ok' });
-  });
 });

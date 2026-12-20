@@ -18,20 +18,15 @@ from features.verification.application.connector_artifacts import (
     build_connector_type_map,
     fetch_artifacts,
 )
-from features.verification.application.rule_results import _enrich_rule_results, _recompute_verdict
+from features.verification.application.rule_results import _enrich_rule_results, unavailable_rule_ids
 from shared.application.i_clock import IClock
 
-
-_ENGINE_VERDICT_MAP = {
-    "VALIDA": VerdictType.VALID,
-    "CON_ADVERTENCIAS": VerdictType.VALID_WITH_WARNINGS,
-    "NO_VALIDA": VerdictType.INVALID,
-}
 
 _VERDICT_TO_STATUS = {
     VerdictType.VALID: ReleaseStatus.VALIDA,
     VerdictType.VALID_WITH_WARNINGS: ReleaseStatus.CON_ADVERTENCIAS,
     VerdictType.INVALID: ReleaseStatus.NO_VALIDA,
+    VerdictType.INCOMPLETE: ReleaseStatus.INCOMPLETA,
 }
 
 class RunVerification:
@@ -76,17 +71,22 @@ class RunVerification:
         engine_stage = 2 + artifact_count
         report_progress(engine_stage, total_stages, 'calling_engine')
 
+        active_rules = [rule for rule in profile.rules if rule.is_active]
+        rule_lookup = {str(rule.id): rule for rule in active_rules}
+        connector_names = await build_connector_names(self._connectors, profile, release.artifacts or [])
+        artifact_type_connector = await build_artifact_type_connector_map(self._connectors, release.artifacts or [])
+        connector_type_map = await build_connector_type_map(self._connectors, release.artifacts or [])
+        unavailable = unavailable_rule_ids(active_rules, connector_names, artifact_type_connector, connector_type_map)
+
         try:
-            engine_result = await self._engine.execute_verification(release, profile, artifacts_data)
+            engine_result = await self._engine.execute_verification(
+                release, profile, artifacts_data, fetch_errors, unavailable
+            )
         except Exception:
             await self._releases.update_status(release_id, ReleaseStatus.PENDIENTE)
             raise
 
         result_data = {"rule_results": engine_result.rule_results}
-        rule_lookup = {rule.rule_template: rule for rule in profile.rules}
-        connector_names = await build_connector_names(self._connectors, profile, release.artifacts or [])
-        artifact_type_connector = await build_artifact_type_connector_map(self._connectors, release.artifacts or [])
-        connector_type_map = await build_connector_type_map(self._connectors, release.artifacts or [])
 
         for fe in fetch_errors:
             ref = fe.get("external_ref") or fe["artifact_id"]
@@ -113,27 +113,20 @@ class RunVerification:
 
         _enrich_rule_results(result_data, rule_lookup, connector_names, artifact_type_connector, connector_type_map)
 
-        active_rules = [rule for rule in profile.rules if rule.is_active]
-        engine_rule_results = result_data.get("rule_results", [])[:len(active_rules)]
-        result_data["verdict"] = _recompute_verdict(engine_rule_results, active_rules)
-
         save_stage = engine_stage + 1
         report_progress(save_stage, total_stages, 'saving_results')
-
-        raw_verdict = result_data.get("verdict", "NO_VALIDA")
-        domain_verdict = _ENGINE_VERDICT_MAP.get(raw_verdict, VerdictType.INVALID)
 
         verification_result = VerificationResult(
             id=uuid.uuid4(),
             release_id=release_id,
-            verdict=domain_verdict,
+            verdict=engine_result.verdict,
             rule_results=result_data.get("rule_results", []),
             summary=engine_result.summary,
             executed_at=self._clock.now(),
         )
 
         try:
-            final_status = _VERDICT_TO_STATUS[domain_verdict]
+            final_status = _VERDICT_TO_STATUS[engine_result.verdict]
             saved_result = await self._outcomes.save(verification_result, final_status)
         except Exception:
             await self._releases.update_status(release_id, ReleaseStatus.PENDIENTE)

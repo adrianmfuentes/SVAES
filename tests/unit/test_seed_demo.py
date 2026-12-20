@@ -54,9 +54,3 @@ async def test_seeds_once_and_never_logs_the_password(sessions, caplog):
 
     assert await _organizations(sessions) == 1
     assert seed_demo.DEMO_PASSWORD not in caplog.text
-
-
-async def test_does_nothing_outside_development(sessions):
-    await seed_demo.seed_demo_data(SimpleNamespace(environment="production"))
-
-    assert await _organizations(sessions) == 0

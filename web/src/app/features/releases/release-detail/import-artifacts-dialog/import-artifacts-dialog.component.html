@@ -1,0 +1,243 @@
+  <app-modal
+  [native]="true"
+  [heading]="'release.import_artifacts' | t"
+  headingId="import-modal-title"
+  (closed)="closeImportModal()"
+>
+
+      <!-- Step indicator -->
+      <div class="import-steps">
+        <div class="step" [class.active]="!importConnector()">
+          <span class="step-num">1</span>
+          <span class="step-label">{{ 'release.step_select_connector' | t }}</span>
+        </div>
+        <div class="step-divider"></div>
+        <div
+          class="step"
+          [class.active]="!!importConnector()"
+          [class.disabled]="!importConnector()"
+        >
+          <span class="step-num">2</span>
+          <span class="step-label">{{ 'release.step_select_artifact' | t }}</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Connector selector -->
+      <div class="form-group">
+        <label class="form-label" for="import-connector">{{
+          'release.artifact_connector' | t
+        }}</label>
+        @if (connectorsLoading()) {
+          <p class="form-hint">{{ 'release.loading_connectors' | t }}</p>
+        } @else if (orgConnectors().length === 0) {
+          <p class="form-hint form-hint--warn">{{ 'release.no_connectors' | t }}</p>
+        } @else {
+          <select
+            id="import-connector"
+            class="form-select"
+            (change)="onConnectorSelect($any($event.target).value)"
+          >
+            <option value="">{{ 'release.select_connector' | t }}</option>
+            @for (conn of orgConnectors(); track conn.id) {
+              <option [value]="conn.id">{{ conn.name }} · {{ conn.connector_type }}</option>
+            }
+          </select>
+        }
+        @if (importConnector(); as conn) {
+          <div class="connector-meta">
+            <span class="connector-meta-type">{{ conn.connector_type }}</span>
+            <span class="connector-meta-status">{{
+              'release.connector_status_active' | t
+            }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Step 2: Artifact type selector -->
+      <div class="form-group" [class.step-locked]="!importConnector()">
+        <label class="form-label" for="import-type">{{ 'release.artifact_type' | t }}</label>
+        <select
+          id="import-type"
+          class="form-select"
+          [value]="importArtifactType()"
+          (change)="importArtifactType.set($any($event.target).value)"
+          [disabled]="!importConnector()"
+        >
+          @for (type of availableArtifactTypes(); track type) {
+            <option [value]="type">{{ 'artifact_type.' + type | t }}</option>
+          }
+        </select>
+        @if (!importConnector()) {
+          <p class="form-hint">{{ 'release.select_connector_first' | t }}</p>
+        }
+      </div>
+
+      @if (importConnector()) {
+        <div class="form-group">
+          <div class="form-label-row">
+            <label
+              class="form-label"
+              [attr.for]="browseManual() ? 'import-ref' : 'browse-search-input'"
+              >{{ 'release.external_ref' | t }}</label
+            >
+            <button
+              type="button"
+              class="btn-info"
+              (click)="showArtifactTypeHelp.set(true)"
+              [attr.aria-label]="'release.artifact_type_help_aria' | t"
+            >
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+            </button>
+          </div>
+
+          @if (browseLoading()) {
+            <p class="form-hint">{{ 'release.browse_loading' | t }}</p>
+          } @else if (browseError() && !browseManual()) {
+            <p class="form-hint form-hint--warn">{{ 'release.browse_error' | t }}</p>
+            <button type="button" class="btn-link" (click)="browseManual.set(true)">
+              {{ 'release.browse_manual_label' | t }}
+            </button>
+          } @else if (!browseManual() && browseItems().length > 0) {
+            @if (importExternalRef()) {
+              <div class="browse-selected">
+                <div class="browse-selected-info">
+                  <span class="browse-selected-title">{{
+                    importDescription() || importExternalRef()
+                  }}</span>
+                  <code class="browse-selected-ref">{{ importExternalRef() }}</code>
+                </div>
+                <button
+                  type="button"
+                  class="btn-icon btn-danger"
+                  (click)="clearBrowseSelection()"
+                  aria-label="Clear selection"
+                >
+                  ✕
+                </button>
+              </div>
+            } @else {
+              <input
+                id="browse-search-input"
+                type="text"
+                class="form-input browse-search"
+                [placeholder]="'release.browse_search_placeholder' | t"
+                [attr.aria-label]="'release.external_ref' | t"
+                [value]="browseSearch()"
+                (input)="onBrowseSearchInput($any($event.target).value)"
+                autocomplete="off"
+              />
+              <div class="browse-list">
+                @for (item of filteredBrowseItems(); track item.ref) {
+                  <button type="button" class="browse-item" (click)="selectBrowseItem(item)">
+                    <span class="browse-item-title">{{ item.title }}</span>
+                    <span class="browse-item-meta">
+                      <code class="browse-item-ref">{{ item.ref }}</code>
+                      @if (item.subtitle) {
+                        <span class="browse-item-sub">{{ item.subtitle }}</span>
+                      }
+                    </span>
+                  </button>
+                }
+                @if (filteredBrowseItems().length === 0) {
+                  <p class="browse-empty">{{ 'release.browse_empty' | t }}</p>
+                }
+              </div>
+              <button type="button" class="btn-link" (click)="browseManual.set(true)">
+                {{ 'release.browse_manual_label' | t }}
+              </button>
+            }
+          } @else if (!browseManual() && browseItems().length === 0 && !browseLoading()) {
+            <p class="form-hint">{{ 'release.browse_empty' | t }}</p>
+            <button type="button" class="btn-link" (click)="browseManual.set(true)">
+              {{ 'release.browse_manual_label' | t }}
+            </button>
+          }
+
+          @if (browseManual()) {
+            <input
+              id="import-ref"
+              type="text"
+              class="form-input"
+              [placeholder]="'release.external_ref_placeholder' | t"
+              [attr.aria-label]="'release.external_ref' | t"
+              [value]="importExternalRef()"
+              (input)="importExternalRef.set($any($event.target).value)"
+            />
+          }
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="import-desc">{{
+          'release.description_optional' | t
+        }}</label>
+        <input
+          id="import-desc"
+          type="text"
+          class="form-input"
+          [placeholder]="'release.description_placeholder' | t"
+          [value]="importDescription()"
+          (input)="importDescription.set($any($event.target).value)"
+        />
+      </div>
+
+      @if (importError()) {
+        <div class="error-banner error-banner-sm" role="alert">{{ importError() }}</div>
+      }
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeImportModal()">
+          {{ 'common.cancel' | t }}
+        </button>
+        <button
+          type="button"
+          class="btn-accent"
+          [disabled]="importing() || !importConnector() || !importExternalRef()"
+          [title]="
+            !importConnector() || !importExternalRef()
+              ? ('common.disabled_tooltip.no_connector' | t)
+              : importing()
+                ? ('common.disabled_tooltip.operation_in_progress' | t)
+                : ''
+          "
+          (click)="importArtifacts()"
+        >
+          {{ importing() ? ('release.importing' | t) : ('release.import' | t) }}
+        </button>
+      </div>
+</app-modal>
+
+@if (showArtifactTypeHelp()) {
+  <app-modal
+    [native]="true"
+    size="sm"
+    [heading]="'artifact_type.' + importArtifactType() | t"
+    headingId="artifact-help-title"
+    (closed)="showArtifactTypeHelp.set(false)"
+  >
+      <p class="help-text">{{ 'artifact_type_help.' + importArtifactType() | t }}</p>
+      <div class="help-format">
+        <span class="help-format-label">{{ 'release.artifact_type_help_format' | t }}</span>
+        <code class="help-format-code">{{
+          'artifact_type_help.format.' + importArtifactType() | t
+        }}</code>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="showArtifactTypeHelp.set(false)">
+          {{ 'common.close' | t }}
+        </button>
+      </div>
+  </app-modal>
+}

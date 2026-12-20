@@ -83,6 +83,7 @@
               <span class="part part--valid" [style.flex-grow]="p.valid"></span>
               <span class="part part--warning" [style.flex-grow]="p.warnings"></span>
               <span class="part part--invalid" [style.flex-grow]="p.invalid"></span>
+              <span class="part part--incomplete" [style.flex-grow]="p.incomplete"></span>
             </span>
           }
         </div>
@@ -117,6 +118,7 @@
       <li class="key__item"><span class="swatch swatch--valid" aria-hidden="true"></span>{{ 'verdict.VALID' | t }}</li>
       <li class="key__item"><span class="swatch swatch--warning" aria-hidden="true"></span>{{ 'verdict.VALID_WITH_WARNINGS' | t }}</li>
       <li class="key__item"><span class="swatch swatch--invalid" aria-hidden="true"></span>{{ 'verdict.INVALID' | t }}</li>
+      <li class="key__item"><span class="swatch swatch--incomplete" aria-hidden="true"></span>{{ 'verdict.INCOMPLETE' | t }}</li>
     </ul>
   }
 </section>

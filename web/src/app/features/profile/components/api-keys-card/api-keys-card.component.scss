@@ -1,0 +1,126 @@
+@use '../../../../shared/styles/app-page' as r;
+@use '../../../dashboard/dash';
+@use '../../profile-card' as card;
+
+@include card.styles;
+
+:host {
+  @include r.page;
+
+  // no box of its own: the card stays a direct item of the profile grid
+  & { display: contents; }
+}
+
+@include r.buttons;
+@include r.register;
+
+.empty-keys {
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.empty-keys {
+  padding-block: 1rem;
+}
+
+// API keys
+.data-table-wrap {
+  margin-bottom: 1rem;
+}
+
+app-data-table .cell-action {
+  text-align: right;
+}
+
+.btn-danger-sm,
+.btn-copy {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bad);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-copy {
+  color: var(--ok);
+  white-space: nowrap;
+}
+
+.new-key-banner {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--ok);
+}
+
+.new-key-label {
+  margin-bottom: 0.5rem;
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.new-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.new-key-value {
+  @include dash.mono;
+
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.new-key-value {
+  flex: 1;
+  min-width: 0;
+}
+
+.key-form-section {
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.key-form-title {
+  margin: 0 0 1rem;
+  font-size: var(--fs-base);
+  font-weight: 800;
+}
+
+.key-form-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.form-group-flex {
+  flex: 1;
+}
+
+.form-group-narrow {
+  flex-shrink: 0;
+  width: 9rem;
+}
+
+@media (max-width: 48rem) {
+  .key-form-row,
+  .form-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .form-footer {
+    flex-direction: column-reverse;
+  }
+  .form-group-narrow {
+    width: 100%;
+  }
+}

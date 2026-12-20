@@ -515,6 +515,14 @@ line — the uppercase label is enough visual separation.
 
 ---
 
+## Dashboard, releases, projects and profile
+
+The dashboard, the releases flow (register, detail, form) projects (list and new), connectors, verification profiles, notification channels, members, the admin views (system, logs, administration) and the profile page no longer use paper-and-ink. They use
+the tokens of `shared/styles/_ledger.scss` through `features/dashboard/_dash.scss` and
+`shared/styles/_app-page.scss`: polar-white ground, glacier blue, Manrope, hairline frames
+instead of cards, verdicts as word plus patterned swatch. Anything not listed here still
+uses paper-and-ink.
+
 ## Public surface: Midnight
 
 The landing, login, access request, legal pages, accessibility, site map, footer and the

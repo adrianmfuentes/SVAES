@@ -139,6 +139,15 @@ jobs:
         with:
           tool: cargo-llvm-cov
 
+      - name: Lint and audit Rust engine
+        working-directory: engine
+        run: |
+          rustup component add clippy rustfmt
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo install cargo-audit --locked
+          cargo audit
+
       - name: Run Rust engine coverage
         working-directory: engine
         run: cargo llvm-cov --lcov --output-path lcov.info --ignore-filename-regex "main\.rs$"

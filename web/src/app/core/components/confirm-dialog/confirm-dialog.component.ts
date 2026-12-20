@@ -1,11 +1,19 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, inject, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  ViewChild,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+
 import { TranslationService } from '../../i18n/translation.service';
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.scss'],
 })
@@ -18,10 +26,10 @@ export class ConfirmDialogComponent implements AfterViewInit {
   readonly message = input.required<string>();
   readonly confirmText = input<string>('common.confirm');
   readonly cancelText = input<string>('common.cancel');
-  
+
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
-  
+
   private static dialogCounter = 0;
   readonly dialogId = ++ConfirmDialogComponent.dialogCounter;
 
@@ -46,7 +54,7 @@ export class ConfirmDialogComponent implements AfterViewInit {
   }
 
   onDialogKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       this.onConfirm();
     }

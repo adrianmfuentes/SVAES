@@ -1,0 +1,43 @@
+@use '../../features/dashboard/dash' as dash;
+
+// Shared by the connectors and verification profiles pages.
+@mixin styles {
+  .skeleton-row {
+    height: 2.75rem;
+  }
+
+  .section-label {
+    @include dash.heading;
+
+    margin: 1.5rem 0 0.75rem;
+    color: var(--fg);
+  }
+
+  .section-label-muted {
+    color: var(--fg-2);
+  }
+
+  app-data-table th.th-actions {
+    text-align: right;
+  }
+
+  app-data-table .cell-primary,
+  app-data-table .cell-muted {
+    overflow-wrap: anywhere;
+  }
+
+  .btn-sm,
+  .btn-xs {
+    padding-inline: 0.75rem;
+  }
+
+  .btn-danger-ghost:not(:disabled),
+  .btn-danger-ghost:hover:not(:disabled) {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+
+  .error-banner-sm {
+    margin: 0.75rem 0 0;
+  }
+}

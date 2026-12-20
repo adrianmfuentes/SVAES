@@ -1,4 +1,5 @@
 import ast
+from shared.application.safe_error import safe_exception_message
 import logging
 import uuid
 from collections.abc import Callable
@@ -42,6 +43,8 @@ async def fetch_artifacts(
                     "error": f"Instancia de conector {artifact.connector_instance_id} no encontrada",
                 })
                 continue
+            if str(connector_instance.connector_implementation) != str(artifact.connector_implementation):
+                raise ValueError("La implementación del artefacto no coincide con la del conector")
             config = ast.literal_eval(
                 credential_encryptor.decrypt(connector_instance.encrypted_credentials, connector_instance.id)
             )
@@ -55,6 +58,7 @@ async def fetch_artifacts(
             artifacts_data.append({
                 "id": str(artifact.id),
                 "artifact_type": artifact.artifact_type,
+                "connector_instance_id": str(artifact.connector_instance_id),
                 "metadata": data,
             })
         except Exception as exc:
@@ -68,7 +72,7 @@ async def fetch_artifacts(
                 "artifact_type": artifact.artifact_type,
                 "connector": artifact.connector_implementation,
                 "connector_instance_id": str(artifact.connector_instance_id),
-                "error": str(exc),
+                "error": safe_exception_message(exc),
             })
     return artifacts_data, fetch_errors
 

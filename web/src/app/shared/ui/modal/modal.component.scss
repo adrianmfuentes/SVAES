@@ -1,0 +1,50 @@
+@use '../../styles/app-page' as r;
+
+app-modal {
+  display: contents;
+
+  @include r.dialog;
+
+  .modal-title {
+    text-wrap: balance;
+  }
+
+  // native dialogs: the close button also reacts to the pointer
+  dialog .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+
+    &:hover {
+      border-color: currentcolor;
+    }
+  }
+
+  .modal-close:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  .modal-body-text {
+    margin: 0 0 1rem;
+    line-height: 1.65;
+  }
+
+  .modal-panel-sm {
+    width: 26rem;
+  }
+
+  .modal-panel-wide {
+    width: 46rem;
+  }
+
+  .modal-panel-confirm {
+    width: 26rem;
+
+    .modal-footer {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+}

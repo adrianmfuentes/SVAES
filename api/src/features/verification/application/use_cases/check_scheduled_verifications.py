@@ -14,7 +14,7 @@ from shared.application.i_clock import IClock
 
 _slog = logging.getLogger(__name__)
 
-_RE_VERIFIABLE_STATUSES = [ReleaseStatus.VALIDA, ReleaseStatus.CON_ADVERTENCIAS, ReleaseStatus.NO_VALIDA]
+_RE_VERIFIABLE_STATUSES = [ReleaseStatus.VALIDA, ReleaseStatus.CON_ADVERTENCIAS, ReleaseStatus.NO_VALIDA, ReleaseStatus.INCOMPLETA]
 _SYSTEM_ACTOR = UUID(int=0)
 
 

@@ -1,31 +1,37 @@
-use actix_web::{get, post, web, HttpRequest, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, middleware, post, web};
 
 pub mod aggregator;
+pub mod auth;
 pub mod evaluator;
 pub mod models;
 pub mod rules;
 
 pub use models::{
-    Artifact, EngineResult, RuleEvaluation, RuleStatus, Verdict, VerificationPayload,
-    VerificationRule,
+    Artifact, EngineResult, FetchError, RuleEvaluation, RuleResult, RuleStatus, Severity, Verdict,
+    VerificationPayload, VerificationRule,
 };
+
+/// Una entrega grande supera con holgura los 2 MB que admite actix por defecto.
+pub const MAX_PAYLOAD_BYTES: usize = 32 * 1024 * 1024;
 
 pub struct AppState {
     pub api_key: String,
 }
 
-pub fn check_api_key(req: &HttpRequest, state: &web::Data<AppState>) -> bool {
-    if state.api_key.is_empty() {
-        return true;
-    }
-    match req.headers().get("X-Engine-Api-Key") {
-        Some(val) => val.to_str().unwrap_or("") == state.api_key,
-        None => false,
-    }
+/// Rutas del servicio; `/health` es la única sin autenticación.
+pub fn configure(cfg: &mut web::ServiceConfig) {
+    cfg.app_data(web::JsonConfig::default().limit(MAX_PAYLOAD_BYTES))
+        .service(health_handler)
+        .service(
+            web::scope("/api/v1")
+                .wrap(middleware::from_fn(auth::require_api_key))
+                .service(verify_handler)
+                .service(rules_handler),
+        );
 }
 
 #[get("/health")]
-pub async fn health_handler(_state: web::Data<AppState>) -> impl Responder {
+async fn health_handler() -> impl Responder {
     HttpResponse::Ok().json(serde_json::json!({
         "status": "healthy",
         "service": "svaes-engine",
@@ -33,15 +39,20 @@ pub async fn health_handler(_state: web::Data<AppState>) -> impl Responder {
     }))
 }
 
-#[post("/api/v1/verify")]
-pub async fn verify_handler(
-    req: HttpRequest,
-    state: web::Data<AppState>,
-    payload: web::Json<models::VerificationPayload>,
-) -> impl Responder {
-    if !check_api_key(&req, &state) {
-        return HttpResponse::Unauthorized().json(serde_json::json!({"error": "Unauthorized"}));
-    }
-    let result = evaluator::evaluate(payload.into_inner());
+#[get("/rules")]
+async fn rules_handler() -> impl Responder {
+    HttpResponse::Ok().json(rules::REGISTRY)
+}
+
+#[post("/verify")]
+async fn verify_handler(payload: web::Json<models::VerificationPayload>) -> impl Responder {
+    let payload = payload.into_inner();
+    let artifacts = payload.artifacts.len();
+    let result = evaluator::evaluate(payload);
+    log::info!(
+        "verification done: artifacts={artifacts} rules={} verdict={:?}",
+        result.summary.total,
+        result.verdict
+    );
     HttpResponse::Ok().json(result)
 }

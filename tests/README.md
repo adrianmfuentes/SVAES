@@ -1,25 +1,30 @@
 # Tests — Plan de Pruebas (ISO 29119-4)
 
-> **TFG terminado** (30/06/2026) · **TFM en curso** (Máster en Ingeniería Web, Universidad de Oviedo) — All test suites passing as of final delivery.
+> **TFG terminado** (30/06/2026) · **TFM en curso** (Máster en Ingeniería Web, Universidad de Oviedo) — La suite se redujo después de la entrega: un test por ID del plan y al menos un 80 % de líneas en API, web y motor.
 
 All tests follow a structured **Plan de Pruebas** with unique test case identifiers.
 
 ```
-unit/           Unit tests — 1,238 cases (TC-UNI-*): services, connectors, endpoints, domain, factories, gaps
-integration/    Integration tests — 27 cases (TC-INT-*): full flow, rate limit, resilience, state transitions, API keys
-security/       Security tests — 5 cases (TC-SEC-*): brute force, JWT, SQLi, XSS, credential encryption
-performance/    Performance tests — 47 pytest cases + 4 Locust user classes
-acceptance/     E2E acceptance tests — 12 pytest + 43 Cypress cases (TC-ACP-*): visual, multi-res, forms, usability
+unit/           Unit tests — 342 (TC-UNI-*): services, connectors, endpoints, repositories
+architecture/   Import boundaries — 2
+integration/    Integration tests — 27 (TC-INT-*): full flow, rate limit, resilience, state transitions, API keys
+security/       Security tests — 5 (TC-SEC-*): brute force, JWT, SQLi, XSS, credential encryption
+performance/    Performance tests — 47 pytest + 4 Locust user classes
+acceptance/     E2E acceptance tests — 12 pytest + 21 Cypress (TC-ACP-*): visual, multi-res, forms, usability
 ```
 
-| Level | Cases | Technique |
+Counts are declared tests; parametrized tests and loops produce more executions.
+
+| Level | Tests | Technique |
 |---|---|---|
-| TC-UNI | 1,238 | Branch Coverage, CE+VL, Base Choice |
+| TC-UNI (API) | 342 | Branch Coverage, CE+VL, Base Choice |
+| TC-UNI-FE (web) | 174 | Angular/Vitest, `web/src/**/*.spec.ts` |
 | TC-INT | 27 | Flow, Limit, Resilience, State Transition, Migration, API Key Auth |
 | TC-SEC | 5 | Auth, Injection, Encryption |
 | TC-PER | 47 + 4 | pytest (RNF/coverage/security) + Locust load |
-| TC-ACP | 12 + 43 | Cypress E2E + Usability |
-| Engine | 86 | Rust `#[cfg(test)]` inline in `business_rules.rs`, `custom_field_check.rs`, `aggregator.rs` |
+| TC-ACP | 12 + 21 | Cypress E2E + Usability |
+| Architecture | 2 | Import boundaries |
+| Engine | 47 | Rust: `#[cfg(test)]` in `engine/src/` and `engine/tests/fail_closed.rs` |
 
 ## Run
 
@@ -59,7 +64,7 @@ npx cypress run --config-file tests/acceptance/cypress.config.js
 ### Engine (Rust)
 
 ```bash
-cargo test                          # All inline unit tests (rules + aggregator)
+cargo test                          # Inline tests + engine/tests/
 
 # Cobertura Rust
 .\scripts\run_rust_coverage.ps1     # cargo llvm-cov con exclusiones configuradas

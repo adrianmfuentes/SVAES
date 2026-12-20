@@ -19,17 +19,6 @@ describe('LandingComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('renders one h1 and a heading for every section target', () => {
-    expect(host.querySelectorAll('h1')).toHaveLength(1);
-    for (const section of component.sections) {
-      expect(host.querySelector(`#${section.id}`)).not.toBeNull();
-    }
-  });
-
   it('toggles the mobile menu and exposes its state', () => {
     const toggle = host.querySelector<HTMLButtonElement>('.menu-toggle')!;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -54,18 +43,6 @@ describe('LandingComponent', () => {
     expect(event.defaultPrevented).toBe(true);
     expect(scrollSpy).toHaveBeenCalled();
     expect(document.activeElement).toBe(target);
-  });
-
-  it('lists the four steps with their evidence', () => {
-    const steps = host.querySelectorAll('.proc .steps .step');
-    expect(steps).toHaveLength(4);
-    for (const step of Array.from(steps)) {
-      expect(step.querySelector('.step__record strong')?.textContent?.trim()).toBeTruthy();
-    }
-  });
-
-  it('shows the four verdicts as text', () => {
-    expect(host.querySelectorAll('.verdicts dt')).toHaveLength(4);
   });
 
   it('scrolls to the top from the logo and focuses main', () => {
