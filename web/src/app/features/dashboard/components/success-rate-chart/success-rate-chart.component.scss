@@ -1,79 +1,377 @@
+@use '../../dash';
+
 :host {
-  display: block;
+  @include dash.base;
 }
 
-.chart-card {
-  position: relative;
+$gutter: 2.25rem;
+
+.evo {
+  @include dash.panel;
+
+  height: 100%;
+  padding: 1.5rem clamp(1rem, 2.5vw, 2rem) 1.5rem;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  &__title {
+    @include dash.heading;
+  }
+
+  &__meta {
+    @include dash.mono;
+
+    color: var(--fg-2);
+    font-weight: 400;
+  }
 }
 
-.chart-header {
+.notice {
+  @include dash.notice;
+
+  margin-top: 1rem;
+}
+
+.empty {
+  margin-top: 1.5rem;
+  color: var(--fg-2);
+}
+
+.skel {
+  height: 16rem;
+  margin-top: 1.5rem;
+  background: var(--bg-2);
+}
+
+// What the pointer or keyboard is on, written out.
+.readout {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+
+  &__date {
+    @include dash.mono;
+
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  &__rate {
+    @include dash.mono;
+
+    color: var(--fg);
+    font-size: var(--fs-lg);
+  }
 }
 
-.chart-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.chart-subtitle {
-  font-size: 0.75rem;
-  color: var(--muted);
-  letter-spacing: 0.02em;
-}
-
-.chart-wrapper {
-  height: 21rem;
+.figure {
   position: relative;
+  margin-top: 1rem;
 }
 
-.chart-skeleton {
-  height: 21rem;
-  border-radius: var(--rounded-md);
-  background: linear-gradient(
-    90deg,
-    var(--paper-secondary) 25%,
-    #e5e2db 50%,
-    var(--paper-secondary) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
+.sub {
+  margin-bottom: 0.875rem;
+  padding-left: $gutter;
+  color: var(--fg-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+
+  & + .panel + & {
+    margin-top: 0.75rem;
+  }
 }
 
-@keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+.panel {
+  display: grid;
+  grid-template-columns: $gutter minmax(0, 1fr);
+  grid-template-rows: auto auto;
+
+  &--rate {
+    --plot-h: 11rem;
+  }
+
+  &--prob {
+    --plot-h: 5rem;
+  }
+
+  &--count {
+    --plot-h: 4.5rem;
+  }
 }
 
-.error-banner {
-  background: var(--verdict-invalid-bg);
-  border: 0.0625rem solid var(--verdict-invalid-border);
-  border-radius: var(--rounded-md);
-  color: var(--verdict-invalid);
-  font-size: 0.8125rem;
-  padding: var(--spacing-sm) var(--spacing-md);
+.axis {
+  @include dash.mono;
+
+  position: relative;
+  height: var(--plot-h);
+  padding-right: 0.5rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+
+  &__tick {
+    position: absolute;
+    right: 0.5rem;
+    line-height: 1;
+    transform: translateY(50%);
+
+    &--key {
+      color: var(--fg);
+      font-weight: 700;
+    }
+  }
 }
 
-.chart-empty {
-  height: 19rem;
+.plot {
+  position: relative;
+  height: var(--plot-h);
+
+  &__line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+
+    polyline {
+      fill: none;
+      stroke: var(--fg-3);
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+}
+
+.rule {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid var(--line);
+
+  &--base {
+    border-top-color: var(--line-strong);
+  }
+
+  // The 80 % threshold: the app's line between "regular" and "bueno".
+  &--key {
+    border-top: 1px dashed var(--fg-2);
+  }
+}
+
+// Interval: a whisker with end caps, the standard error bar.
+.whisker {
+  position: absolute;
+  width: 2px;
+  background: var(--fg-3);
+  transform: translateX(-1px);
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: 50%;
+    width: 0.625rem;
+    height: 2px;
+    background: inherit;
+    transform: translateX(-50%);
+    content: '';
+  }
+
+  &::before {
+    top: 0;
+  }
+
+  &::after {
+    bottom: 0;
+  }
+
+  &.is-active {
+    background: var(--accent);
+  }
+}
+
+.dot {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--fg);
+  transform: translate(-50%, 50%);
+
+  &.is-active {
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  // Probability marks are squares so they read as a different quantity from the rate dots.
+  &--square {
+    border-radius: 0;
+    transform: translate(-50%, 50%) rotate(45deg);
+  }
+}
+
+.bar {
+  position: absolute;
+  bottom: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8125rem;
-  color: var(--muted);
+  flex-direction: column-reverse;
+  width: 1.25rem;
+  transform: translateX(-50%);
+
+  &.is-active {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
-@media (max-width: 35rem) {
-  .chart-wrapper,
-  .chart-skeleton { height: 16rem; }
+.part {
+  min-height: 0;
+  flex-basis: 0;
 
-  .chart-empty { height: 14rem; }
+  &--valid {
+    @include dash.fill(valid);
+  }
 
-  .chart-title { font-size: 0.9375rem; }
+  &--warning {
+    @include dash.fill(warning);
+  }
+
+  &--invalid {
+    @include dash.fill(invalid);
+  }
+
+  & + & {
+    border-top: 1px solid var(--bg);
+  }
+}
+
+.dates {
+  position: relative;
+  grid-column: 2;
+  height: 1.5rem;
+
+  &__label {
+    @include dash.mono;
+
+    position: absolute;
+    top: 0.5rem;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+// Hit areas: one per day, full height, centred on the day's x.
+.hits {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 1.5rem;
+  left: $gutter;
+}
+
+.hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateX(-50%);
+
+  &.is-active {
+    background: linear-gradient(var(--accent), var(--accent)) center / 1px 100% no-repeat;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+  }
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.5rem;
+  font-size: var(--fs-sm);
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.swatch {
+  width: 1rem;
+  height: 0.75rem;
+  border: 1px solid var(--line-strong);
+
+  &--dot {
+    position: relative;
+    border: 0;
+    background: linear-gradient(var(--fg-3), var(--fg-3)) center / 2px 100% no-repeat;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--fg);
+      transform: translate(-50%, -50%);
+      content: '';
+    }
+  }
+
+  &--sq {
+    position: relative;
+    border: 0;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.5rem;
+      height: 0.5rem;
+      background: var(--fg);
+      transform: translate(-50%, -50%) rotate(45deg);
+      content: '';
+    }
+  }
+
+  &--valid {
+    @include dash.fill(valid);
+  }
+
+  &--warning {
+    @include dash.fill(warning);
+  }
+
+  &--invalid {
+    @include dash.fill(invalid);
+  }
 }

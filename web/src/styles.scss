@@ -41,6 +41,14 @@
 
 :root {
   color-scheme: only light;
+  /* Type scale: the only font sizes in the app. Pick by role, never by pixel. */
+  --fs-xs: 0.75rem;      /* captions, labels, table meta */
+  --fs-sm: 0.8125rem;    /* secondary text, buttons, form hints */
+  --fs-base: 0.9375rem;  /* body, lists, table cells, inputs */
+  --fs-lg: 1.125rem;     /* h3, lead paragraph */
+  --fs-xl: 1.375rem;     /* h2, section / card title */
+  --fs-2xl: 1.75rem;     /* h1, page title */
+  --fs-display: clamp(2rem, 1.4rem + 2.2vw, 3rem); /* public pages only */
   --ink: #0D0F12;
   --ink-secondary: #1C2027;
   --paper: #F6F4F0;
@@ -100,7 +108,7 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.0625rem);
+  font-size: var(--fs-lg);
   font-weight: 400;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -109,7 +117,7 @@ body {
 
 h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+  font-size: var(--fs-2xl);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -118,7 +126,7 @@ h1 {
 
 h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1rem + 1vw, 2rem);
+  font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -127,7 +135,7 @@ h2 {
 
 h3 {
   font-family: var(--font-sans);
-  font-size: clamp(0.875rem, 0.75rem + 0.5vw, 1.25rem);
+  font-size: var(--fs-lg);
   font-weight: 600;
   line-height: 1.4;
   margin: 0 0 var(--spacing-sm);
@@ -152,7 +160,7 @@ button {
 input,
 select {
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   background: var(--paper);
   color: var(--ink);
   border: 0.0625rem solid var(--border-strong);
@@ -178,7 +186,7 @@ select.ng-invalid.ng-touched {
 label {
   display: block;
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -197,7 +205,7 @@ label {
   border-radius: var(--rounded-md);
   padding: 0.5625rem 1.125rem;
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -225,7 +233,7 @@ label {
   border-radius: var(--rounded-md);
   padding: 0.5625rem 1.125rem;
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -248,7 +256,7 @@ label {
   border-radius: var(--rounded-md);
   padding: 0.5625rem 1.125rem;
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -280,7 +288,7 @@ label {
 }
 
 .form-error {
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   color: var(--verdict-invalid);
   margin-top: var(--spacing-xs);
 }
@@ -294,7 +302,7 @@ label {
   border: 0.0625rem solid var(--verdict-invalid-border);
   border-radius: var(--rounded-md);
   padding: var(--spacing-sm) var(--spacing-md);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   margin-bottom: var(--spacing-md);
   line-height: 1.5;
 }
@@ -313,7 +321,7 @@ label {
   border: 0.0625rem solid var(--verdict-valid-border);
   border-radius: var(--rounded-md);
   padding: var(--spacing-sm) var(--spacing-md);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   margin-bottom: var(--spacing-md);
   line-height: 1.5;
 }
@@ -329,7 +337,7 @@ label {
 
 .text-mono {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
 }
 
 .full-width {
@@ -347,7 +355,7 @@ label {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -357,7 +365,7 @@ label {
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -367,7 +375,7 @@ label {
 
 .back-link {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   text-decoration: none;
   transition: color 0.12s ease;
@@ -375,7 +383,7 @@ label {
 
 .global-badge {
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -391,31 +399,31 @@ label {
   text-transform: none;
   letter-spacing: 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .mono-sm {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
 .required-star {
   color: var(--verdict-invalid);
   margin-left: 0.25rem;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .empty-state {
   padding: var(--spacing-xl) var(--spacing-lg);
   text-align: center;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
 .btn-ghost {
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -459,7 +467,7 @@ label {
 
 .data-table th {
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -471,7 +479,7 @@ label {
 }
 
 .data-table td {
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   color: var(--ink);
   padding: var(--spacing-sm) var(--spacing-md);
   border-bottom: 0.0625rem solid var(--border);
@@ -521,7 +529,7 @@ label {
 
 .modal-body-text {
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   color: var(--ink);
   line-height: 1.65;
   margin: 0 0 var(--spacing-md);
@@ -551,7 +559,7 @@ label {
   padding: 0.5rem 1rem;
   border-radius: var(--rounded-md);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-decoration: none;
   transition: top 0.15s ease;
@@ -581,60 +589,42 @@ textarea:focus-visible,
 @media (min-width: 120rem) {
   html,
   body {
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
   }
 
-  h1 {
-    font-size: 3.25rem;
-  }
 
-  h2 {
-    font-size: 2.25rem;
-  }
 
-  h3 {
-    font-size: 1.375rem;
-  }
 
   .btn-primary,
   .btn-secondary,
   .btn-accent {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     padding: 0.625rem 1.25rem;
   }
 
   label {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
 }
 
 @media (min-width: 160rem) {
   html,
   body {
-    font-size: 1.25rem;
+    font-size: var(--fs-lg);
   }
 
-  h1 {
-    font-size: 3.5rem;
-  }
 
-  h2 {
-    font-size: 2.5rem;
-  }
 
-  h3 {
-    font-size: 1.5rem;
-  }
 
   .btn-primary,
   .btn-secondary,
   .btn-accent {
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
     padding: 0.75rem 1.5rem;
   }
 
   label {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
 }
 

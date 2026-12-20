@@ -58,7 +58,7 @@ h2 {
   border-top: 3px solid var(--accent);
   box-shadow: 0 1rem 3rem rgb(11 22 32 / 32%);
   font-family: var(--sans);
-  font-size: 1rem;
+  font-size: var(--fs-base);
   line-height: 1.6;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -114,7 +114,7 @@ textarea:focus-visible {
 
 .modal-title {
   font-family: var(--display);
-  font-size: 1.625rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.015em;
@@ -124,7 +124,7 @@ textarea:focus-visible {
 .modal-subtitle {
   margin-top: 0.35rem;
   color: var(--fg-2);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   text-wrap: pretty;
 }
 
@@ -143,7 +143,7 @@ textarea:focus-visible {
     display: block;
     margin-bottom: 0.35rem;
     color: var(--fg);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
@@ -160,7 +160,7 @@ textarea:focus-visible {
     background: transparent;
     color: var(--fg);
     font-family: inherit;
-    font-size: 1rem;
+    font-size: var(--fs-base);
     transition:
       border-color 0.2s,
       box-shadow 0.2s;
@@ -194,7 +194,7 @@ textarea:focus-visible {
 .field-error {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
 }
 
 .field-hint {
@@ -220,7 +220,7 @@ textarea:focus-visible {
 .char-count {
   margin-left: auto;
   color: var(--fg-2);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
 }
 
 // Rating
@@ -281,7 +281,7 @@ textarea:focus-visible {
 
 .rating-label {
   color: var(--fg-2);
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 }
 
 // Disclosure
@@ -294,7 +294,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   border-radius: 2px;
   color: var(--fg-2);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
 
   svg {
     flex: none;
@@ -313,7 +313,7 @@ textarea:focus-visible {
   padding: 0.9rem 1rem;
   border: 1px solid currentColor;
   border-radius: 2px;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
 
   svg {
     flex: none;
@@ -339,7 +339,7 @@ textarea:focus-visible {
 .alert-success-title {
   color: var(--fg);
   font-family: var(--display);
-  font-size: 1.375rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
 }
 
@@ -362,7 +362,7 @@ textarea:focus-visible {
   border: 1px solid transparent;
   border-radius: 2px;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;

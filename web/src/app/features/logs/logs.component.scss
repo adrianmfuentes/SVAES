@@ -16,7 +16,7 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 2.25rem;
+      font-size: var(--fs-2xl);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -26,7 +26,7 @@
 
     .logs-badge {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -56,21 +56,21 @@
 
     .unavailable-title {
       font-family: var(--font-sans);
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--ink);
       margin-bottom: var(--spacing-sm);
     }
 
     .unavailable-desc {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       line-height: 1.6;
       margin: 0 0 var(--spacing-sm);
     }
 
     .unavailable-list {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       line-height: 1.7;
       margin: 0 0 var(--spacing-sm);
@@ -78,14 +78,14 @@
     }
 
     .unavailable-meta {
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       font-style: italic;
     }
 
     .inline-mono {
       font-family: var(--font-mono);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       background: var(--paper-secondary);
       border: 0.0625rem solid var(--border);
       border-radius: var(--rounded-sm);
@@ -100,7 +100,7 @@
 
     .filter-select {
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--ink);
       background: var(--paper);
       border: 0.0625rem solid var(--border-strong);
@@ -112,7 +112,7 @@
 
     .btn-ghost {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -132,7 +132,7 @@
       display: flex;
       align-items: center;
       gap: 0.375rem;
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       background: var(--paper-secondary);
       border: 0.0625rem solid var(--border);
@@ -143,7 +143,7 @@
 
     .data-table th {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -162,7 +162,7 @@
 
     .category-chip {
       font-family: var(--font-mono);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       background: var(--paper-secondary);
       border: 0.0625rem solid var(--border);
@@ -172,7 +172,7 @@
 
     .result-badge {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.06em;
       border-radius: var(--rounded-sm);
@@ -193,7 +193,7 @@
       background: var(--paper-secondary);
     }
 
-    .count-label { font-size: 0.75rem; color: var(--muted); }
+    .count-label { font-size: var(--fs-xs); color: var(--muted); }
 
     .pagination {
       display: flex;
@@ -201,7 +201,7 @@
       gap: var(--spacing-sm);
     }
 
-    .page-info { font-size: 0.75rem; color: var(--muted); }
+    .page-info { font-size: var(--fs-xs); color: var(--muted); }
 
     .skeleton-list { display: flex; flex-direction: column; gap: var(--spacing-sm); }
 
@@ -220,7 +220,7 @@
     }
 
     @media (max-width: 48rem) {
-      .page-title { font-size: 1.75rem; }
+      .page-title { font-size: var(--fs-2xl); }
 
       .filters-bar {
         flex-wrap: wrap;
@@ -273,7 +273,7 @@
       .data-table td::before {
         content: attr(data-label);
         font-family: var(--font-sans);
-        font-size: 0.6875rem;
+        font-size: var(--fs-xs);
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;

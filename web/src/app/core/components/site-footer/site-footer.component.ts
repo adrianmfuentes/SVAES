@@ -21,8 +21,8 @@ export class SiteFooterComponent {
   private readonly glossaryEl = viewChild<ElementRef<HTMLDialogElement>>('glossaryEl');
 
   readonly sections: readonly FooterSection[] = [
-    { id: 'que-hace', labelKey: 'landing.nav_product' },
     { id: 'investigacion', labelKey: 'landing.nav_research' },
+    { id: 'que-hace', labelKey: 'landing.nav_product' },
   ];
 
   readonly glossary: readonly string[] = ['rv', 'api', 'csv', 'pdf', 'tfg', 'tfm'];
@@ -50,6 +50,13 @@ export class SiteFooterComponent {
     window.scrollTo({ top: 0, behavior: this.reduceMotion ? 'auto' : 'smooth' });
     const main = document.querySelector<HTMLElement>('main');
     main?.focus({ preventScroll: true });
+  }
+
+  /**
+   * Scroll to the top of the page when clicking on the logo in footer
+   */
+  scrollToTopFromFooter(event: Event): void {
+    this.scrollToTop(event);
   }
 
   openFeedback(): void {

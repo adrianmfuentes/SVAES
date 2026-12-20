@@ -18,7 +18,7 @@
     padding-top: 0.6rem;
     border-top: 2px solid var(--line-strong);
     color: var(--fg-2);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
   }
 
@@ -46,7 +46,7 @@
 
   dt {
     color: var(--fg-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
   }
 
   dd {

@@ -4,17 +4,15 @@
 :host {
   @include m.tokens;
 
-  // Wider side margins than the other public pages: the content sits in from the edges.
-  --gutter: clamp(1.5rem, 8vw, 8rem);
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --measure: 72rem;
 
   --header-h: 4.75rem;
-  --snow: #f5f8fb;
-  --snow-2: #e3edf5; // 7.3:1 on the deep section
 
   display: block;
   color: var(--fg);
   font-family: var(--sans);
-  font-size: 1rem;
+  font-size: var(--fs-base);
   line-height: 1.65;
   font-variant-numeric: tabular-nums;
 }
@@ -31,14 +29,6 @@ app-site-footer {
   z-index: 1;
 }
 
-app-fluted-glass {
-  clip-path: inset(0 0 0 50%);
-}
-
-.glass-on .hero {
-  background: linear-gradient(to right, var(--bg) 50%, transparent 50%);
-}
-
 .mono {
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -52,24 +42,12 @@ app-fluted-glass {
   background: var(--accent);
   color: var(--accent-fg);
 }
-
-.research ::selection {
-  background: var(--snow-2);
-  color: var(--fg);
-}
-
 a:focus-visible,
 button:focus-visible,
 [tabindex='-1']:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
 }
-
-.research a:focus-visible,
-.research button:focus-visible {
-  outline-color: #fff;
-}
-
 h1,
 h2,
 h3,
@@ -103,7 +81,6 @@ ol {
     top: 1rem;
   }
 }
-
 // ───────────────────────── Buttons: rectangular, never a pill
 .btn {
   display: inline-flex;
@@ -114,7 +91,7 @@ ol {
   border: 1px solid transparent;
   border-radius: 2px;
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
@@ -134,12 +111,7 @@ ol {
     color: var(--fg);
   }
 
-  &--lg {
-    min-height: 52px;
-    padding: 0 1.75rem;
-    font-size: 1rem;
   }
-}
 
 // ───────────────────────── Header
 .site-header {
@@ -148,22 +120,6 @@ ol {
   z-index: 20;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
-
-  &__progress {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline: 0;
-    height: 3px;
-    background: var(--bg-2);
-    pointer-events: none;
-  }
-
-  &__progress-fill {
-    height: 100%;
-    transform: scaleX(0);
-    transform-origin: left;
-    background: var(--accent);
-  }
 
   &__inner {
     display: flex;
@@ -209,7 +165,7 @@ ol {
     min-height: 44px;
     padding: 0 0.75rem;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     font-weight: 500;
     text-decoration: none;
     border-radius: 4px;
@@ -244,7 +200,7 @@ ol {
     min-height: 48px;
     border-bottom: 1px solid var(--line);
     color: var(--fg);
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
     font-weight: 600;
     text-decoration: none;
   }
@@ -256,814 +212,239 @@ ol {
   }
 }
 
+
+// ───────────────────────── Page: one narrow column of text, hairline rules between sections
 .h2 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-// ───────────────────────── Hero: the statement, and a ribbed pane over the four verdicts
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  align-items: center;
-  // The whole landing fits in one screen on a laptop: as tall as the viewport minus the header
-  // (capped on very tall monitors), with vertical padding that shrinks on short screens.
-  // The next sheet always peeks 1.5 grid squares (3rem each) from the bottom, on any screen.
-  min-height: calc(100dvh - var(--header-h) - 4.5rem);
-  padding: clamp(1.25rem, 6vh, 4.5rem) var(--gutter);
+.h3 {
+  margin-top: 2.5rem;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
 
-  &__copy {
-    display: grid;
-    gap: clamp(0.875rem, 2.4vh, 1.5rem);
-    justify-items: start;
+.academic-banner {
+  padding: 0.5rem var(--gutter);
+  background: var(--fg);
+  color: #fff;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+
+  strong {
+    font-weight: 700;
   }
+}
 
+// Ribbed glass only frames the page (hero, footer); the two content bands are flat paper
+// so the text never competes with the ribs.
+.hero,
+.proc,
+.research {
+  padding: clamp(2.5rem, 7vw, 4.5rem) var(--gutter);
+
+  > * {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+}
+
+.hero {
+  @include glass.light-scene;
+}
+
+.hero__panel {
+  @include glass.paper;
+
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.proc {
+  background: var(--bg);
+}
+
+.research {
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.prose {
+  display: grid;
+  gap: 1rem;
+  max-width: 68ch;
+  margin-top: 1.25rem;
+  color: var(--fg-2);
+}
+
+.hero {
   &__title {
-    font-size: clamp(2rem, min(4.6vw, 7vh), 3.75rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    max-width: 22ch;
+    font-size: var(--fs-display);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
     text-wrap: balance;
-    animation: hero-rise 0.7s var(--ease) both;
   }
 
   &__lead {
-    max-width: 52ch;
+    max-width: 62ch;
+    margin-top: 1.25rem;
     color: var(--fg-2);
-    font-size: clamp(1rem, min(1.5vw, 2.6vh), 1.1875rem);
-    text-wrap: pretty;
-    animation: hero-rise 0.7s var(--ease) 0.1s both;
+    font-size: var(--fs-lg);
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1.5rem;
-    animation: hero-rise 0.7s var(--ease) 0.2s both;
+    gap: 1.5rem;
+    margin-top: 1.75rem;
   }
 
   &__more {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--fg);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 0.35rem;
-    transition:
-      color 180ms ease,
-      text-decoration-color 180ms ease;
-
-    &:hover {
-      color: var(--accent);
-      text-decoration-color: var(--accent);
-    }
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-.hero__verdicts {
-  display: grid;
-  gap: 0.75rem;
-  padding: clamp(1rem, 2vw, 1.75rem);
-  border-inline-start: 0.5rem solid transparent;
-  border-image: repeating-linear-gradient(90deg, #b5cddd 0 1px, #edf3f7 1px 4px) 8;
-  color: var(--fg-2);
-
-  strong {
-    display: block;
-    font-weight: 800;
-  }
-
-  .v-valid {
-    color: var(--ok);
-  }
-
-  .v-warning {
-    color: var(--warn);
-  }
-
-  .v-invalid {
-    color: var(--bad);
-  }
-
-  .v-neutral {
-    color: var(--fg-2);
-  }
-
-  .glass-on & {
-    @include m.sr-only;
-  }
-}
-
-// ───────────────────────── What it does
-.proc {
-  border-top: 1px solid var(--line);
-  // Blueprint grid, fading out downwards so the demo sits on clean paper.
-  background:
-    linear-gradient(rgb(11 22 32 / 6%) 1px, transparent 1px) 0 0 / 3rem 3rem,
-    linear-gradient(90deg, rgb(11 22 32 / 6%) 1px, transparent 1px) 0 0 / 3rem 3rem;
-
-  &__top {
-    display: grid;
-    gap: 3rem;
-    padding: clamp(4rem, 8vw, 7rem) var(--gutter) clamp(2rem, 4vw, 3.5rem);
-  }
-
-  &__head {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 1.25rem clamp(2rem, 7vw, 7rem);
-  }
-
-  &__problem {
-    display: grid;
-    align-content: start;
-    gap: 0.75rem;
-    color: var(--fg-2);
-    text-wrap: pretty;
-  }
-}
-
-.demo {
-  border-block-start: 1px solid var(--line-strong);
-
-  &__intro {
-    padding-block: 1.25rem;
-    color: var(--fg-2);
-  }
-
-  &__title {
-    margin-block-end: 0.25rem;
-    color: var(--fg);
-    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  &__preview {
-    margin-block-start: 1rem;
-  }
-}
-
-.demo-record {
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--bg-2);
-  color: var(--fg);
-
-  &__value {
-    margin-block-end: 0.25rem;
     color: var(--accent);
-    font-size: 1.125rem;
-    font-weight: 800;
-    overflow-wrap: anywhere;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+}
+
+// The four possible outcomes: colour carries meaning here and nowhere else.
+.verdicts {
+  margin: 2.5rem 0 0;
+  border-top: 1px solid var(--line);
+
+  > div {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 0.25rem 1.5rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--line);
   }
 
-  &--verdict &__value {
-    color: var(--bad);
+  dt {
+    font-weight: 700;
   }
+
+  dd {
+    margin: 0;
+    color: var(--fg-2);
+  }
+
+  .v-valid { color: var(--ok); }
+  .v-warning { color: var(--warn); }
+  .v-invalid { color: var(--bad); }
+  .v-neutral { color: var(--fg-2); }
+}
+
+.proc__intro,
+.research__note {
+  max-width: 68ch;
+  margin-top: 0.5rem;
+  color: var(--fg-2);
+}
+
+// Numbered steps: only used where the order is real.
+.steps {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 68ch;
+  margin-top: 1.5rem;
 }
 
 .step {
-  padding-block: 0.65rem 1rem;
-  border-block-end: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 1rem;
 
-  &__button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 2.75rem;
-    min-inline-size: 2.75rem;
-    padding-inline: 0.5rem;
-    border: 0;
-    border-radius: 0.25rem;
-    background: transparent;
-    color: var(--fg);
-    font: inherit;
-    font-weight: 800;
-    text-align: start;
-    cursor: pointer;
-
-    &[aria-pressed='true'] {
-      background: var(--bg-2);
-      color: var(--accent);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-    }
-
-    @media (hover: hover) {
-      &:hover { background: var(--bg-2); }
-    }
+  &__number {
+    color: var(--fg-3);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
-  &__number { color: var(--fg-2); }
+  &__title {
+    font-size: var(--fs-base);
+    font-weight: 700;
+  }
 
-  &__text {
-    margin-block-start: 0.25rem;
+  p {
     color: var(--fg-2);
-    text-wrap: pretty;
   }
 
   &__record {
-    display: none;
-    margin-block-start: 0.75rem;
-  }
-}
+    margin-top: 0.5rem;
+    padding-left: 0.875rem;
+    border-left: 1px solid var(--line-strong);
+    font-size: var(--fs-base);
 
-// ───────────────────────── Wide: one full-bleed, ink-dark column. The demo is a tall scroll track with a
-// sticky pin; scroll = camera down a stack of plates, pointer = tilt. Text lives in the rail and record.
-@media (min-height: 30rem) {
-  // The blueprint sheet is ink-dark here and flows straight into the demo: no light/dark seam.
-  .cinema .proc {
-    position: relative;
-    border-top: 0;
-    background: #0b1620;
-    color: #f5f8fb;
-
-    // One continuous grid (3rem squares: the 4.5rem peek under the hero is 1.5 squares) behind the
-    // whole dark sheet, demo included, so there is no seam and no change of background.
-    background-image:
-      linear-gradient(rgb(156 192 220 / 22%) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(156 192 220 / 22%) 1px, transparent 1px);
-    background-size: 3rem 3rem;
-
-    .h2 {
-      color: #f5f8fb;
-      font-size: clamp(2.25rem, 4.6vw, 4.25rem);
-    }
-
-    .proc__problem { color: #c3d4e2; font-size: 1.0625rem; }
-  }
-
-  .cinema .proc__top {
-    position: relative;
-    padding-block: clamp(6rem, 18vh, 12rem) 0;
-  }
-
-  .cinema .proc__head { position: relative; margin-block-end: clamp(4rem, 10vh, 8rem); }
-  .cinema .demo { position: relative; z-index: 1; }
-
-  .cinema .demo {
-    --d-ink: #0b1620;
-    --d-line: rgb(156 192 220 / 22%);
-    --d-fg: #f5f8fb;
-    --d-fg-2: #c3d4e2;
-
-    // Full-bleed, as tall as four screens of scrolling.
-    height: 560vh;
-    height: round(down, 560vh, 3rem);
-    margin-inline: calc(-1 * var(--gutter));
-    border-block-start: 0;
-    color: var(--d-fg);
-  }
-
-  .cinema .demo__pin {
-    position: sticky;
-    top: var(--header-h);
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    justify-items: center;
-    height: calc(100dvh - var(--header-h));
-    height: round(down, calc(100dvh - var(--header-h)), 3rem);
-    overflow: clip;
-    text-align: center;
-    // Own copy of the grid: the pinned frame must not show the page grid sliding underneath on phones.
-    // Heights are multiples of 3rem so the grids line up where the pin docks and undocks.
-    background:
-      linear-gradient(rgb(156 192 220 / 22%) 1px, transparent 1px) 0 0 / 3rem 3rem,
-      linear-gradient(90deg, rgb(156 192 220 / 22%) 1px, transparent 1px) 0 0 / 3rem 3rem,
-      #0b1620;
-  }
-
-  .cinema .demo__intro {
-    position: relative;
-    z-index: 2;
-    max-width: 64rem;
-    padding: clamp(1rem, 3vh, 2rem) var(--gutter) 0;
-    color: var(--d-fg-2);
-  }
-
-  .cinema .demo__title {
-    color: var(--d-fg);
-    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-  }
-
-  .cinema .stage {
-    display: block;
-    position: absolute;
-    inset: 0;
-    perspective: 1800px;
-    perspective-origin: 50% 45%;
-    pointer-events: none;
-  }
-
-  .cinema .demo__preview {
-    position: relative;
-    z-index: 2;
-    width: min(38rem, 100% - 2 * var(--gutter));
-    margin: 0 0 1rem;
-    text-align: start;
-    grid-row: 3;
-
-    .demo-record {
-      border-color: var(--d-line);
-      background: rgb(11 22 32 / 82%);
-      backdrop-filter: blur(6px);
-      color: var(--d-fg);
-    }
-
-    .demo-record__value { color: #9cc0dc; }
-    .demo-record--verdict .demo-record__value { color: #ff9b9b; }
-    .demo-record__detail { color: var(--d-fg-2); }
-  }
-
-  // The rail: four stations, each with a progress bar that fills as the camera reaches it.
-  .cinema .steps {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-row: 4;
-    width: 100%;
-    padding-inline: var(--gutter);
-    padding-block-end: clamp(0.75rem, 2.5vh, 1.5rem);
-    gap: clamp(0.75rem, 2vw, 2rem);
-    text-align: start;
-  }
-
-  .cinema .step {
-    position: relative;
-    padding-block: 0.75rem 0;
-    border-block-end: 0;
-    border-block-start: 2px solid var(--d-line);
-
-    &::before {
-      position: absolute;
-      inset: -2px 0 auto;
-      height: 2px;
-      background: #9cc0dc;
-      content: '';
-      transform: scaleX(min(1, max(0, calc(var(--s, 0) - var(--i) + 1))));
-      transform-origin: left;
-    }
-  }
-
-  .cinema .step__button {
-    padding-inline: 0;
-    color: var(--d-fg);
-    text-decoration: none;
-
-    &[aria-pressed='true'] { background: transparent; color: #9cc0dc; text-decoration: none; }
-    &:hover { background: transparent; }
-  }
-
-  .cinema .step__number { color: #9cc0dc; }
-  .cinema .step__text { color: var(--d-fg-2); font-size: 0.875rem; line-height: 1.45; }
-  .cinema .step__record { display: none; }
-
-  // Tablets and phones: same scene, scaled; the rail keeps only number + title.
-  @media (width < 64rem) {
-    .cinema .stage__scene { transform: translateY(2%) rotateX(calc(55deg - var(--s, 0) * 3deg - var(--ry, 0) * 6deg)) rotateZ(calc(-38deg + var(--s, 0) * 16deg + var(--rx, 0) * 10deg)) scale(1.25); }
-    .cinema .demo__preview { width: min(34rem, 100% - 2rem); }
-  }
-
-  @media (width < 48rem) {
-    .cinema .stage__scene { transform: translateY(0) rotateX(calc(55deg - var(--s, 0) * 3deg - var(--ry, 0) * 6deg)) rotateZ(calc(-38deg + var(--s, 0) * 16deg + var(--rx, 0) * 10deg)) scale(0.8); }
-    .cinema .steps { gap: 0.5rem; padding-inline: 1rem; }
-    .cinema .step__text { display: none; }
-    .cinema .step__button { font-size: 0.8125rem; min-inline-size: 0; gap: 0.25rem; }
-    .cinema .demo__intro { padding-inline: 1rem; }
-    .cinema .demo__intro p { font-size: 0.875rem; }
-    .cinema .demo__preview .demo-record { padding: 0.75rem 0.875rem; }
-    .cinema .demo__preview .demo-record__detail { font-size: 0.8125rem; line-height: 1.4; }
-  }
-}
-
-// ───────────────────────── 3D stage
-.stage {
-  display: none;
-
-  &__scene {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    transform:
-      translateY(4%)
-      rotateX(calc(55deg - var(--s, 0) * 3deg - var(--ry, 0) * 6deg))
-      rotateZ(calc(-38deg + var(--s, 0) * 16deg + var(--rx, 0) * 10deg))
-      scale(1.75);
-  }
-
-  // Blueprint sheet far below the plates: major + minor grid, faded at the edges
-  &__floor {
-    display: none;
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 70rem;
-    height: 70rem;
-    margin: -35rem 0 0 -35rem;
-    background:
-      linear-gradient(rgb(156 192 220 / 30%) 1px, transparent 1px) 0 0 / 10rem 10rem,
-      linear-gradient(90deg, rgb(156 192 220 / 30%) 1px, transparent 1px) 0 0 / 10rem 10rem,
-      linear-gradient(rgb(156 192 220 / 12%) 1px, transparent 1px) 0 0 / 2rem 2rem,
-      linear-gradient(90deg, rgb(156 192 220 / 12%) 1px, transparent 1px) 0 0 / 2rem 2rem;
-    mask-image: radial-gradient(closest-side, #000 40%, transparent);
-    transform: translateZ(-55rem);
-  }
-
-  // Four rails the plates slide along
-  &__pillar {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 1px;
-    height: 110rem;
-    margin: calc(var(--y) - 0px) 0 0 var(--x);
-    background: linear-gradient(to top, transparent, rgb(156 192 220 / 55%) 30%, rgb(156 192 220 / 55%) 70%, transparent);
-    transform: translateZ(-55rem) rotateX(90deg);
-    transform-origin: 0 0;
-  }
-}
-
-.plate {
-  --a: 0;
-
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: grid;
-  align-content: space-between;
-  gap: 0.6rem;
-  width: 24rem;
-  height: 15rem;
-  margin: -7.5rem 0 0 -12rem;
-  padding: 1rem 1.125rem;
-  border: 1px solid color-mix(in srgb, #f5f8fb calc(30% + var(--a) * 70%), transparent);
-  background: color-mix(in srgb, #14202c calc(100% - var(--a) * 100%), #f5f8fb);
-  color: color-mix(in srgb, #c3d4e2 calc(100% - var(--a) * 100%), #0b1620);
-  box-shadow: 1.25rem 1.25rem 0 -0.25rem rgb(0 0 0 / calc(0.15 + var(--a) * 0.25));
-  opacity: calc((0.62 + var(--a) * 0.38) * (1 - var(--p, 0)));
-  transform: translateZ(calc((var(--s, 0) - var(--i)) * 17rem + var(--a) * 2rem));
-  will-change: transform, opacity;
-
-  &__tag {
-    font-size: 0.8125rem;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-  }
-
-  &__value {
-    color: color-mix(in srgb, #9cc0dc calc(100% - var(--a) * 100%), #1d4e76);
-    font-family: var(--font-mono);
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-  }
-
-  &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-
-    b {
-      padding: 0.15rem 0.45rem;
-      border: 1px solid currentcolor;
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 700;
-      opacity: 0.85;
-    }
-
-    .x { color: #ff7b7b; border-color: currentcolor; }
-  }
-
-  &__bars {
-    display: grid;
-    gap: 0.35rem;
-
-    i {
+    strong {
       display: block;
-      height: 0.3rem;
-      background: currentcolor;
-      opacity: 0.25;
-
-      &:nth-child(1) { width: 85%; }
-      &:nth-child(2) { width: 60%; }
-      &:nth-child(3) { width: calc(20% + var(--a) * 55%); background: var(--accent); opacity: 1; }
-    }
-  }
-
-  &[data-station='eval'] .plate__bars i:nth-child(3),
-  &[data-station='decide'] .plate__bars i:nth-child(3) { background: var(--bad); }
-
-  &[data-station='eval'] .plate__chips .x { color: var(--bad); }
-
-  &[data-station='decide'] {
-    .plate__value { color: color-mix(in srgb, #ff9b9b calc(100% - var(--a) * 100%), var(--bad)); font-size: 1.5rem; }
-    .plate__chips b { opacity: 0.7; }
-
-    // The stamp scales in as the camera arrives
-    &::after {
-      position: absolute;
-      inset: 0.9rem 1rem auto auto;
-      padding: 0.1rem 0.55rem;
-      border: 3px solid var(--bad);
-      color: var(--bad);
-      font-size: 1.25rem;
-      font-weight: 800;
-      content: '\2715';
-      opacity: var(--a);
-      transform: rotate(-10deg) scale(calc(2.2 - var(--a) * 1.2));
+      color: var(--fg);
     }
   }
 }
 
-// ───────────────────────── Research
 .research {
-  display: grid;
-  // Same ink sheet and 3rem grid as the demo above: one continuous blueprint down to the footer.
-  background-color: #0b1620;
-  background-image:
-    linear-gradient(rgb(156 192 220 / 22%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(156 192 220 / 22%) 1px, transparent 1px);
-  background-size: 3rem 3rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 3vw, 3rem);
-  position: relative;
-  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter) clamp(9rem, 14vw, 12rem);
-  color: #fff;
-
-  // Bridge to the glass footer: the ink fades into the footer's blue and the grid gives way to flutes.
-  &::after {
-    @include glass.flutes(transparent, linear-gradient(to bottom, transparent, var(--accent) 92%));
-
-    position: absolute;
-    inset: auto 0 0;
-    height: clamp(7rem, 11vw, 9.5rem);
-    content: '';
-    mask-image: linear-gradient(to bottom, transparent, #000 65%);
-    pointer-events: none;
-  }
-
-  > * { position: relative; z-index: 1; }
-
-  &__head {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  &__copy {
-    display: grid;
-    gap: 0.75rem;
-    max-width: 54ch;
-    color: var(--snow-2);
-    text-wrap: pretty;
-  }
-
   &__status {
-    color: var(--snow-2);
-    font-weight: 700;
-  }
-}
-
-.research__head,
-.research-flow {
-  align-content: start;
-  min-width: 0;
-  padding: clamp(1rem, 2.8vw, 2.5rem);
-  border: 1px solid rgb(255 255 255 / 22%);
-  background: rgb(11 22 32 / 78%);
-}
-
-.poc {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgb(255 255 255 / 25%);
-
-  &__headline {
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    max-width: 68ch;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    font-size: var(--fs-base);
   }
 
   &__caveat {
-    color: var(--snow-2);
-    font-size: 0.9375rem;
+    max-width: 68ch;
+    margin-top: 0.5rem;
+    color: var(--fg-2);
   }
 }
 
-.research-flow {
-  display: grid;
-  gap: 1rem;
-
-  &__header {
-    h3 {
-      font-size: clamp(1.125rem, 2vw, 1.5rem);
-      line-height: 1.2;
-    }
-
-    p {
-      color: var(--snow-2);
-      font-size: 0.875rem;
-    }
-  }
-
-  &__steps {
-    display: grid;
-    gap: 0.625rem;
-  }
-
-  &__step {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    align-items: start;
-    gap: 0.6rem;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid rgb(255 255 255 / 28%);
-    border-radius: 2px;
-
-    &:not(:last-child)::after {
-      position: absolute;
-      top: calc(100% + 1px);
-      left: 1.5rem;
-      width: 2px;
-      height: 0.625rem;
-      background: rgb(255 255 255 / 35%);
-      content: '';
-    }
-  }
-
-  &__number {
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 1px solid rgb(255 255 255 / 45%);
-    border-radius: 50%;
-    font-size: 0.8125rem;
-    font-weight: 800;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &__step,
-    &__number {
-      isolation: isolate;
-
-      &::before {
-        position: absolute;
-        z-index: -1;
-        inset: -1px;
-        border: 1px solid var(--snow-2);
-        border-radius: inherit;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 150ms ease;
-        content: '';
-      }
-    }
-
-    &__step::before { background: rgb(255 255 255 / 14%); }
-
-    &__number {
-      position: relative;
-
-      &::before { background: var(--accent); }
-    }
-
-    &__step:hover::before,
-    &__step:hover &__number::before {
-      opacity: 1;
-    }
-  }
-
-  &__label {
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-
-  &__detail {
-    color: var(--snow-2);
-    font-size: 0.875rem;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-}
-
-// Requirement vs code: the finding as a two-column diff
 .diff {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid rgb(255 255 255 / 28%);
-
-  &__col {
-    padding: 0.625rem 0.75rem;
-
-    & + & { border-inline-start: 1px solid rgb(255 255 255 / 28%); }
-
-    &--bad { background: rgb(139 26 26 / 45%); }
-  }
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
 
   &__label {
-    color: var(--snow-2);
-    font-size: 0.75rem;
-    font-weight: 800;
+    margin-bottom: 0.25rem;
+    color: var(--fg-3);
+    font-size: var(--fs-sm);
+    font-weight: 700;
   }
 
-  &__body {
-    font-size: 0.875rem;
+  p {
     overflow-wrap: anywhere;
   }
 }
 
 // ───────────────────────── Responsive
-@media (width < 64rem), (hover: none), (pointer: coarse) {
-  .proc__head { grid-template-columns: minmax(0, 1fr); }
-  .landing:not(.cinema) .demo__preview { display: none; }
-  .landing:not(.cinema) .step__record { display: block; }
-}
-
 @media (max-width: 63.99rem) {
   .site-nav,
   .site-header__login,
-  .site-header__cta {
+  .site-header__request {
     display: none;
   }
 
   .menu-toggle {
     display: grid;
   }
-
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    min-height: 0;
-    padding-block: clamp(2rem, 6vw, 3.5rem);
-  }
 }
 
-@media (width < 64rem), (hover: none), (pointer: coarse) {
-  .hero__verdicts {
-    padding: 1.25rem 1rem;
-    border: 1px solid var(--line);
-    border-image: none;
-    border-radius: 0.5rem;
-    background-color: var(--bg);
-
-    .v-valid { color: #14602f; }
-    .v-warning { color: #6a4700; }
-  }
-}
-
-@media (max-width: 56rem) {
-  .research {
+@media (max-width: 40rem) {
+  .verdicts > div,
+  .diff {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-
-// Two sheets: the landing (hero) and the rest. On wide screens the hero sticks under the header
-// while the rest slides over it (landing.component.ts sets `top` and `--cover`). The hero is pushed
-// back, darkened and its content fades as it is covered; the rest's edge casts a shadow on it.
-// Without the `stack` class (narrow screens, reduced motion, keyboard use, no JS) both are plain blocks.
-.rest {
-  background: var(--bg);
-  position: relative;
-}
-
-.stack {
-  .hero {
-    position: sticky;
-    top: var(--header-h);
-  }
-
-  .rest {
-    box-shadow: 0 -1.25rem 2.5rem -0.5rem rgba(11, 22, 32, 0.28);
-  }
-
-  // The sheet being covered: its content recedes and fades (the glass behind it darkens too: see
-  // the scenes in fluted-glass.component.ts).
-  .hero > * {
-    transform-origin: 50% 0;
-    opacity: calc(1 - var(--cover, 0) * 1.3);
-    transform: translateY(calc(var(--cover, 0) * -3rem)) scale(calc(1 - var(--cover, 0) * 0.07));
   }
 }
 
@@ -1071,7 +452,6 @@ ol {
   *,
   *::before,
   *::after {
-    animation: none !important;
     transition: none !important;
   }
 }

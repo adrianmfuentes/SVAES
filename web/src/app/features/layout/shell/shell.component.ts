@@ -1,4 +1,4 @@
-import { Component, inject, HostListener, signal, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, HostListener, signal, OnInit, viewChild } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService, MyOrganization } from '../../../core/services/auth.service';
@@ -6,6 +6,17 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { LangToggleComponent } from '../../../core/components/lang-toggle/lang-toggle.component';
 import { ToastComponent } from '../../../core/components/toast/toast.component';
+
+export interface NavItem {
+  readonly path: string;
+  readonly labelKey: string;
+}
+
+export interface NavGroup {
+  readonly id: string;
+  readonly labelKey: string;
+  readonly items: readonly NavItem[];
+}
 
 @Component({
   selector: 'app-shell',
@@ -80,11 +91,56 @@ export class ShellComponent implements OnInit {
     });
   }
 
+  private readonly hamburger = viewChild<ElementRef<HTMLButtonElement>>('hamburger');
+
+  /** Sidebar entries for the current role, grouped as they are shown. */
+  get navGroups(): readonly NavGroup[] {
+    if (this.isAdmin) {
+      return [
+        { id: 'system', labelKey: 'shell.nav_system', items: [{ path: '/app/system', labelKey: 'shell.nav_overview' }] },
+        {
+          id: 'management',
+          labelKey: 'shell.nav_management',
+          items: [
+            { path: '/app/admin', labelKey: 'shell.nav_administration' },
+            { path: '/app/logs', labelKey: 'shell.nav_logs' },
+          ],
+        },
+        { id: 'account', labelKey: 'shell.nav_account', items: [{ path: '/app/profile', labelKey: 'shell.nav_my_profile' }] },
+      ];
+    }
+    const config: NavItem[] = [{ path: '/app/projects', labelKey: 'shell.nav_projects' }];
+    if (this.isManager) config.push({ path: '/app/org-settings', labelKey: 'shell.nav_org_settings' });
+    config.push(
+      { path: '/app/connectors', labelKey: 'shell.nav_connectors' },
+      { path: '/app/profiles', labelKey: 'shell.nav_profiles' },
+    );
+    if (this.isManager) config.push({ path: '/app/notification-channels', labelKey: 'shell.nav_notification_channels' });
+    return [
+      {
+        id: 'main',
+        labelKey: 'shell.nav_main',
+        items: [
+          { path: '/app/dashboard', labelKey: 'shell.nav_dashboard' },
+          { path: '/app/releases', labelKey: 'shell.nav_releases' },
+        ],
+      },
+      { id: 'configuration', labelKey: 'shell.nav_configuration', items: config },
+      { id: 'account', labelKey: 'shell.nav_account', items: [{ path: '/app/profile', labelKey: 'shell.nav_my_profile' }] },
+    ];
+  }
+
   toggleSidebar(): void { this.sidebarOpen = !this.sidebarOpen; }
   closeSidebar(): void { this.sidebarOpen = false; }
 
+  /** Escape closes the drawer and returns focus to the button that opened it. */
   @HostListener('window:keydown.escape')
-  onEscape(): void { this.sidebarOpen = false; this.orgMenuOpen.set(false); }
+  onEscape(): void {
+    const wasOpen = this.sidebarOpen;
+    this.sidebarOpen = false;
+    this.orgMenuOpen.set(false);
+    if (wasOpen) this.hamburger()?.nativeElement.focus();
+  }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {

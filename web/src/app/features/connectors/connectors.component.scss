@@ -11,7 +11,7 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 2.25rem;
+      font-size: var(--fs-2xl);
       font-weight: 600;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -21,7 +21,7 @@
 
     .section-label {
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -58,7 +58,7 @@
 
     .type-chip {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: var(--fs-xs);
       color: var(--muted);
       background: var(--paper-secondary);
       border: 0.0625rem solid var(--border);
@@ -80,7 +80,7 @@
     .status-error { background: var(--verdict-invalid); }
 
     .status-label {
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
     }
 
@@ -95,7 +95,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 1.125rem;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -115,7 +115,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 1.125rem;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -131,7 +131,7 @@
       border: 0.0625rem solid var(--verdict-invalid-border);
       border-radius: var(--rounded-md);
       padding: var(--spacing-sm) var(--spacing-md);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       margin-bottom: var(--spacing-md);
     }
 
@@ -150,13 +150,13 @@
 
     .modal-title {
       font-family: var(--font-sans);
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       margin: 0;
     }
 
     .modal-close {
-      font-size: 1.25rem;
+      font-size: var(--fs-lg);
       color: var(--muted);
       background: none;
       border: none;
@@ -180,7 +180,7 @@
     .form-group label {
       display: block;
       font-family: var(--font-sans);
-      font-size: 0.6875rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -197,7 +197,7 @@
       border-radius: var(--rounded-md);
       padding: 0.5625rem 0.75rem;
       font-family: var(--font-sans);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       outline: none;
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -219,7 +219,7 @@
 
       .page-header .btn-primary { width: 100%; }
 
-      .page-title { font-size: 1.75rem; }
+      .page-title { font-size: var(--fs-2xl); }
 
       .filters-bar {
         flex-wrap: wrap;
@@ -272,7 +272,7 @@
       .data-table td::before {
         content: attr(data-label);
         font-family: var(--font-sans);
-        font-size: 0.6875rem;
+        font-size: var(--fs-xs);
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -290,7 +290,7 @@
       }
 
       .cell-actions .btn-ghost {
-        font-size: 0.625rem;
+        font-size: var(--fs-xs);
         padding: 0.25rem 0.5rem;
       }
 
@@ -303,7 +303,7 @@
       }
 
       .modal-header { margin-bottom: var(--spacing-md); }
-      .modal-title { font-size: 0.9375rem; }
+      .modal-title { font-size: var(--fs-base); }
 
       .modal-footer {
         flex-direction: column-reverse;
@@ -324,9 +324,9 @@
       .form-group select {
         padding: 0.625rem 0.75rem;
         min-height: 2.75rem;
-        font-size: 0.875rem;
+        font-size: var(--fs-sm);
       }
 
-      .form-group label { font-size: 0.625rem; }
+      .form-group label { font-size: var(--fs-xs); }
     }
   

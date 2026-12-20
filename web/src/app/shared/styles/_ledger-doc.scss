@@ -9,7 +9,7 @@
   min-height: 100dvh;
   color: var(--fg);
   font-family: var(--sans);
-  font-size: 1.0625rem;
+  font-size: var(--fs-lg);
   line-height: 1.7;
 }
 
@@ -40,7 +40,7 @@
   background: transparent;
   color: var(--fg);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   text-decoration: none;
 }
@@ -195,7 +195,7 @@
     padding-bottom: 0.6rem;
     border-bottom: 1px solid var(--line);
     color: var(--fg-2);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0.04em;
   }
@@ -208,7 +208,7 @@
     margin-inline: -0.5rem;
     border-radius: 4px;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     line-height: 1.4;
     text-decoration: none;
 
@@ -277,26 +277,26 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     color: var(--fg-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
   }
 
   .legal-title {
     margin-top: 1rem;
-    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+    font-size: var(--fs-display);
     line-height: 1.05;
   }
 
   .legal-intro {
     margin-top: 1.5rem;
     color: var(--fg-2);
-    font-size: 1.1875rem;
+    font-size: var(--fs-lg);
     text-wrap: pretty;
   }
 
   .legal-updated {
     margin-top: 1rem;
     color: var(--fg-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
   }
 
   .legal-doc-header {
@@ -313,7 +313,7 @@
       align-items: baseline;
       gap: 0.9rem;
       margin-bottom: 1.25rem;
-      font-size: 1.875rem;
+      font-size: var(--fs-2xl);
       line-height: 1.15;
     }
 
@@ -336,7 +336,7 @@
 
   .legal-section-num {
     color: var(--accent);
-    font-size: 1rem;
+    font-size: var(--fs-base);
     font-style: normal;
   }
 
@@ -354,7 +354,7 @@
     dt {
       padding-right: 1rem;
       color: var(--fg);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       font-weight: 600;
     }
   }
@@ -364,7 +364,7 @@
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   // Text injected through [innerHTML] carries no component attribute.
@@ -477,21 +477,21 @@
   }
 
   .info__title {
-    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+    font-size: var(--fs-display);
     line-height: 1.05;
   }
 
   .info__intro {
     margin-top: 1.5rem;
     color: var(--fg-2);
-    font-size: 1.1875rem;
+    font-size: var(--fs-lg);
     text-wrap: pretty;
   }
 
   .info__updated {
     margin-top: 1rem;
     color: var(--fg-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
   }
 
   article > section {
@@ -501,7 +501,7 @@
 
     h2 {
       margin-bottom: 1rem;
-      font-size: 1.75rem;
+      font-size: var(--fs-2xl);
       line-height: 1.15;
     }
 
@@ -531,7 +531,7 @@
     border-bottom: 1px solid var(--line-strong);
     color: var(--fg-2);
     font-family: var(--sans);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0.04em;
   }
@@ -572,7 +572,7 @@
 
   .map__name {
     font-family: var(--display);
-    font-size: 1.5rem;
+    font-size: var(--fs-xl);
     font-weight: 800;
     line-height: 1.2;
   }
@@ -580,7 +580,7 @@
   .map__desc {
     grid-column: 1;
     color: var(--fg-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
   }
 
   .map__arrow {
@@ -609,7 +609,7 @@
     border: 1px solid var(--line-strong);
     border-radius: 2px;
     color: var(--fg);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
     text-decoration: none;
   }
 

@@ -10,7 +10,7 @@ import { TranslationService } from '../../../../core/i18n/translation.service';
   standalone: true,
   imports: [RouterLink, NgClass, TranslatePipe],
   templateUrl: './recent-releases-table.component.html',
-  styleUrls: ['./recent-releases-table.component.scss'],
+  styleUrl: './recent-releases-table.component.scss',
 })
 export class RecentReleasesTableComponent {
   private readonly ts = inject(TranslationService);
@@ -36,6 +36,14 @@ export class RecentReleasesTableComponent {
       'badge--invalid': verdict === 'INVALID',
       'badge--unevaluated': !verdict || verdict === 'NOT_EVALUATED',
     };
+  }
+
+  /** Which drawn mark goes next to the verdict word. */
+  verdictKind(verdict = ''): 'valid' | 'warning' | 'invalid' | 'unevaluated' {
+    if (verdict === 'VALID') return 'valid';
+    if (verdict === 'WITH_WARNINGS' || verdict === 'VALID_WITH_WARNINGS') return 'warning';
+    if (verdict === 'INVALID') return 'invalid';
+    return 'unevaluated';
   }
 
   shortId(id: string): string {
