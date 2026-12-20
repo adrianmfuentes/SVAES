@@ -1,0 +1,28 @@
+      <div class="card export-data-card">
+        <h2 class="card-title">{{ 'profile_page.export_data_title' | t }}</h2>
+        <p class="export-data-desc">{{ 'profile_page.export_data_desc' | t }}</p>
+        <div
+          class="form-footer"
+          style="border-top: none; padding-top: 0; margin-top: var(--spacing-md)"
+        >
+          <button
+            class="btn-danger"
+            (click)="downloadData()"
+            [disabled]="exportDataDownloading()"
+            [title]="
+              exportDataDownloading() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''
+            "
+          >
+            {{
+              exportDataDownloading()
+                ? ('profile_page.export_data_downloading' | t)
+                : ('profile_page.export_data_btn' | t)
+            }}
+          </button>
+        </div>
+        @if (exportDataError()) {
+          <div class="alert-error" style="margin-top: var(--spacing-sm)">
+            {{ exportDataError() }}
+          </div>
+        }
+      </div>

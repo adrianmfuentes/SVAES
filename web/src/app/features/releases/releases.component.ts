@@ -7,11 +7,13 @@ import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { catchError, of } from 'rxjs';
 import { ReleaseService, ReleaseSummary as Release } from './services/release.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
+import { ModalComponent } from '../../shared/ui/modal/modal.component';
 
 @Component({
   selector: 'app-releases',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
+  imports: [ModalComponent, DataTableComponent, CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './releases.component.html',
   styleUrls: ['./releases.component.scss'],
 })

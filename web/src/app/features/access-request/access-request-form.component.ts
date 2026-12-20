@@ -1,22 +1,14 @@
 import { LangToggleComponent } from '../../core/components/lang-toggle/lang-toggle.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+
 import { catchError, of } from 'rxjs';
 import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { SeoService } from '../../core/services/seo.service';
-
-interface AccessRequestResponse {
-  id: string;
-  status: string;
-}
+import { AccessRequestService } from './services/access-request.service';
 
 function generateSlug(name: string): string {
   return name
@@ -31,20 +23,21 @@ function generateSlug(name: string): string {
 @Component({
   selector: 'app-access-request-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
+  imports: [ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
   templateUrl: './access-request-form.component.html',
   styleUrl: './access-request-form.component.scss',
 })
 export class AccessRequestFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
+  private readonly accessRequests = inject(AccessRequestService);
   private readonly ts = inject(TranslationService);
   private readonly seo = inject(SeoService);
 
   ngOnInit(): void {
     this.seo.setPage({
       title: 'Solicitar acceso',
-      description: 'Solicite acceso a SVAES para su organización y empiece a verificar sus releases en minutos.',
+      description:
+        'Solicite acceso a SVAES para su organización y empiece a verificar sus releases en minutos.',
       path: '/request-access',
     });
   }
@@ -52,7 +45,10 @@ export class AccessRequestFormComponent implements OnInit {
   readonly requestForm = this.fb.group({
     requester_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     requester_email: ['', [Validators.required, Validators.email]],
-    organization_name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(80)]],
+    organization_name: [
+      '',
+      [Validators.required, Validators.minLength(3), Validators.maxLength(80)],
+    ],
     organization_description: ['', [Validators.maxLength(500)]],
   });
 
@@ -64,13 +60,17 @@ export class AccessRequestFormComponent implements OnInit {
   readonly currentStep = signal(1);
 
   get step1Valid(): boolean {
-    return (this.requestForm.get('requester_name')?.valid ?? false) &&
-           (this.requestForm.get('requester_email')?.valid ?? false);
+    return (
+      (this.requestForm.get('requester_name')?.valid ?? false) &&
+      (this.requestForm.get('requester_email')?.valid ?? false)
+    );
   }
 
   get step2Valid(): boolean {
-    return (this.requestForm.get('organization_name')?.valid ?? false) &&
-           (this.requestForm.get('organization_description')?.valid ?? false);
+    return (
+      (this.requestForm.get('organization_name')?.valid ?? false) &&
+      (this.requestForm.get('organization_description')?.valid ?? false)
+    );
   }
 
   fieldHasError(name: string): boolean {
@@ -90,7 +90,7 @@ export class AccessRequestFormComponent implements OnInit {
 
   prevStep(): void {
     if (this.currentStep() > 1) {
-      this.currentStep.update(s => s - 1);
+      this.currentStep.update((s) => s - 1);
     }
   }
 
@@ -123,8 +123,8 @@ export class AccessRequestFormComponent implements OnInit {
 
     const body = this.requestForm.value;
 
-    this.http
-      .post<AccessRequestResponse>('/api/v1/access-requests', body)
+    this.accessRequests
+      .create(body)
       .pipe(
         catchError((err: HttpErrorResponse) => {
           if (err.status === 409) {

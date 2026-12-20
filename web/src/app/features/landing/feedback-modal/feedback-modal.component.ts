@@ -1,5 +1,13 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild, inject, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  ViewChild,
+  inject,
+  output,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { FeedbackService, FeedbackPayload } from '../../../core/services/feedback.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -8,7 +16,7 @@ import { TranslationService } from '../../../core/i18n/translation.service';
 @Component({
   selector: 'app-feedback-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './feedback-modal.component.html',
   styleUrls: ['./feedback-modal.component.scss'],
 })
@@ -41,10 +49,12 @@ export class FeedbackModalComponent implements AfterViewInit {
   }
 
   get isValid(): boolean {
-    return !!this.payload.name?.trim() &&
-           this.payload.rating > 0 &&
-           !!this.payload.comments?.trim() &&
-           !this.emailInvalid;
+    return (
+      !!this.payload.name?.trim() &&
+      this.payload.rating > 0 &&
+      !!this.payload.comments?.trim() &&
+      !this.emailInvalid
+    );
   }
 
   get ratingLabel(): string {
@@ -82,7 +92,8 @@ export class FeedbackModalComponent implements AfterViewInit {
     }
     event.preventDefault();
     this.payload.rating = next;
-    const inputs = this.dialogElRef.nativeElement.querySelectorAll<HTMLInputElement>('.stars input');
+    const inputs =
+      this.dialogElRef.nativeElement.querySelectorAll<HTMLInputElement>('.stars input');
     inputs[next - 1]?.focus();
   }
 
@@ -104,7 +115,9 @@ export class FeedbackModalComponent implements AfterViewInit {
     const target =
       (!this.payload.name?.trim() && root.querySelector<HTMLElement>('#fb-name')) ||
       (this.emailInvalid && root.querySelector<HTMLElement>('#fb-email')) ||
-      (this.payload.rating === 0 && (root.querySelector<HTMLElement>('.stars input') || root.querySelector<HTMLElement>('.star-btn'))) ||
+      (this.payload.rating === 0 &&
+        (root.querySelector<HTMLElement>('.stars input') ||
+          root.querySelector<HTMLElement>('.star-btn'))) ||
       (!this.payload.comments?.trim() && root.querySelector<HTMLElement>('#fb-comments'));
     if (target) target.focus();
   }

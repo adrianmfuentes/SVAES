@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { TranslationService } from '../../core/i18n/translation.service';
@@ -11,14 +11,14 @@ import {
   GlobalUser,
   Org,
 } from './services/admin.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
 
 type AdminTab = 'organizations' | 'users' | 'access-requests';
-
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, TranslatePipe],
+  imports: [DataTableComponent, TranslatePipe],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.scss'],
 })
@@ -67,7 +67,7 @@ export class AdminComponent implements OnInit {
     let hash = 0;
     for (let i = 0; i < input.length; i++) {
       const char = input.codePointAt(i)!;
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = Math.trunc(hash);
     }
     return Math.abs(hash).toString(16).slice(0, 8).padStart(8, '0');
@@ -85,9 +85,11 @@ export class AdminComponent implements OnInit {
     if (hours < 24) return this.ts.translateInstant('releases.relative_hours', { n: hours });
     const days = Math.floor(hours / 24);
     if (days < 30) return this.ts.translateInstant('releases.relative_days', { n: days });
-    return d.toLocaleDateString(this.ts.currentLang === 'en' ? 'en-GB' : 'es-ES', { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(this.ts.currentLang === 'en' ? 'en-GB' : 'es-ES', {
+      month: 'short',
+      day: 'numeric',
+    });
   }
-
 
   private readonly loaded = new Set<AdminTab>();
 
@@ -104,9 +106,15 @@ export class AdminComponent implements OnInit {
     if (this.loaded.has(tab)) return;
     this.loaded.add(tab);
     switch (tab) {
-      case 'organizations': this.loadOrgs(); break;
-      case 'users': this.loadUsers(); break;
-      case 'access-requests': this.loadAccessRequests(); break;
+      case 'organizations':
+        this.loadOrgs();
+        break;
+      case 'users':
+        this.loadUsers();
+        break;
+      case 'access-requests':
+        this.loadAccessRequests();
+        break;
     }
   }
 
@@ -114,10 +122,16 @@ export class AdminComponent implements OnInit {
 
   private loadOrgs(): void {
     this.orgsLoading.set(true);
-    this.adminService.getOrganizations()
-      .pipe(catchError(() => { this.orgsError.set(this.ts.translateInstant('admin.loading_orgs_error')); return of([]); }))
-      .subscribe(data => {
-        const anonymized = data.map(org => ({
+    this.adminService
+      .getOrganizations()
+      .pipe(
+        catchError(() => {
+          this.orgsError.set(this.ts.translateInstant('admin.loading_orgs_error'));
+          return of([]);
+        }),
+      )
+      .subscribe((data) => {
+        const anonymized = data.map((org) => ({
           ...org,
           name: `Organization ${this.simpleHash(org.id)}`,
         }));
@@ -130,10 +144,16 @@ export class AdminComponent implements OnInit {
 
   private loadUsers(): void {
     this.usersLoading.set(true);
-    this.adminService.getUsers()
-      .pipe(catchError(() => { this.usersError.set(this.ts.translateInstant('admin.loading_users_error')); return of([]); }))
-      .subscribe(data => {
-        const anonymized = data.map(user => ({
+    this.adminService
+      .getUsers()
+      .pipe(
+        catchError(() => {
+          this.usersError.set(this.ts.translateInstant('admin.loading_users_error'));
+          return of([]);
+        }),
+      )
+      .subscribe((data) => {
+        const anonymized = data.map((user) => ({
           ...user,
           email: `user-${this.simpleHash(user.id)}@anonymous.local`,
           display_name: `User ${this.simpleHash(user.id).slice(0, 6)}`,
@@ -164,7 +184,7 @@ export class AdminComponent implements OnInit {
         }),
       )
       .subscribe((data) => {
-        const anonymized = data.map(ar => ({
+        const anonymized = data.map((ar) => ({
           ...ar,
           requester_name: `Requester ${this.simpleHash(ar.id).slice(0, 6)}`,
           requester_email: `req-${this.simpleHash(ar.id)}@anonymous.local`,

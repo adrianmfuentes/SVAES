@@ -6,84 +6,127 @@
   </div>
   <p class="page-subtitle">{{ 'notification_channels.subtitle' | t }}</p>
 
-  <div *ngIf="loading()" class="skeleton-list">
-    <div class="skeleton skeleton-card" *ngFor="let i of [1,2,3]"></div>
-  </div>
+  @if (loading()) {
+    <div class="skeleton-list">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton skeleton-card"></div>
+      }
+    </div>
+  }
 
-  <div *ngIf="error() && !loading()" class="error-banner">{{ error() }}</div>
+  @if (error() && !loading()) {
+    <div class="error-banner">{{ error() }}</div>
+  }
 
-  <div *ngIf="!loading() && !error()" class="channels-grid">
-    @for (type of outboundTypes; track type) {
-      <section class="channel-card" [attr.aria-labelledby]="'channel-name-' + type">
-        <div class="channel-card-header">
-          <div class="channel-card-title">
-            <h2 [id]="'channel-name-' + type">{{ typeLabel(type) }}</h2>
-            <p class="channel-desc">{{ 'notification_channels.description.' + type | t }}</p>
+  @if (!loading() && !error()) {
+    <div class="channels-grid">
+      @for (type of outboundTypes; track type) {
+        <section class="channel-card" [attr.aria-labelledby]="'channel-name-' + type">
+          <div class="channel-card-header">
+            <div class="channel-card-title">
+              <h2 [id]="'channel-name-' + type">{{ typeLabel(type) }}</h2>
+              <p class="channel-desc">{{ 'notification_channels.description.' + type | t }}</p>
+            </div>
+            <span
+              [class]="
+                'status-badge ' +
+                (channelFor(type)?.configured && channelFor(type)?.enabled
+                  ? 'status-configured'
+                  : 'status-unconfigured')
+              "
+            >
+              {{ statusKey(type) | t }}
+            </span>
+            <button
+              type="button"
+              class="btn-secondary channel-toggle"
+              [attr.aria-expanded]="openType() === type"
+              [attr.aria-controls]="'channel-panel-' + type"
+              [attr.aria-describedby]="'channel-name-' + type"
+              (click)="toggleOpen(type)"
+            >
+              {{
+                (openType() === type
+                  ? 'common.close'
+                  : channelFor(type)?.configured
+                    ? 'notification_channels.edit'
+                    : 'notification_channels.configure'
+                ) | t
+              }}
+            </button>
           </div>
-          <span [class]="'status-badge ' + (channelFor(type)?.configured && channelFor(type)?.enabled ? 'status-configured' : 'status-unconfigured')">
-            {{ statusKey(type) | t }}
-          </span>
-          <button
-            type="button"
-            class="btn-secondary channel-toggle"
-            [attr.aria-expanded]="openType() === type"
-            [attr.aria-controls]="'channel-panel-' + type"
-            [attr.aria-describedby]="'channel-name-' + type"
-            (click)="toggleOpen(type)"
-          >
-            {{ (openType() === type ? 'common.close' : channelFor(type)?.configured ? 'notification_channels.edit' : 'notification_channels.configure') | t }}
-          </button>
-        </div>
 
-        <div [id]="'channel-panel-' + type" class="channel-panel">
-          @if (openType() === type) {
-            <form [formGroup]="forms[type]" (ngSubmit)="save(type)">
-              @for (entry of schemaFields(type); track entry[0]) {
-                <div class="form-group">
-                  <label [attr.for]="type + '-' + entry[0]">
-                    {{ fieldLabel(entry[1]) }}@if (entry[1].required) {<span class="required-star" aria-hidden="true">*</span>}
+          <div [id]="'channel-panel-' + type" class="channel-panel">
+            @if (openType() === type) {
+              <form [formGroup]="forms[type]" (ngSubmit)="save(type)">
+                @for (entry of schemaFields(type); track entry[0]) {
+                  <div class="form-group">
+                    <label [attr.for]="type + '-' + entry[0]">
+                      {{ fieldLabel(entry[1]) }}
+                      @if (entry[1].required) {
+                        <span class="required-star" aria-hidden="true">*</span>
+                      }
+                    </label>
+                    <input
+                      [id]="type + '-' + entry[0]"
+                      [type]="entry[1].sensitive ? 'password' : 'text'"
+                      [formControlName]="entry[0]"
+                      [attr.aria-required]="entry[1].required"
+                      [readonly]="!canManage"
+                      autocomplete="off"
+                    />
+                  </div>
+                }
+
+                @if (canManage) {
+                  <label class="toggle-label">
+                    <input type="checkbox" formControlName="enabled" />
+                    {{ 'notification_channels.enabled' | t }}
                   </label>
-                  <input
-                    [id]="type + '-' + entry[0]"
-                    [type]="entry[1].sensitive ? 'password' : 'text'"
-                    [formControlName]="entry[0]"
-                    [attr.aria-required]="entry[1].required"
-                    [readonly]="!canManage"
-                    autocomplete="off"
-                  />
-                </div>
-              }
+                }
 
-              @if (canManage) {
-                <label class="toggle-label">
-                  <input type="checkbox" formControlName="enabled" />
-                  {{ 'notification_channels.enabled' | t }}
-                </label>
-              }
+                @if (channelFor(type)?.updated_at; as updatedAt) {
+                  <p class="form-hint">
+                    {{ 'notification_channels.last_updated' | t }}:
+                    {{ updatedAt | date: 'dd MMM yyyy, HH:mm' }}
+                  </p>
+                }
 
-              @if (channelFor(type)?.updated_at; as updatedAt) {
-                <p class="form-hint">{{ 'notification_channels.last_updated' | t }}: {{ updatedAt | date:'dd MMM yyyy, HH:mm' }}</p>
-              }
-
-              @if (canManage) {
-                <div class="channel-card-actions">
-                  <button type="submit" class="btn-primary" [disabled]="saving() === type">
-                    {{ (saving() === type ? 'common.saving' : 'common.save') | t }}
-                  </button>
-                  <button type="button" class="btn-secondary" [disabled]="!channelFor(type)?.configured || testing() === type" (click)="sendTest(type)">
-                    {{ (testing() === type ? 'notification_channels.testing' : 'notification_channels.send_test') | t }}
-                  </button>
-                  @if (channelFor(type)?.configured) {
-                    <button type="button" class="btn-ghost btn-danger-ghost" [disabled]="deleting() === type" (click)="disable(type)">
-                      {{ 'common.delete' | t }}
+                @if (canManage) {
+                  <div class="channel-card-actions">
+                    <button type="submit" class="btn-primary" [disabled]="saving() === type">
+                      {{ (saving() === type ? 'common.saving' : 'common.save') | t }}
                     </button>
-                  }
-                </div>
-              }
-            </form>
-          }
-        </div>
-      </section>
-    }
-  </div>
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      [disabled]="!channelFor(type)?.configured || testing() === type"
+                      (click)="sendTest(type)"
+                    >
+                      {{
+                        (testing() === type
+                          ? 'notification_channels.testing'
+                          : 'notification_channels.send_test'
+                        ) | t
+                      }}
+                    </button>
+                    @if (channelFor(type)?.configured) {
+                      <button
+                        type="button"
+                        class="btn-ghost btn-danger-ghost"
+                        [disabled]="deleting() === type"
+                        (click)="disable(type)"
+                      >
+                        {{ 'common.delete' | t }}
+                      </button>
+                    }
+                  </div>
+                }
+              </form>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
 </div>

@@ -142,15 +142,10 @@
 }
 
 // Hairline register, like the dashboard's recent releases; rows stack on narrow screens.
-@mixin register {
-  .data-table-wrap {
-    overflow-x: auto;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-
-  .data-table {
+// Included only by <app-data-table>. The doubled class is deliberate: cell rules must outweigh
+// a page's single-class cell styles (.cell-muted and the like).
+@mixin table {
+  .data-table.data-table {
     width: 100%;
     border-collapse: collapse;
 
@@ -196,6 +191,92 @@
     }
   }
 
+  // The global .cell-actions turns the cell into a centred flex box, which drifts from its heading
+  // and breaks the row rule: keep it a table cell, aligned right.
+  @media (min-width: 48.01rem) {
+    .data-table.data-table td.cell-actions,
+    .data-table.data-table td.cell-action {
+      display: table-cell;
+      text-align: right;
+      white-space: nowrap;
+
+      > * + * {
+        margin-left: 0.5rem;
+      }
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .data-table.data-table,
+    .data-table.data-table tbody,
+    .data-table.data-table tr,
+    .data-table.data-table td {
+      display: block;
+    }
+
+    .data-table.data-table thead {
+      display: none;
+    }
+
+    .data-table.data-table tr {
+      border-top: 1px solid var(--line-strong);
+      padding-block: 0.5rem;
+    }
+
+    .data-table.data-table td,
+    .data-table.data-table tbody tr:first-child td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.375rem 0;
+      border: 0;
+      text-align: right;
+    }
+
+    .data-table.data-table td::before {
+      flex-shrink: 0;
+      color: var(--fg-2);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      content: attr(data-label);
+    }
+
+    // Action buttons stay together on the right, with the label pushed to the left.
+    .data-table.data-table tbody tr td.cell-actions,
+    .data-table.data-table tbody tr td.cell-action {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+
+      &::before {
+        margin-right: auto;
+      }
+    }
+  }
+}
+
+// The box around a data table, its empty state and figures in mono.
+@mixin register {
+  .skeleton-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .data-table-wrap {
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  // the panel, for tables that are not already inside a card
+  .data-table-wrap.framed {
+    @include dash.panel;
+
+    padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
+  }
+
   .mono-sm {
     @include dash.mono;
 
@@ -208,70 +289,6 @@
     color: var(--fg-2);
     font-size: var(--fs-base);
     text-align: left;
-  }
-
-  // The global .cell-actions turns the cell into a centred flex box, which drifts from its heading
-  // and breaks the row rule: keep it a table cell, aligned right.
-  @media (min-width: 48.01rem) {
-    .data-table td.cell-actions,
-    .data-table td.cell-action {
-      display: table-cell;
-      text-align: right;
-      white-space: nowrap;
-
-      > * + * {
-        margin-left: 0.5rem;
-      }
-    }
-  }
-
-  @media (max-width: 48rem) {
-    .data-table,
-    .data-table tbody,
-    .data-table tr,
-    .data-table td {
-      display: block;
-    }
-
-    .data-table thead {
-      display: none;
-    }
-
-    .data-table tr {
-      border-top: 1px solid var(--line-strong);
-      padding-block: 0.5rem;
-    }
-
-    .data-table td,
-    .data-table tbody tr:first-child td {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.375rem 0;
-      border: 0;
-      text-align: right;
-    }
-
-    .data-table td::before {
-      flex-shrink: 0;
-      color: var(--fg-2);
-      font-size: var(--fs-sm);
-      font-weight: 700;
-      content: attr(data-label);
-    }
-
-    // Action buttons stay together on the right, with the label pushed to the left.
-    .data-table tbody tr td.cell-actions,
-    .data-table tbody tr td.cell-action {
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 0.5rem;
-
-      &::before {
-        margin-right: auto;
-      }
-    }
   }
 }
 

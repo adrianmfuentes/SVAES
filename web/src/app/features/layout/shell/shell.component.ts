@@ -1,6 +1,14 @@
-import { Component, ElementRef, inject, HostListener, signal, OnInit, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  inject,
+  HostListener,
+  signal,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { AuthService, MyOrganization } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -22,7 +30,13 @@ export interface NavGroup {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, LangToggleComponent, ToastComponent, ConfirmDialogComponent],
+  imports: [
+    RouterModule,
+    TranslatePipe,
+    LangToggleComponent,
+    ToastComponent,
+    ConfirmDialogComponent,
+  ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
@@ -99,7 +113,11 @@ export class ShellComponent implements OnInit {
   get navGroups(): readonly NavGroup[] {
     if (this.isAdmin) {
       return [
-        { id: 'system', labelKey: 'shell.nav_system', items: [{ path: '/app/system', labelKey: 'shell.nav_overview' }] },
+        {
+          id: 'system',
+          labelKey: 'shell.nav_system',
+          items: [{ path: '/app/system', labelKey: 'shell.nav_overview' }],
+        },
         {
           id: 'management',
           labelKey: 'shell.nav_management',
@@ -142,8 +160,12 @@ export class ShellComponent implements OnInit {
     return groups;
   }
 
-  toggleSidebar(): void { this.sidebarOpen = !this.sidebarOpen; }
-  closeSidebar(): void { this.sidebarOpen = false; }
+  toggleSidebar(): void {
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+  closeSidebar(): void {
+    this.sidebarOpen = false;
+  }
 
   /** Escape closes the drawer and returns focus to the button that opened it. */
   @HostListener('window:keydown.escape')

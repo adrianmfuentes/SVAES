@@ -1,0 +1,172 @@
+<!-- 2FA card -->
+<div class="card twofa-card">
+  <h2 class="card-title">{{ 'profile_page.2fa_title' | t }}</h2>
+
+  <div class="field-readonly">
+    <div class="field-label">{{ 'profile_page.2fa_status_label' | t }}</div>
+    <div class="field-value">
+      <span
+        class="badge-2fa"
+        [class.badge-enabled]="profile()?.totp_enabled"
+        [class.badge-disabled]="!profile()?.totp_enabled"
+      >
+        {{
+          (profile()?.totp_enabled ? 'profile_page.2fa_enabled' : 'profile_page.2fa_disabled')
+            | t
+        }}
+      </span>
+    </div>
+    <div class="field-hint">{{ 'profile_page.2fa_hint' | t }}</div>
+  </div>
+
+  @if (!profile()?.totp_enabled) {
+    <div>
+      @if (!totpSetupData()) {
+        <div
+          class="form-footer"
+          style="border-top: none; padding-top: 0; margin-top: var(--spacing-md)"
+        >
+          <button
+            class="btn-primary"
+            [disabled]="totpLoading()"
+            [title]="
+              totpLoading() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''
+            "
+            (click)="setupTotp()"
+          >
+            {{ totpLoading() ? ('common.loading' | t) : ('profile_page.2fa_setup_btn' | t) }}
+          </button>
+        </div>
+      }
+
+      @if (totpSetupData()) {
+        <div class="totp-setup-panel">
+          <p class="totp-instructions">{{ 'profile_page.2fa_scan_instructions' | t }}</p>
+          <div class="totp-qr-wrap">
+            <img [src]="totpSetupData()?.qr_data_url" alt="QR 2FA" class="totp-qr" />
+          </div>
+          <div class="totp-secret-wrap">
+            <span class="totp-secret-label">{{ 'profile_page.2fa_manual_entry' | t }}</span>
+            <code class="totp-secret">{{ totpSetupData()?.secret }}</code>
+          </div>
+          <form [formGroup]="totpEnableForm" (ngSubmit)="enableTotp()">
+            <div class="form-group" style="margin-top: var(--spacing-md)">
+              <label for="totp-enable-code"
+                >{{ 'profile_page.2fa_code_label' | t
+                }}<span class="required-star" aria-hidden="true">*</span></label
+              >
+              <input
+                id="totp-enable-code"
+                type="text"
+                inputmode="numeric"
+                formControlName="code"
+                aria-required="true"
+                maxlength="6"
+                [placeholder]="'profile_page.2fa_code_placeholder' | t"
+              />
+              @if (
+                totpEnableForm.get('code')?.hasError('required') &&
+                totpEnableForm.get('code')?.touched
+              ) {
+                <div class="field-error">
+                  {{ 'profile_page.2fa_code_required' | t }}
+                </div>
+              }
+              @if (
+                totpEnableForm.get('code')?.hasError('pattern') &&
+                totpEnableForm.get('code')?.touched
+              ) {
+                <div class="field-error">
+                  {{ 'profile_page.2fa_code_invalid' | t }}
+                </div>
+              }
+            </div>
+            @if (totpError()) {
+              <div class="alert-error">{{ totpError() }}</div>
+            }
+            <div class="form-footer">
+              @if (totpSuccess()) {
+                <span class="save-confirm">{{ 'profile_page.2fa_enabled_msg' | t }}</span>
+              }
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="totpEnableForm.invalid || totpLoading()"
+                [title]="
+                  totpEnableForm.invalid
+                    ? ('common.disabled_tooltip.form_invalid' | t)
+                    : ('common.disabled_tooltip.operation_in_progress' | t)
+                "
+              >
+                {{
+                  totpLoading() ? ('common.loading' | t) : ('profile_page.2fa_enable_btn' | t)
+                }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+  }
+
+  @if (profile()?.totp_enabled) {
+    <div>
+      <form [formGroup]="totpDisableForm" (ngSubmit)="disableTotp()">
+        <div class="form-group" style="margin-top: var(--spacing-md)">
+          <label for="totp-disable-code"
+            >{{ 'profile_page.2fa_code_label' | t
+            }}<span class="required-star" aria-hidden="true">*</span></label
+          >
+          <input
+            id="totp-disable-code"
+            type="text"
+            inputmode="numeric"
+            formControlName="code"
+            aria-required="true"
+            maxlength="6"
+            [placeholder]="'profile_page.2fa_code_placeholder' | t"
+          />
+          @if (
+            totpDisableForm.get('code')?.hasError('required') &&
+            totpDisableForm.get('code')?.touched
+          ) {
+            <div class="field-error">
+              {{ 'profile_page.2fa_code_required' | t }}
+            </div>
+          }
+          @if (
+            totpDisableForm.get('code')?.hasError('pattern') &&
+            totpDisableForm.get('code')?.touched
+          ) {
+            <div class="field-error">
+              {{ 'profile_page.2fa_code_invalid' | t }}
+            </div>
+          }
+        </div>
+        @if (totpError()) {
+          <div class="alert-error">{{ totpError() }}</div>
+        }
+        <div class="form-footer">
+          @if (totpSuccess()) {
+            <span class="save-confirm">{{ 'profile_page.2fa_disabled_msg' | t }}</span>
+          }
+          <button
+            type="submit"
+            class="btn-danger-sm"
+            style="padding: 0.5625rem 1rem"
+            [disabled]="totpDisableForm.invalid || totpLoading()"
+            [title]="
+              totpDisableForm.invalid
+                ? ('common.disabled_tooltip.form_invalid' | t)
+                : ('common.disabled_tooltip.operation_in_progress' | t)
+            "
+          >
+            {{
+              totpLoading() ? ('common.loading' | t) : ('profile_page.2fa_disable_btn' | t)
+            }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

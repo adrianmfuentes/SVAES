@@ -13,18 +13,7 @@
   margin-inline: auto;
 }
 
-.skeleton-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.data-table-wrap {
-  @include dash.panel;
-
-  padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
-}
-
-.data-table td {
+app-data-table td {
   overflow-wrap: anywhere;
 }
 
@@ -115,7 +104,7 @@
 }
 
 // Here .cell-action is the text of the logged action, not a cell of buttons.
-.data-table td.cell-action {
+app-data-table tbody td.cell-action {
   font-weight: 600;
   text-align: left;
   white-space: normal;

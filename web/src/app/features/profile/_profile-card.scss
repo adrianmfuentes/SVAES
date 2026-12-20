@@ -1,0 +1,95 @@
+@use '../dashboard/dash' as dash;
+@use '../../shared/styles/app-page' as r;
+
+// What the cards of the profile page have in common.
+@mixin styles {
+  .card {
+    @include dash.panel;
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.5rem clamp(1rem, 2.5vw, 2rem);
+    border-radius: 0;
+  }
+
+  .card-title {
+    @include dash.heading;
+
+    margin: 0 0 1.25rem;
+    color: var(--fg);
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+
+    label {
+      @include r.field-label;
+    }
+
+    input {
+      @include r.field;
+    }
+  }
+
+  .required-star,
+  .field-error {
+    color: var(--bad);
+  }
+
+  .field-error {
+    margin-top: 0.375rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .sk-row {
+    height: 7.5rem;
+  }
+
+  @media (max-width: 48rem) {
+    .form-footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .form-footer {
+      flex-direction: column-reverse;
+    }
+  }
+
+  .alert-success {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ok);
+    color: var(--ok);
+    font-size: var(--fs-base);
+  }
+
+  .field-readonly {
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .field-value {
+    font-size: var(--fs-base);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  // the element name keeps it above the grey "hint" group that pages declare after this mixin
+  span.save-confirm {
+    color: var(--ok);
+    font-weight: 700;
+  }
+}

@@ -38,16 +38,29 @@ const tsMock = {
 };
 
 const routeMock = {
-  paramMap: of({ get: (key: string) => key === 'id' ? 'release-abc' : null }),
+  paramMap: of({ get: (key: string) => (key === 'id' ? 'release-abc' : null) }),
 };
 
 const mockRelease = {
-  id: 'release-abc', name: 'v1.0.0', version: '1.0.0', description: '', status: 'valida',
-  project_id: 'proj-1', profile_id: 'prof-1', created_by: 'u1', created_at: '2025-01-01T00:00:00Z', updated_at: '2025-01-01T00:00:00Z',
+  id: 'release-abc',
+  name: 'v1.0.0',
+  version: '1.0.0',
+  description: '',
+  status: 'valida',
+  project_id: 'proj-1',
+  profile_id: 'prof-1',
+  created_by: 'u1',
+  created_at: '2025-01-01T00:00:00Z',
+  updated_at: '2025-01-01T00:00:00Z',
 };
 const mockResult = {
-  id: 'res-1', release_id: 'release-abc', verdict: 'VALID',
-  rule_results: [], summary: { VALID: 5, INVALID: 1 }, duration_ms: 100, executed_at: '2025-01-01T00:00:00Z',
+  id: 'res-1',
+  release_id: 'release-abc',
+  verdict: 'VALID',
+  rule_results: [],
+  summary: { VALID: 5, INVALID: 1 },
+  duration_ms: 100,
+  executed_at: '2025-01-01T00:00:00Z',
 };
 
 describe('ReleaseDetailComponent', () => {
@@ -95,7 +108,9 @@ describe('ReleaseDetailComponent', () => {
       component.ngOnInit();
       httpCtrl.expectOne('/api/v1/releases/release-abc').flush(mockRelease);
       httpCtrl.expectOne('/api/v1/releases/release-abc/artifacts').flush([]);
-      httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush('', { status: 500, statusText: 'Error' });
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc/results')
+        .flush('', { status: 500, statusText: 'Error' });
       expect(component.verificationHistory()).toEqual([]);
     });
   });
@@ -232,7 +247,11 @@ describe('ReleaseDetailComponent', () => {
     it('should filter out TOTAL key and sort by count', () => {
       const summary = { TOTAL: 5, OK: 3, ERROR: 1, WARNING: 2 };
       const result = component.summaryStatusItems(summary);
-      expect(result).toEqual([['OK', 3], ['WARNING', 2], ['ERROR', 1]]);
+      expect(result).toEqual([
+        ['OK', 3],
+        ['WARNING', 2],
+        ['ERROR', 1],
+      ]);
     });
 
     it('should return empty array for string summary', () => {
@@ -295,9 +314,19 @@ describe('ReleaseDetailComponent', () => {
 
   describe('launchVerification', () => {
     it('should POST verify and reload on success', () => {
-      const mockNotification = { permission: 'default', requestPermission: vi.fn().mockResolvedValue('granted') };
+      const mockNotification = {
+        permission: 'default',
+        requestPermission: vi.fn().mockResolvedValue('granted'),
+      };
       vi.stubGlobal('Notification', mockNotification);
-      const mockArtifact = { id: 'art-1', release_id: 'release-abc', connector_instance_id: 'ci1', connector_implementation: 'JIRA', artifact_type: 'TAREA', external_ref: 'REF-1' };
+      const mockArtifact = {
+        id: 'art-1',
+        release_id: 'release-abc',
+        connector_instance_id: 'ci1',
+        connector_implementation: 'JIRA',
+        artifact_type: 'TAREA',
+        external_ref: 'REF-1',
+      };
 
       component.ngOnInit();
       httpCtrl.expectOne('/api/v1/releases/release-abc').flush(mockRelease);
@@ -307,9 +336,13 @@ describe('ReleaseDetailComponent', () => {
       component.launchVerification();
       expect(component.verifying()).toBe(true);
 
-      httpCtrl.expectOne('/api/v1/releases/release-abc/verify').flush({ task_id: 't1', status: 'pending' });
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc/verify')
+        .flush({ task_id: 't1', status: 'pending' });
       httpCtrl.expectOne('/api/v1/tasks/t1').flush({});
-      httpCtrl.expectOne('/api/v1/releases/release-abc').flush({ ...mockRelease, status: 'valida' });
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc')
+        .flush({ ...mockRelease, status: 'valida' });
 
       httpCtrl.expectOne('/api/v1/releases/release-abc/artifacts').flush([]);
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([mockResult]);
@@ -319,7 +352,14 @@ describe('ReleaseDetailComponent', () => {
     });
 
     it('should set error and stop verifying on failure', () => {
-      const mockArtifact = { id: 'art-1', release_id: 'release-abc', connector_instance_id: 'ci1', connector_implementation: 'JIRA', artifact_type: 'TAREA', external_ref: 'REF-1' };
+      const mockArtifact = {
+        id: 'art-1',
+        release_id: 'release-abc',
+        connector_instance_id: 'ci1',
+        connector_implementation: 'JIRA',
+        artifact_type: 'TAREA',
+        external_ref: 'REF-1',
+      };
 
       component.ngOnInit();
       httpCtrl.expectOne('/api/v1/releases/release-abc').flush(mockRelease);
@@ -327,10 +367,9 @@ describe('ReleaseDetailComponent', () => {
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([]);
 
       component.launchVerification();
-      httpCtrl.expectOne('/api/v1/releases/release-abc/verify').flush(
-        { detail: 'Verification failed' },
-        { status: 409, statusText: 'Conflict' }
-      );
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc/verify')
+        .flush({ detail: 'Verification failed' }, { status: 409, statusText: 'Conflict' });
       expect(component.verifying()).toBe(false);
     });
 
@@ -361,10 +400,9 @@ describe('ReleaseDetailComponent', () => {
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([mockResult]);
 
       component.loadResultDetail('missing-res');
-      httpCtrl.expectOne('/api/v1/releases/release-abc/results/missing-res').flush(
-        {},
-        { status: 404, statusText: 'Not Found' }
-      );
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc/results/missing-res')
+        .flush({}, { status: 404, statusText: 'Not Found' });
       expect(component.latestResult()?.id).toBe('res-1');
     });
   });
@@ -372,9 +410,9 @@ describe('ReleaseDetailComponent', () => {
   describe('ngOnInit with release load error', () => {
     it('should handle release error gracefully', () => {
       component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/releases/release-abc').flush(
-        { detail: 'Not found' }, { status: 404, statusText: 'Not Found' }
-      );
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc')
+        .flush({ detail: 'Not found' }, { status: 404, statusText: 'Not Found' });
       httpCtrl.expectOne('/api/v1/releases/release-abc/artifacts').flush([]);
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([]);
       expect(component.release()).toBeNull();
@@ -383,8 +421,20 @@ describe('ReleaseDetailComponent', () => {
   });
 
   describe('template rendering', () => {
-    const mockRuleResult = { rule_id: 'r1', rule_name: 'Rule', verdict: 'VALID', evidence: '' as string, message: '', result: 'PASSED' };
-    const fullResult = { ...mockResult, verdict: 'VALID', rule_results: [mockRuleResult], summary: { VALID: 1 } };
+    const mockRuleResult = {
+      rule_id: 'r1',
+      rule_name: 'Rule',
+      verdict: 'VALID',
+      evidence: '' as string,
+      message: '',
+      result: 'PASSED',
+    };
+    const fullResult = {
+      ...mockResult,
+      verdict: 'VALID',
+      rule_results: [mockRuleResult],
+      summary: { VALID: 1 },
+    };
     const renderTemplate = () => {
       fixture.detectChanges();
       const requests = httpCtrl.match(() => true);
@@ -420,7 +470,16 @@ describe('ReleaseDetailComponent', () => {
       component.loading.set(false);
       component.release.set(mockRelease);
       component.latestResult.set(null);
-      component.artifacts.set([{ id: 'a1', connector_implementation: 'JIRA', artifact_type: 'TAREA', external_ref: 'REF-1', release_id: 'r1', connector_instance_id: 'ci1' }]);
+      component.artifacts.set([
+        {
+          id: 'a1',
+          connector_implementation: 'JIRA',
+          artifact_type: 'TAREA',
+          external_ref: 'REF-1',
+          release_id: 'r1',
+          connector_instance_id: 'ci1',
+        },
+      ]);
       renderTemplate();
     });
 
@@ -465,29 +524,8 @@ describe('ReleaseDetailComponent', () => {
   });
 
   describe('openImportModal', () => {
-    it('should reset all import-related signals', () => {
-      component.importConnector.set({ id: 'c1', name: 'JIRA', connector_type: 'GESTOR_TAREAS', connector_implementation: 'JIRA', status: 'active', created_at: '' });
-      component.importArtifactType.set('CODIGO');
-      component.importExternalRef.set('REF-1');
-      component.importDescription.set('desc');
-      component.importError.set('err');
-      component.browseItems.set([{ ref: 'R1', title: 'T1', subtitle: '' }]);
-      component.browseError.set('browse err');
-      component.browseSearch.set('query');
-      component.browseManual.set(true);
-      component.showImportModal.set(false);
-
+    it('should open the import dialog', () => {
       component.openImportModal();
-
-      expect(component.importConnector()).toBeNull();
-      expect(component.importArtifactType()).toBe('TAREA');
-      expect(component.importExternalRef()).toBe('');
-      expect(component.importDescription()).toBe('');
-      expect(component.importError()).toBeNull();
-      expect(component.browseItems()).toEqual([]);
-      expect(component.browseError()).toBeNull();
-      expect(component.browseSearch()).toBe('');
-      expect(component.browseManual()).toBe(false);
       expect(component.showImportModal()).toBe(true);
     });
   });
@@ -505,75 +543,6 @@ describe('ReleaseDetailComponent', () => {
       component.showVerifyNotice.set(true);
       component.dismissVerifyNotice();
       expect(component.showVerifyNotice()).toBe(false);
-    });
-  });
-
-  describe('onConnectorSelect', () => {
-    const connJira = { id: 'c1', name: 'JIRA', connector_type: 'GESTOR_TAREAS', connector_implementation: 'JIRA', status: 'active', created_at: '2025-01-01' };
-    const connGitHub = { id: 'c2', name: 'GitHub', connector_type: 'REPO_CODIGO', connector_implementation: 'GITHUB', status: 'active', created_at: '2025-01-01' };
-    const connDoc = { id: 'c3', name: 'SharePoint', connector_type: 'SISTEMA_DOCUMENTAL', connector_implementation: 'SP', status: 'active', created_at: '2025-01-01' };
-    const connUnknown = { id: 'c4', name: 'Custom', connector_type: 'UNKNOWN_TYPE', connector_implementation: 'CUSTOM', status: 'active', created_at: '2025-01-01' };
-
-    beforeEach(() => {
-      (component as any).orgId = 'org-1';
-      component.orgConnectors.set([connJira, connGitHub, connDoc, connUnknown]);
-    });
-
-    it('should set importConnector and auto-set artifactType from CONNECTOR_TYPE_TO_ARTIFACT', () => {
-      component.onConnectorSelect('c3');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c3/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c3');
-      expect(component.importArtifactType()).toBe('DOCUMENTO');
-      expect(component.importExternalRef()).toBe('');
-      expect(component.importDescription()).toBe('');
-    });
-
-    it('should set type to TAREA for GESTOR_TAREAS connector', () => {
-      component.onConnectorSelect('c1');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c1/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c1');
-      expect(component.importArtifactType()).toBe('TAREA');
-    });
-
-    it('should set type to CODIGO for REPO_CODIGO connector', () => {
-      component.onConnectorSelect('c2');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c2/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c2');
-      expect(component.importArtifactType()).toBe('CODIGO');
-    });
-
-    it('should default to TAREA for unknown connector type', () => {
-      component.onConnectorSelect('c4');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c4/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c4');
-      expect(component.importArtifactType()).toBe('TAREA');
-    });
-
-    it('should set importConnector to null for non-existent connector ID', () => {
-      component.importConnector.set(connJira);
-      component.onConnectorSelect('non-existent');
-      expect(component.importConnector()).toBeNull();
-      expect(component.importExternalRef()).toBe('');
-      expect(component.importDescription()).toBe('');
-    });
-  });
-
-  describe('selectBrowseItem', () => {
-    it('should set importExternalRef and importDescription', () => {
-      const item = { ref: 'REF-123', title: 'Test Item', subtitle: 'SUB' };
-      component.selectBrowseItem(item);
-      expect(component.importExternalRef()).toBe('REF-123');
-      expect(component.importDescription()).toBe('Test Item');
-    });
-  });
-
-  describe('clearBrowseSelection', () => {
-    it('should clear ref and description', () => {
-      component.importExternalRef.set('REF-1');
-      component.importDescription.set('desc');
-      component.clearBrowseSelection();
-      expect(component.importExternalRef()).toBe('');
-      expect(component.importDescription()).toBe('');
     });
   });
 
@@ -708,38 +677,6 @@ describe('ReleaseDetailComponent', () => {
       expect(component.summaryItems(null as any)).toEqual([]);
     });
   });
-
-  describe('onBrowseSearchInput', () => {
-    it('should set browseSearch and call subject.next', () => {
-      component.browseSearch.set('');
-      component.onBrowseSearchInput('test query');
-      expect(component.browseSearch()).toBe('test query');
-    });
-  });
-
-  describe('filteredBrowseItems', () => {
-    const items = [
-      { ref: 'R1', title: 'Alpha', subtitle: '' },
-      { ref: 'R2', title: 'Beta', subtitle: '' },
-      { ref: 'R3', title: 'Alpha Beta', subtitle: '' },
-    ];
-
-    it('should filter items by search query', () => {
-      component.browseItems.set(items);
-      component.browseSearch.set('alpha');
-      const result = component.filteredBrowseItems();
-      expect(result.length).toBe(2);
-      expect(result[0].ref).toBe('R1');
-      expect(result[1].ref).toBe('R3');
-    });
-
-    it('should return all items when query empty', () => {
-      component.browseItems.set(items);
-      component.browseSearch.set('');
-      const result = component.filteredBrowseItems();
-      expect(result.length).toBe(3);
-    });
-  });
 });
 
 describe('ReleaseDetailComponent — no route id', () => {
@@ -833,10 +770,9 @@ describe('ReleaseDetailComponent — with ToastService', () => {
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([]);
 
       component.cancelVerification();
-      httpCtrl.expectOne('/api/v1/releases/release-abc/cancel').flush(
-        { detail: 'Error' },
-        { status: 500, statusText: 'Server Error' }
-      );
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc/cancel')
+        .flush({ detail: 'Error' }, { status: 500, statusText: 'Server Error' });
 
       expect(toastMock.error).toHaveBeenCalled();
     });
@@ -849,8 +785,22 @@ describe('ReleaseDetailComponent — with ToastService', () => {
       httpCtrl.expectOne('/api/v1/releases/release-abc/artifacts').flush([]);
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([]);
 
-      const art1 = { id: 'art-1', release_id: 'release-abc', connector_instance_id: 'ci1', connector_implementation: 'JIRA', artifact_type: 'TAREA', external_ref: 'REF-1' };
-      const art2 = { id: 'art-2', release_id: 'release-abc', connector_instance_id: 'ci2', connector_implementation: 'GIT', artifact_type: 'CODIGO', external_ref: 'REF-2' };
+      const art1 = {
+        id: 'art-1',
+        release_id: 'release-abc',
+        connector_instance_id: 'ci1',
+        connector_implementation: 'JIRA',
+        artifact_type: 'TAREA',
+        external_ref: 'REF-1',
+      };
+      const art2 = {
+        id: 'art-2',
+        release_id: 'release-abc',
+        connector_instance_id: 'ci2',
+        connector_implementation: 'GIT',
+        artifact_type: 'CODIGO',
+        external_ref: 'REF-2',
+      };
       component.artifacts.set([art1, art2]);
       component.artifactToDelete.set('art-1');
 
@@ -869,15 +819,21 @@ describe('ReleaseDetailComponent — with ToastService', () => {
       httpCtrl.expectOne('/api/v1/releases/release-abc/artifacts').flush([]);
       httpCtrl.expectOne('/api/v1/releases/release-abc/results').flush([]);
 
-      const art1 = { id: 'art-1', release_id: 'release-abc', connector_instance_id: 'ci1', connector_implementation: 'JIRA', artifact_type: 'TAREA', external_ref: 'REF-1' };
+      const art1 = {
+        id: 'art-1',
+        release_id: 'release-abc',
+        connector_instance_id: 'ci1',
+        connector_implementation: 'JIRA',
+        artifact_type: 'TAREA',
+        external_ref: 'REF-1',
+      };
       component.artifacts.set([art1]);
       component.artifactToDelete.set('art-1');
 
       component.confirmDeleteArtifact();
-      httpCtrl.expectOne('/api/v1/releases/release-abc/artifacts/art-1').flush(
-        { detail: 'Not found' },
-        { status: 404, statusText: 'Not Found' }
-      );
+      httpCtrl
+        .expectOne('/api/v1/releases/release-abc/artifacts/art-1')
+        .flush({ detail: 'Not found' }, { status: 404, statusText: 'Not Found' });
 
       expect(component.artifacts().length).toBe(1);
       expect(toastMock.error).toHaveBeenCalled();

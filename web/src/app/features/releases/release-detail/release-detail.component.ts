@@ -1,44 +1,45 @@
-import { Component, ElementRef, effect, inject, OnInit, OnDestroy, signal, computed, viewChild, ErrorHandler } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+  computed,
+  viewChild,
+  ErrorHandler,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../core/components/confirm-dialog/confirm-dialog.component';
-import { catchError, debounceTime, distinctUntilChanged, EMPTY, forkJoin, of, Subject, Subscription, switchMap } from 'rxjs';
+import { catchError, EMPTY, forkJoin, of, switchMap } from 'rxjs';
 import {
   Artifact,
-  BrowseItem,
   ProfileRule,
   ReleaseDetail,
   ReleaseService,
   VerificationProgress,
   VerificationResult,
 } from '../services/release.service';
-import { ConnectorService } from '../../connectors/services/connector.service';
-
-interface ConnectorApiItem {
-  id: string;
-  name: string;
-  connector_type: string;
-  connector_implementation: string;
-  status: string;
-  created_at: string;
-  last_tested_at?: string;
-}
-
-const CONNECTOR_TYPE_TO_ARTIFACT: Record<string, string[]> = {
-  'GESTOR_TAREAS': ['TAREA', 'CAMBIO'],
-  'REPO_CODIGO': ['CODIGO'],
-  'SISTEMA_DOCUMENTAL': ['DOCUMENTO'],
-  'HERRAMIENTA_PLANIFICACION': ['PLAN'],
-  'GESTION_CAMBIOS': ['CAMBIO', 'TAREA'],
-};
+import { ConnectorApiItem, ConnectorService } from '../../connectors/services/connector.service';
+import { ImportArtifactsDialogComponent } from './import-artifacts-dialog/import-artifacts-dialog.component';
+import { DataTableComponent } from '../../../shared/ui/data-table/data-table.component';
 
 @Component({
   selector: 'app-release-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, ConfirmDialogComponent],
+  imports: [
+    DataTableComponent,
+    CommonModule,
+    RouterModule,
+    TranslatePipe,
+    ConfirmDialogComponent,
+    ImportArtifactsDialogComponent,
+  ],
   templateUrl: './release-detail.component.html',
   styleUrls: ['./release-detail.component.scss'],
 })
@@ -66,54 +67,17 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   showImportModal = signal(false);
   orgConnectors = signal<ConnectorApiItem[]>([]);
   connectorsLoading = signal(false);
-  importConnector = signal<ConnectorApiItem | null>(null);
-  importArtifactType = signal<string>('TAREA');
-  importExternalRef = signal('');
-  importDescription = signal('');
-  importing = signal(false);
-  importError = signal<string | null>(null);
-  showArtifactTypeHelp = signal(false);
-
   missingConnectorTypes = signal<string[]>([]);
 
-  private readonly importDialogEl = viewChild<ElementRef<HTMLDialogElement>>('importDialogEl');
-  private readonly helpDialogEl = viewChild<ElementRef<HTMLDialogElement>>('helpDialogEl');
   private readonly verifyDialogEl = viewChild<ElementRef<HTMLDialogElement>>('verifyDialogEl');
 
   constructor() {
     effect(() => {
-      const el = this.importDialogEl();
-      if (el && !el.nativeElement.open && typeof el.nativeElement.showModal === 'function') el.nativeElement.showModal();
-    });
-    effect(() => {
-      const el = this.helpDialogEl();
-      if (el && !el.nativeElement.open && typeof el.nativeElement.showModal === 'function') el.nativeElement.showModal();
-    });
-    effect(() => {
       const el = this.verifyDialogEl();
-      if (el && !el.nativeElement.open && typeof el.nativeElement.showModal === 'function') el.nativeElement.showModal();
+      if (el && !el.nativeElement.open && typeof el.nativeElement.showModal === 'function')
+        el.nativeElement.showModal();
     });
   }
-
-  browseItems = signal<BrowseItem[]>([]);
-  browseLoading = signal(false);
-  browseError = signal<string | null>(null);
-  browseSearch = signal('');
-  browseManual = signal(false);
-
-  filteredBrowseItems = computed(() => {
-    const q = this.browseSearch().toLowerCase().trim();
-    if (!q) return this.browseItems();
-    return this.browseItems().filter(
-      i => i.title.toLowerCase().includes(q) || i.ref.toLowerCase().includes(q)
-    );
-  });
-
-  availableArtifactTypes = computed(() => {
-    const conn = this.importConnector();
-    if (!conn) return ['TAREA', 'CODIGO', 'DOCUMENTO', 'PLAN', 'CAMBIO'];
-    return CONNECTOR_TYPE_TO_ARTIFACT[conn.connector_type] ?? ['TAREA'];
-  });
 
   expandedEvidence = computed(() => {
     const idx = this.expandedRule();
@@ -128,7 +92,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   fetchErrors = computed(() => {
     const results = this.latestResult()?.rule_results;
     if (!results) return [];
-    return results.filter(r => r.rule_id === 'artifact_fetch_error');
+    return results.filter((r) => r.rule_id === 'artifact_fetch_error');
   });
 
   stageLabel = computed(() => {
@@ -143,9 +107,10 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   private profileRules: ProfileRule[] = [];
 
   private loadProfileRules(profileId: string): void {
-    this.releaseService.getProfileRules(profileId)
+    this.releaseService
+      .getProfileRules(profileId)
       .pipe(catchError(() => of(null)))
-      .subscribe(data => {
+      .subscribe((data) => {
         if (data?.rules) {
           this.profileRules = data.rules;
           this.computeMissingConnectorTypes();
@@ -154,7 +119,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   }
 
   private computeMissingConnectorTypes(): void {
-    const availableTypes = new Set(this.orgConnectors().map(c => c.connector_type));
+    const availableTypes = new Set(this.orgConnectors().map((c) => c.connector_type));
     const missing = new Set<string>();
     for (const rule of this.profileRules) {
       this.collectMissingTypesForRule(rule, availableTypes, missing);
@@ -162,9 +127,13 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
     this.missingConnectorTypes.set([...missing]);
   }
 
-  private collectMissingTypesForRule(rule: { connector_types: string[]; connector_types_mode: string }, availableTypes: Set<string>, missing: Set<string>): void {
+  private collectMissingTypesForRule(
+    rule: { connector_types: string[]; connector_types_mode: string },
+    availableTypes: Set<string>,
+    missing: Set<string>,
+  ): void {
     if (rule.connector_types_mode === 'ANY') {
-      if (!rule.connector_types.some(ct => availableTypes.has(ct))) {
+      if (!rule.connector_types.some((ct) => availableTypes.has(ct))) {
         for (const ct of rule.connector_types) missing.add(ct);
       }
     } else {
@@ -173,11 +142,24 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       }
     }
   }
-  private readonly browseSearchSubject = new Subject<string>();
-  private browseSearchSub?: Subscription;
-  private activeBrowseConn: ConnectorApiItem | null = null;
   private seenEnVerificacion = false;
   private pollingInterval?: ReturnType<typeof setInterval>;
+
+  get currentReleaseId(): string {
+    return this.releaseId;
+  }
+
+  get currentOrgId(): string {
+    return this.orgId;
+  }
+
+  /** Passed to the import dialog so the list refreshes even if it was closed mid-request. */
+  readonly reloadArtifacts = (): void => {
+    this.releaseService
+      .listArtifacts(this.releaseId)
+      .pipe(catchError(() => of([] as Artifact[])))
+      .subscribe((artifacts) => this.artifacts.set(artifacts));
+  };
 
   ngOnInit(): void {
     this.route.paramMap
@@ -192,14 +174,17 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
           this.releaseId = id;
           return forkJoin({
             release: this.releaseService.getRelease(id).pipe(
-              catchError(() => { this.error.set(this.ts.translateInstant('release_detail.loading_error')); return of(null); }),
+              catchError(() => {
+                this.error.set(this.ts.translateInstant('release_detail.loading_error'));
+                return of(null);
+              }),
             ),
-            artifacts: this.releaseService.listArtifacts(id).pipe(
-              catchError(() => of([] as Artifact[])),
-            ),
-            results: this.releaseService.getResults(id).pipe(
-              catchError(() => of([] as VerificationResult[])),
-            ),
+            artifacts: this.releaseService
+              .listArtifacts(id)
+              .pipe(catchError(() => of([] as Artifact[]))),
+            results: this.releaseService
+              .getResults(id)
+              .pipe(catchError(() => of([] as VerificationResult[]))),
           });
         }),
       )
@@ -216,9 +201,10 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
         if (orgId) {
           this.orgId = orgId;
           this.connectorsLoading.set(true);
-          this.connectorService.list(orgId)
+          this.connectorService
+            .list(orgId)
             .pipe(catchError(() => of([] as ConnectorApiItem[])))
-            .subscribe(connectors => {
+            .subscribe((connectors) => {
               this.orgConnectors.set(connectors);
               this.connectorsLoading.set(false);
               this.computeMissingConnectorTypes();
@@ -228,7 +214,11 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
         if (profileId && orgId) {
           this.loadProfileRules(profileId);
         }
-        if (data.release?.status === 'EN_VERIFICACION' && data.release.pending_task_id && !this.pollingInterval) {
+        if (
+          data.release?.status === 'EN_VERIFICACION' &&
+          data.release.pending_task_id &&
+          !this.pollingInterval
+        ) {
           this.taskId.set(data.release.pending_task_id);
           this.seenEnVerificacion = true;
           this.refreshAndPoll();
@@ -242,7 +232,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
     if (this.artifacts().length === 0) return;
     this.verifying.set(true);
     if ('Notification' in globalThis && Notification.permission === 'default') {
-      void Notification.requestPermission().catch(error => this.errorHandler.handleError(error));
+      void Notification.requestPermission().catch((error) => this.errorHandler.handleError(error));
     }
     this.releaseService
       .verify(this.releaseId)
@@ -288,7 +278,10 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
           this.verifying.set(false);
           this.showVerifyNotice.set(false);
           this.reloadData();
-          this.toast.info(this.ts.translateInstant('release_detail.cancel_verification_success'), 4000);
+          this.toast.info(
+            this.ts.translateInstant('release_detail.cancel_verification_success'),
+            4000,
+          );
         }
       });
   }
@@ -336,15 +329,18 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
     this.error.set(null);
     forkJoin({
       release: this.releaseService.getRelease(this.releaseId).pipe(
-        catchError(() => { this.error.set(this.ts.translateInstant('release_detail.loading_error')); return of(null); }),
+        catchError(() => {
+          this.error.set(this.ts.translateInstant('release_detail.loading_error'));
+          return of(null);
+        }),
       ),
-      artifacts: this.releaseService.listArtifacts(this.releaseId).pipe(
-        catchError(() => of([] as Artifact[])),
-      ),
-      results: this.releaseService.getResults(this.releaseId).pipe(
-        catchError(() => of([] as VerificationResult[])),
-      ),
-    }).subscribe(data => {
+      artifacts: this.releaseService
+        .listArtifacts(this.releaseId)
+        .pipe(catchError(() => of([] as Artifact[]))),
+      results: this.releaseService
+        .getResults(this.releaseId)
+        .pipe(catchError(() => of([] as VerificationResult[]))),
+    }).subscribe((data) => {
       if (data.release) this.release.set(data.release);
       this.artifacts.set(data.artifacts || []);
       const results = data.results || [];
@@ -372,15 +368,6 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   }
 
   openImportModal(): void {
-    this.importConnector.set(null);
-    this.importArtifactType.set('TAREA');
-    this.importExternalRef.set('');
-    this.importDescription.set('');
-    this.importError.set(null);
-    this.browseItems.set([]);
-    this.browseError.set(null);
-    this.browseSearch.set('');
-    this.browseManual.set(false);
     this.showImportModal.set(true);
   }
 
@@ -389,106 +376,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.browseSearchSub?.unsubscribe();
     this.stopPolling();
-  }
-
-  onConnectorSelect(connectorId: string): void {
-    const conn = this.orgConnectors().find(c => c.id === connectorId);
-    this.importConnector.set(conn || null);
-    this.importExternalRef.set('');
-    this.importDescription.set('');
-    this.browseItems.set([]);
-    this.browseError.set(null);
-    this.browseSearch.set('');
-    this.browseManual.set(false);
-
-    if (!conn) return;
-
-    this.activeBrowseConn = conn;
-    const artifactTypes = CONNECTOR_TYPE_TO_ARTIFACT[conn.connector_type] ?? ['TAREA'];
-    this.importArtifactType.set(artifactTypes[0]);
-
-    // Cargar sin filtro de texto: cada conector expone un listado por defecto
-    // (issues abiertas, páginas recientes, tareas de la lista configurada...).
-    // Precargar con el nombre de la entrega restringía la búsqueda a coincidencias
-    // literales de texto, que casi nunca existen fuera de Confluence.
-    this.fetchBrowseItems(conn, '');
-
-    this.browseSearchSub?.unsubscribe();
-    this.browseSearchSub = this.browseSearchSubject.pipe(
-      debounceTime(400),
-      distinctUntilChanged(),
-    ).subscribe(q => {
-      if (this.activeBrowseConn) this.fetchBrowseItems(this.activeBrowseConn, q);
-    });
-  }
-
-  onBrowseSearchInput(value: string): void {
-    this.browseSearch.set(value);
-    this.browseSearchSubject.next(value);
-  }
-
-  private fetchBrowseItems(conn: ConnectorApiItem, q: string): void {
-    this.browseLoading.set(true);
-    this.browseError.set(null);
-    this.releaseService.browseConnector(this.orgId, conn.id, q)
-      .pipe(catchError(() => {
-      this.browseError.set(this.ts.translateInstant('release.browse_error'));
-      this.browseLoading.set(false);
-      return of([] as BrowseItem[]);
-    })).subscribe(items => {
-      this.browseItems.set(items);
-      this.browseLoading.set(false);
-    });
-  }
-
-  selectBrowseItem(item: BrowseItem): void {
-    this.importExternalRef.set(item.ref);
-    this.importDescription.set(item.title);
-  }
-
-  clearBrowseSelection(): void {
-    this.importExternalRef.set('');
-    this.importDescription.set('');
-  }
-
-  importArtifacts(): void {
-    const connector = this.importConnector();
-    if (!connector || !this.importExternalRef()) {
-      this.importError.set(this.ts.translateInstant('release.select_connector_error'));
-      return;
-    }
-    this.importing.set(true);
-    this.importError.set(null);
-
-    const body = {
-      artifacts: [{
-        connector_instance_id: connector.id,
-        connector_implementation: connector.connector_implementation,
-        artifact_type: this.importArtifactType(),
-        external_ref: this.importExternalRef(),
-        description: this.importDescription(),
-      }],
-    };
-
-    this.releaseService.importArtifacts(this.releaseId, body)
-      .pipe(
-        catchError((err) => {
-          this.importError.set(err.error?.detail || this.ts.translateInstant('release.import_error'));
-          this.importing.set(false);
-          return of(null);
-        }),
-      )
-      .subscribe((result: any) => {
-        this.importing.set(false);
-        if (result) {
-          this.closeImportModal();
-          this.releaseService.listArtifacts(this.releaseId)
-            .pipe(catchError(() => of([] as Artifact[])))
-            .subscribe(artifacts => this.artifacts.set(artifacts));
-        }
-      });
   }
 
   deleteArtifact(artifactId: string): void {
@@ -499,8 +387,9 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
     const artifactId = this.artifactToDelete();
     if (!artifactId) return;
     this.artifactToDelete.set(null);
-    
-    this.releaseService.deleteArtifact(this.releaseId, artifactId)
+
+    this.releaseService
+      .deleteArtifact(this.releaseId, artifactId)
       .pipe(
         catchError(() => {
           this.toast.error(this.ts.translateInstant('release.artifact_delete_error'));
@@ -508,7 +397,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
         }),
       )
       .subscribe(() => {
-        this.artifacts.update(list => list.filter(a => a.id !== artifactId));
+        this.artifacts.update((list) => list.filter((a) => a.id !== artifactId));
         this.toast.success(this.ts.translateInstant('release.artifact_delete_success'));
       });
   }
@@ -527,36 +416,40 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   exportPdf(): void {
     const result = this.latestResult();
     if (!result) return;
-    this.releaseService.exportResultPdf(
-      this.releaseId, result.id, this.ts.currentLang ?? 'es'
-    ).pipe(
-      catchError(() => {
-        this.toast.error(this.ts.translateInstant('release_detail.export_error'));
-        return EMPTY;
-      })
-    ).subscribe(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const lang = this.ts.currentLang ?? 'es';
-      const slugify = (s: string) => {
-        const normalized = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        const dashed = normalized.replace(/[^a-z0-9]+/g, '-');
-        let start = 0;
-        while (start < dashed.length && dashed[start] === '-') start++;
-        let end = dashed.length;
-        while (end > start && dashed[end - 1] === '-') end--;
-        return dashed.slice(start, end);
-      };
-      const orgName  = slugify(this.release()?.organization_name ?? 'org');
-      const dateStr  = result.executed_at
-        ? new Date(result.executed_at).toISOString().slice(0, 10)
-        : new Date().toISOString().slice(0, 10);
-      const word     = lang === 'en' ? 'verification' : 'verificacion';
-      a.download = `${orgName}-${dateStr}-${word}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+    this.releaseService
+      .exportResultPdf(this.releaseId, result.id, this.ts.currentLang ?? 'es')
+      .pipe(
+        catchError(() => {
+          this.toast.error(this.ts.translateInstant('release_detail.export_error'));
+          return EMPTY;
+        }),
+      )
+      .subscribe((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const lang = this.ts.currentLang ?? 'es';
+        const slugify = (s: string) => {
+          const normalized = s
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+          const dashed = normalized.replace(/[^a-z0-9]+/g, '-');
+          let start = 0;
+          while (start < dashed.length && dashed[start] === '-') start++;
+          let end = dashed.length;
+          while (end > start && dashed[end - 1] === '-') end--;
+          return dashed.slice(start, end);
+        };
+        const orgName = slugify(this.release()?.organization_name ?? 'org');
+        const dateStr = result.executed_at
+          ? new Date(result.executed_at).toISOString().slice(0, 10)
+          : new Date().toISOString().slice(0, 10);
+        const word = lang === 'en' ? 'verification' : 'verificacion';
+        a.download = `${orgName}-${dateStr}-${word}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
   }
 
   toggleEvidence(index: number): void {
@@ -626,7 +519,8 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       'result-valid': r === 'VALID' || r === 'PASSED' || r === 'SUCCESS' || r === 'OK',
       'result-warning': r === 'WITH_WARNINGS' || r === 'WARNING' || r === 'VALID_WITH_WARNINGS',
       'result-invalid': r === 'INVALID' || r === 'FAILED' || r === 'ERROR',
-      'result-unevaluated': !r || r === 'NOT_EVALUATED' || r === 'SKIPPED' || r === 'NO_EVALUADA' || r === 'INCOMPLETE',
+      'result-unevaluated':
+        !r || r === 'NOT_EVALUATED' || r === 'SKIPPED' || r === 'NO_EVALUADA' || r === 'INCOMPLETE',
     };
   }
 
@@ -637,8 +531,6 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   verdictLabelMap(verdict: string): string {
     return this.ts.translateInstant('verdict.' + (verdict?.toUpperCase() || 'NOT_EVALUATED'));
   }
-
-  
 
   translateVerdict(verdict: string): string {
     return this.ts.translateInstant('verdict.' + verdict);
@@ -655,7 +547,10 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
     return translated;
   }
 
-  translateEvidence(raw: string | null | undefined, params?: Record<string, string | number>): string {
+  translateEvidence(
+    raw: string | null | undefined,
+    params?: Record<string, string | number>,
+  ): string {
     if (!raw) return '';
     const translated = this.ts.translateInstant(raw, params);
     return translated;

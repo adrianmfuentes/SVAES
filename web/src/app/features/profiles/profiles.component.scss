@@ -1,5 +1,6 @@
 @use '../../shared/styles/app-page' as r;
 @use '../dashboard/dash';
+@use '../../shared/styles/admin-list' as list;
 
 :host {
   @include r.page;
@@ -7,66 +8,12 @@
 
 @include r.buttons;
 @include r.register;
-@include r.dialog;
 @include r.form;
-
-.skeleton-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.skeleton-row {
-  height: 2.75rem;
-}
-
-.section-label {
-  @include dash.heading;
-
-  margin: 1.5rem 0 0.75rem;
-  color: var(--fg);
-}
-
-.section-label-muted {
-  color: var(--fg-2);
-}
-
-.data-table-wrap {
-  @include dash.panel;
-
-  padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
-}
-
-.data-table th.th-actions {
-  text-align: right;
-}
-
-.data-table .cell-primary,
-.data-table .cell-muted {
-  overflow-wrap: anywhere;
-}
-
-.btn-sm,
-.btn-xs {
-  padding-inline: 0.75rem;
-}
-
-.btn-danger-ghost:not(:disabled),
-.btn-danger-ghost:hover:not(:disabled) {
-  border-color: var(--bad);
-  color: var(--bad);
-}
-
-.error-banner-sm {
-  margin: 0.75rem 0 0;
-}
+@include list.styles;
 
 .profiles-page {
   max-width: 96rem;
   margin-inline: auto;
-}
-
-.modal-panel-wide {
-  width: 46rem;
 }
 
 .schedule-badge,

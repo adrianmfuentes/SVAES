@@ -7,7 +7,6 @@
 
 @include r.buttons;
 @include r.register;
-@include r.dialog;
 @include r.form;
 
 .org-settings-page {
@@ -31,31 +30,20 @@
   color: var(--fg);
 }
 
-.skeleton-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
 .skeleton-row {
   height: 2.75rem;
 }
 
-.data-table-wrap {
-  @include dash.panel;
-
-  padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
-}
-
-.data-table th:last-child {
+app-data-table th:last-child {
   text-align: right;
 }
 
-.data-table .cell-primary,
-.data-table .cell-muted {
+app-data-table .cell-primary,
+app-data-table .cell-muted {
   overflow-wrap: anywhere;
 }
 
-.data-table .row-locked td {
+app-data-table .row-locked td {
   color: var(--fg-2);
 }
 
@@ -97,11 +85,6 @@
   padding: 0.75rem 1rem;
   border: 1px solid var(--ok);
   color: var(--ok);
-}
-
-.modal-body-text {
-  margin: 0 0 1rem;
-  line-height: 1.65;
 }
 
 .transfer-warning {

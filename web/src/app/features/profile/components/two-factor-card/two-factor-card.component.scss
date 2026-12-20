@@ -1,0 +1,110 @@
+@use '../../../../shared/styles/app-page' as r;
+@use '../../../dashboard/dash';
+@use '../../profile-card' as card;
+
+@include card.styles;
+
+:host {
+  @include r.page;
+
+  // no box of its own: the card stays a direct item of the profile grid
+  & { display: contents; }
+}
+
+@include r.buttons;
+@include r.register;
+
+.twofa-card {
+  grid-column: 1 / -1;
+}
+
+.field-label,
+.totp-secret-label {
+  margin-bottom: 0.25rem;
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.field-hint,
+.save-confirm,
+.totp-instructions {
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.totp-instructions {
+  max-width: 70ch;
+  margin: 0 0 1rem;
+}
+
+.btn-danger-sm {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bad);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.totp-secret {
+  @include dash.mono;
+
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.totp-setup-panel {
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+// Two-factor
+.badge-2fa {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentcolor;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.badge-enabled {
+  color: var(--ok);
+}
+
+.badge-disabled {
+  color: var(--fg-2);
+}
+
+.totp-qr-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+// The QR stays on pure white so scanners can read it.
+.totp-qr {
+  width: 11.25rem;
+  height: 11.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+}
+
+.totp-secret-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.totp-secret {
+  letter-spacing: 0.1em;
+}

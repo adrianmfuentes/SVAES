@@ -15,6 +15,8 @@ import {
   ConnectorTypesResponse,
   ConnectorService,
 } from './services/connector.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
+import { ModalComponent } from '../../shared/ui/modal/modal.component';
 
 interface Connector {
   id: string;
@@ -32,7 +34,7 @@ interface Connector {
 @Component({
   selector: 'app-connectors',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [ModalComponent, DataTableComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './connectors.component.html',
   styleUrls: ['./connectors.component.scss'],
 })

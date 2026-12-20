@@ -1,5 +1,8 @@
 @use '../../../shared/styles/app-page' as r;
 @use '../../dashboard/dash';
+@use '../../../shared/styles/new-form' as form;
+
+@include form.styles;
 
 :host {
   @include r.page;
@@ -11,84 +14,8 @@
   max-width: 40rem;
 }
 
-.card {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.card-title {
-  @include dash.heading;
-
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line-strong);
-  color: var(--fg);
-}
-
-.form-group {
-  margin-bottom: 1.25rem;
-
-  label {
-    @include r.field-label;
-  }
-
-  input,
-  select,
-  textarea {
-    @include r.field;
-  }
-
-  textarea {
-    min-height: 6rem;
-    line-height: 1.65;
-    resize: vertical;
-  }
-}
-
-.optional {
-  color: var(--fg-2);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-}
-
-.required-star {
-  color: var(--bad);
-}
-
 .field-hint {
   margin-top: 0.375rem;
   color: var(--fg-2);
   font-size: var(--fs-sm);
-}
-
-.field-error {
-  margin-top: 0.375rem;
-  color: var(--bad);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.form-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
-}
-
-.skeleton-list {
-  display: grid;
-  gap: 1rem;
-}
-
-.sk-input {
-  height: 2.75rem;
-}
-
-@media (max-width: 48rem) {
-  .form-footer {
-    flex-direction: column-reverse;
-  }
 }

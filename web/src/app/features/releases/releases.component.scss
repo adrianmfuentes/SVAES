@@ -46,17 +46,6 @@
   width: auto;
 }
 
-.data-table-wrap {
-  @include dash.panel;
-
-  padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
-}
-
-.skeleton-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
 .skeleton-row {
   height: 2.75rem;
 }
@@ -65,7 +54,7 @@
   cursor: pointer;
 }
 
-.data-table .col-actions {
+app-data-table .col-actions {
   text-align: right;
 }
 
@@ -106,31 +95,7 @@
   color: var(--fg-2);
 }
 
-.modal-overlay {
-  @include r.overlay;
-
-  z-index: 100;
-}
-
-.modal-content {
-  @include r.modal-panel;
-
-  width: 26rem;
-}
-
-.modal-title {
-  @include dash.heading;
-}
-
 .modal-message {
   margin: 0.75rem 0 0;
   color: var(--fg-2);
-}
-
-.modal-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
 }

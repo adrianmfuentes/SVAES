@@ -13,18 +13,7 @@
   margin-inline: auto;
 }
 
-.skeleton-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.data-table-wrap {
-  @include dash.panel;
-
-  padding: 0.5rem clamp(1rem, 2.5vw, 2rem);
-}
-
-.data-table td {
+app-data-table td {
   overflow-wrap: anywhere;
 }
 
@@ -172,7 +161,7 @@
   color: var(--fg-2);
 }
 
-.data-table .row-locked td {
+app-data-table .row-locked td {
   color: var(--fg-2);
 }
 
@@ -189,7 +178,7 @@
 }
 
 @media (max-width: 48rem) {
-  .data-table td > div + div {
+  app-data-table td > div + div {
     margin-left: 0.5rem;
   }
 }

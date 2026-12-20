@@ -7,19 +7,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+
 import { AuthService } from '../../../core/services/auth.service';
 import { finalize, Subscription } from 'rxjs';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { SeoService } from '../../../core/services/seo.service';
-
-interface ActivateResponse {
-  access_token: string;
-  refresh_token?: string;
-  token_type?: string;
-}
+import { AccountService } from '../services/account.service';
 
 interface PasswordChecks {
   minLength: boolean;
@@ -38,23 +33,20 @@ export function passwordMatchValidator(control: AbstractControl): ValidationErro
 export function passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value || '';
   const valid =
-    value.length >= 8 &&
-    /[A-Z]/.test(value) &&
-    /\d/.test(value) &&
-    /[^a-zA-Z0-9]/.test(value);
+    value.length >= 8 && /[A-Z]/.test(value) && /\d/.test(value) && /[^a-zA-Z0-9]/.test(value);
   return valid ? null : { passwordStrength: true };
 }
 
 @Component({
   selector: 'app-activate-account',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './activate-account.component.html',
   styleUrl: './activate-account.component.scss',
 })
 export class ActivateAccountComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
+  private readonly account = inject(AccountService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly ts = inject(TranslationService);
@@ -89,11 +81,9 @@ export class ActivateAccountComponent implements OnInit, OnDestroy {
   private readonly passwordSub: Subscription;
 
   constructor() {
-    this.passwordSub = this.activateForm
-      .get('password')!
-      .valueChanges.subscribe((value) => {
-        this.updatePasswordChecks(value ?? '');
-      });
+    this.passwordSub = this.activateForm.get('password')!.valueChanges.subscribe((value) => {
+      this.updatePasswordChecks(value ?? '');
+    });
   }
 
   ngOnInit(): void {
@@ -129,13 +119,17 @@ export class ActivateAccountComponent implements OnInit, OnDestroy {
 
     const { activation_code, password, password_confirm } = this.activateForm.value;
 
-    this.http
-      .post<ActivateResponse>('/api/v1/auth/activate', {
+    this.account
+      .activate({
         activation_token: activation_code,
         password,
         password_confirm,
       })
-      .pipe(finalize(() => { this.loading = false; }))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.activationSuccess = true;

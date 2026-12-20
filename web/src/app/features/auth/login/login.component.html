@@ -1,199 +1,321 @@
-    <div class="auth">
-      <header class="auth__top">
-        <a routerLink="/" class="auth__home">
-          <img class="auth__logo" src="/images/logo/svaes-logo-ink.svg" alt="SVAES" width="98" height="36" />
-        </a>
-        <a routerLink="/" class="auth__back">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
-            <path d="M12 7H2M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-          </svg>
-          {{ 'login.back_home' | t }}
-        </a>
-        <app-lang-toggle theme="light" />
-      </header>
+<div class="auth">
+  <header class="auth__top">
+    <a routerLink="/" class="auth__home">
+      <img
+        class="auth__logo"
+        src="/images/logo/svaes-logo-ink.svg"
+        alt="SVAES"
+        width="98"
+        height="36"
+      />
+    </a>
+    <a routerLink="/" class="auth__back">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M12 7H2M6 3L2 7l4 4"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="square"
+        />
+      </svg>
+      {{ 'login.back_home' | t }}
+    </a>
+    <app-lang-toggle theme="light" />
+  </header>
 
-      <main class="auth__main">
-        <div class="auth__intro">
-          <h1>{{ 'login.context_title' | t }}</h1>
-          <p>{{ 'login.context_desc' | t }}</p>
-          <p class="auth__academic">
-            <strong>{{ 'landing.academic_banner_label' | t }}.</strong> {{ 'landing.academic_banner_text' | t }}
-          </p>
-        </div>
+  <main class="auth__main">
+    <div class="auth__intro">
+      <h1>{{ 'login.context_title' | t }}</h1>
+      <p>{{ 'login.context_desc' | t }}</p>
+      <p class="auth__academic">
+        <strong>{{ 'landing.academic_banner_label' | t }}.</strong>
+        {{ 'landing.academic_banner_text' | t }}
+      </p>
+    </div>
 
-        <div class="auth__panel">
-          <div *ngIf="!totpRequired && !forgotMode">
-            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-              <h2 class="auth__title">{{ 'login.title' | t }}</h2>
+    <div class="auth__panel">
+      @if (!totpRequired && !forgotMode) {
+        <div>
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+            <h2 class="auth__title">{{ 'login.title' | t }}</h2>
 
-              <div class="alert" *ngIf="errorKey" role="alert">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
-                  <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
-                  <path d="M7 4v3.5M7 10v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            @if (errorKey) {
+              <div class="alert" role="alert">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2" />
+                  <path
+                    d="M7 4v3.5M7 10v.5"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                  />
                 </svg>
                 <span>{{ errorKey | t: errorParams }}</span>
               </div>
+            }
 
-              <div class="field">
-                <label for="email">{{ 'login.email_label' | t }}<span class="sr-only"> *</span></label>
-                <input
-                  id="email"
-                  type="email"
-                  formControlName="email"
-                  autocomplete="email"
-                  aria-required="true"
-                  [placeholder]="'login.email_placeholder' | t"
-                  [class.input-error]="fieldHasError('email')"
-                />
-                <div class="field-error" *ngIf="loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched">
+            <div class="field">
+              <label for="email"
+                >{{ 'login.email_label' | t }}<span class="sr-only"> *</span></label
+              >
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                aria-required="true"
+                [placeholder]="'login.email_placeholder' | t"
+                [class.input-error]="fieldHasError('email')"
+              />
+              @if (
+                loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched
+              ) {
+                <div class="field-error">
                   {{ 'login.email_required' | t }}
                 </div>
-                <div class="field-error" *ngIf="loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched">
+              }
+              @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+                <div class="field-error">
                   {{ 'login.email_invalid' | t }}
                 </div>
-              </div>
+              }
+            </div>
 
-              <div class="field">
-                <label for="password">{{ 'login.password_label' | t }}<span class="sr-only"> *</span></label>
-                <input
-                  id="password"
-                  type="password"
-                  formControlName="password"
-                  autocomplete="current-password"
-                  aria-required="true"
-                  [placeholder]="'login.password_placeholder' | t"
-                  [class.input-error]="fieldHasError('password')"
-                />
-                <div class="field-error" *ngIf="loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched">
+            <div class="field">
+              <label for="password"
+                >{{ 'login.password_label' | t }}<span class="sr-only"> *</span></label
+              >
+              <input
+                id="password"
+                type="password"
+                formControlName="password"
+                autocomplete="current-password"
+                aria-required="true"
+                [placeholder]="'login.password_placeholder' | t"
+                [class.input-error]="fieldHasError('password')"
+              />
+              @if (
+                loginForm.get('password')?.hasError('required') &&
+                loginForm.get('password')?.touched
+              ) {
+                <div class="field-error">
                   {{ 'login.password_required' | t }}
                 </div>
-              </div>
+              }
+            </div>
 
-              <button
-                type="submit"
-                class="btn btn--primary btn--block"
-                [disabled]="loginForm.invalid || loading || cooldownSeconds > 0"
-                [title]="loginForm.invalid ? ('common.disabled_tooltip.form_invalid' | t) : ('common.disabled_tooltip.operation_in_progress' | t)"
-              >
-                <span *ngIf="!loading && cooldownSeconds === 0">{{ 'login.submit' | t }}</span>
-                <span *ngIf="loading">{{ 'login.verifying' | t }}</span>
-                <span *ngIf="!loading && cooldownSeconds > 0">{{ 'login.error.too_many_short' | t: errorParams }}</span>
-              </button>
-            </form>
+            <button
+              type="submit"
+              class="btn btn--primary btn--block"
+              [disabled]="loginForm.invalid || loading || cooldownSeconds > 0"
+              [title]="
+                loginForm.invalid
+                  ? ('common.disabled_tooltip.form_invalid' | t)
+                  : ('common.disabled_tooltip.operation_in_progress' | t)
+              "
+            >
+              @if (!loading && cooldownSeconds === 0) {
+                <span>{{ 'login.submit' | t }}</span>
+              }
+              @if (loading) {
+                <span>{{ 'login.verifying' | t }}</span>
+              }
+              @if (!loading && cooldownSeconds > 0) {
+                <span>{{ 'login.error.too_many_short' | t: errorParams }}</span>
+              }
+            </button>
+          </form>
 
-            <p class="auth__links">
-              <span>
-                {{ 'login.no_account' | t }}
-                <a routerLink="/request-access" class="link">{{ 'login.request_access' | t }}</a>
-              </span>
-              <button type="button" class="link" (click)="goToForgot()">{{ 'login.forgot_password' | t }}</button>
-            </p>
-          </div>
+          <p class="auth__links">
+            <span>
+              {{ 'login.no_account' | t }}
+              <a routerLink="/request-access" class="link">{{ 'login.request_access' | t }}</a>
+            </span>
+            <button type="button" class="link" (click)="goToForgot()">
+              {{ 'login.forgot_password' | t }}
+            </button>
+          </p>
+        </div>
+      }
 
-          <div *ngIf="totpRequired && !forgotMode">
-            <form [formGroup]="totpForm" (ngSubmit)="onSubmitTotp()" novalidate>
-              <h2 class="auth__title">{{ 'login.2fa_title' | t }}</h2>
-              <p class="auth__hint">{{ 'login.2fa_hint' | t }}</p>
+      @if (totpRequired && !forgotMode) {
+        <div>
+          <form [formGroup]="totpForm" (ngSubmit)="onSubmitTotp()" novalidate>
+            <h2 class="auth__title">{{ 'login.2fa_title' | t }}</h2>
+            <p class="auth__hint">{{ 'login.2fa_hint' | t }}</p>
 
-              <div class="alert" *ngIf="errorKey" role="alert">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
-                  <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
-                  <path d="M7 4v3.5M7 10v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            @if (errorKey) {
+              <div class="alert" role="alert">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2" />
+                  <path
+                    d="M7 4v3.5M7 10v.5"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                  />
                 </svg>
                 <span>{{ errorKey | t: errorParams }}</span>
               </div>
+            }
 
-              <div class="field">
-                <label for="totp-code">{{ 'login.2fa_code_label' | t }}<span class="sr-only"> *</span></label>
-                <input
-                  id="totp-code"
-                  type="text"
-                  inputmode="numeric"
-                  formControlName="code"
-                  autocomplete="one-time-code"
-                  aria-required="true"
-                  [placeholder]="'login.2fa_code_placeholder' | t"
-                  [class.input-error]="totpForm.get('code')?.invalid && totpForm.get('code')?.touched"
-                  maxlength="6"
-                />
-                <div class="field-error" *ngIf="totpForm.get('code')?.hasError('required') && totpForm.get('code')?.touched">
+            <div class="field">
+              <label for="totp-code"
+                >{{ 'login.2fa_code_label' | t }}<span class="sr-only"> *</span></label
+              >
+              <input
+                id="totp-code"
+                type="text"
+                inputmode="numeric"
+                formControlName="code"
+                autocomplete="one-time-code"
+                aria-required="true"
+                [placeholder]="'login.2fa_code_placeholder' | t"
+                [class.input-error]="totpForm.get('code')?.invalid && totpForm.get('code')?.touched"
+                maxlength="6"
+              />
+              @if (totpForm.get('code')?.hasError('required') && totpForm.get('code')?.touched) {
+                <div class="field-error">
                   {{ 'login.2fa_code_required' | t }}
                 </div>
-                <div class="field-error" *ngIf="totpForm.get('code')?.hasError('pattern') && totpForm.get('code')?.touched">
+              }
+              @if (totpForm.get('code')?.hasError('pattern') && totpForm.get('code')?.touched) {
+                <div class="field-error">
                   {{ 'login.2fa_code_invalid' | t }}
                 </div>
-              </div>
+              }
+            </div>
 
-              <button
-                type="submit"
-                class="btn btn--primary btn--block"
-                [disabled]="totpForm.invalid || loading || cooldownSeconds > 0"
-                [title]="totpForm.invalid ? ('common.disabled_tooltip.form_invalid' | t) : ('common.disabled_tooltip.operation_in_progress' | t)"
+            <button
+              type="submit"
+              class="btn btn--primary btn--block"
+              [disabled]="totpForm.invalid || loading || cooldownSeconds > 0"
+              [title]="
+                totpForm.invalid
+                  ? ('common.disabled_tooltip.form_invalid' | t)
+                  : ('common.disabled_tooltip.operation_in_progress' | t)
+              "
+            >
+              @if (!loading && cooldownSeconds === 0) {
+                <span>{{ 'login.2fa_verify' | t }}</span>
+              }
+              @if (loading) {
+                <span>{{ 'login.verifying' | t }}</span>
+              }
+              @if (!loading && cooldownSeconds > 0) {
+                <span>{{ 'login.error.too_many_short' | t: errorParams }}</span>
+              }
+            </button>
+          </form>
+          <p class="auth__links">
+            <button type="button" class="link" (click)="backToLogin()">
+              {{ 'login.2fa_back' | t }}
+            </button>
+          </p>
+        </div>
+      }
+
+      @if (forgotMode && !forgotSent) {
+        <div>
+          <h2 class="auth__title">{{ 'forgot_password.title' | t }}</h2>
+          <p class="auth__hint">{{ 'forgot_password.desc' | t }}</p>
+
+          <form [formGroup]="forgotForm" (ngSubmit)="onSubmitForgot()" novalidate>
+            <div class="field">
+              <label for="forgot-email"
+                >{{ 'forgot_password.email_label' | t }}<span class="sr-only"> *</span></label
               >
-                <span *ngIf="!loading && cooldownSeconds === 0">{{ 'login.2fa_verify' | t }}</span>
-                <span *ngIf="loading">{{ 'login.verifying' | t }}</span>
-                <span *ngIf="!loading && cooldownSeconds > 0">{{ 'login.error.too_many_short' | t: errorParams }}</span>
-              </button>
-            </form>
-            <p class="auth__links">
-              <button type="button" class="link" (click)="backToLogin()">{{ 'login.2fa_back' | t }}</button>
-            </p>
-          </div>
-
-          <div *ngIf="forgotMode && !forgotSent">
-            <h2 class="auth__title">{{ 'forgot_password.title' | t }}</h2>
-            <p class="auth__hint">{{ 'forgot_password.desc' | t }}</p>
-
-            <form [formGroup]="forgotForm" (ngSubmit)="onSubmitForgot()" novalidate>
-              <div class="field">
-                <label for="forgot-email">{{ 'forgot_password.email_label' | t }}<span class="sr-only"> *</span></label>
-                <input
-                  id="forgot-email"
-                  type="email"
-                  formControlName="email"
-                  autocomplete="email"
-                  aria-required="true"
-                  [placeholder]="'login.email_placeholder' | t"
-                  [class.input-error]="forgotForm.get('email')?.invalid && forgotForm.get('email')?.touched"
-                />
-                <div class="field-error" *ngIf="forgotForm.get('email')?.hasError('required') && forgotForm.get('email')?.touched">
+              <input
+                id="forgot-email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                aria-required="true"
+                [placeholder]="'login.email_placeholder' | t"
+                [class.input-error]="
+                  forgotForm.get('email')?.invalid && forgotForm.get('email')?.touched
+                "
+              />
+              @if (
+                forgotForm.get('email')?.hasError('required') && forgotForm.get('email')?.touched
+              ) {
+                <div class="field-error">
                   {{ 'forgot_password.email_required' | t }}
                 </div>
-                <div class="field-error" *ngIf="forgotForm.get('email')?.hasError('email') && forgotForm.get('email')?.touched">
+              }
+              @if (forgotForm.get('email')?.hasError('email') && forgotForm.get('email')?.touched) {
+                <div class="field-error">
                   {{ 'forgot_password.email_invalid' | t }}
                 </div>
-              </div>
+              }
+            </div>
 
-              <button
-                type="submit"
-                class="btn btn--primary btn--block"
-                [disabled]="forgotForm.invalid || loading"
-                [title]="forgotForm.invalid ? ('common.disabled_tooltip.form_invalid' | t) : ('common.disabled_tooltip.operation_in_progress' | t)"
-              >
-                <span *ngIf="!loading">{{ 'forgot_password.submit' | t }}</span>
-                <span *ngIf="loading">{{ 'forgot_password.sending' | t }}</span>
-              </button>
-            </form>
-            <p class="auth__links">
-              <button type="button" class="link" (click)="backFromForgot()">{{ 'forgot_password.back' | t }}</button>
-            </p>
-          </div>
-
-          <div *ngIf="forgotMode && forgotSent">
-            <h2 class="auth__title">{{ 'forgot_password.sent_title' | t }}</h2>
-            <p class="auth__hint">{{ 'forgot_password.sent_desc' | t }}</p>
-            <p class="auth__links">
-              <button type="button" class="link" (click)="backFromForgot()">{{ 'forgot_password.back' | t }}</button>
-            </p>
-          </div>
+            <button
+              type="submit"
+              class="btn btn--primary btn--block"
+              [disabled]="forgotForm.invalid || loading"
+              [title]="
+                forgotForm.invalid
+                  ? ('common.disabled_tooltip.form_invalid' | t)
+                  : ('common.disabled_tooltip.operation_in_progress' | t)
+              "
+            >
+              @if (!loading) {
+                <span>{{ 'forgot_password.submit' | t }}</span>
+              }
+              @if (loading) {
+                <span>{{ 'forgot_password.sending' | t }}</span>
+              }
+            </button>
+          </form>
+          <p class="auth__links">
+            <button type="button" class="link" (click)="backFromForgot()">
+              {{ 'forgot_password.back' | t }}
+            </button>
+          </p>
         </div>
-      </main>
+      }
 
-      <footer class="auth__foot">
-        <span>&copy; 2026 SVAES</span>
-        <nav>
-          <a routerLink="/legal/privacidad">{{ 'login.footer_privacy' | t }}</a>
-          <a routerLink="/legal/aviso-legal">{{ 'login.footer_legal' | t }}</a>
-        </nav>
-      </footer>
+      @if (forgotMode && forgotSent) {
+        <div>
+          <h2 class="auth__title">{{ 'forgot_password.sent_title' | t }}</h2>
+          <p class="auth__hint">{{ 'forgot_password.sent_desc' | t }}</p>
+          <p class="auth__links">
+            <button type="button" class="link" (click)="backFromForgot()">
+              {{ 'forgot_password.back' | t }}
+            </button>
+          </p>
+        </div>
+      }
     </div>
+  </main>
+
+  <footer class="auth__foot">
+    <span>&copy; 2026 SVAES</span>
+    <nav>
+      <a routerLink="/legal/privacidad">{{ 'login.footer_privacy' | t }}</a>
+      <a routerLink="/legal/aviso-legal">{{ 'login.footer_legal' | t }}</a>
+    </nav>
+  </footer>
+</div>

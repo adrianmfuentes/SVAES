@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal, ErrorHandler } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -12,7 +12,7 @@ import { ProjectProfile, ProjectService } from '../services/project.service';
 @Component({
   selector: 'app-project-new',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './project-new.component.html',
   styleUrls: ['./project-new.component.scss'],
 })
@@ -29,7 +29,7 @@ export class ProjectNewComponent implements OnInit {
   submitting = signal(false);
   submitError = signal<string | null>(null);
 
-  customProfiles = computed(() => this.profiles().filter(p => !p.is_system));
+  customProfiles = computed(() => this.profiles().filter((p) => !p.is_system));
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -43,12 +43,13 @@ export class ProjectNewComponent implements OnInit {
       this.profilesLoading.set(false);
       return;
     }
-    this.projectService.listProfiles(orgId)
+    this.projectService
+      .listProfiles(orgId)
       .pipe(catchError(() => of([] as ProjectProfile[])))
-      .subscribe(data => {
+      .subscribe((data) => {
         this.profiles.set(data);
-        const systemProfile = data.find(p => p.is_system);
-        const defaultCustom = data.find(p => !p.is_system && p.is_default);
+        const systemProfile = data.find((p) => p.is_system);
+        const defaultCustom = data.find((p) => !p.is_system && p.is_default);
         const autoSelect = defaultCustom ?? systemProfile;
         if (autoSelect) {
           this.form.patchValue({ profile_id: autoSelect.id });
@@ -58,7 +59,10 @@ export class ProjectNewComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     const orgId = this.authService.getUser()?.organization_id;
     if (!orgId) return;
 
@@ -68,17 +72,20 @@ export class ProjectNewComponent implements OnInit {
     const { name, description, profile_id } = this.form.value;
     const body = { name, description: description || '', profile_id };
 
-    this.projectService.create(orgId, body)
+    this.projectService
+      .create(orgId, body)
       .pipe(
         catchError((err: HttpErrorResponse) => {
           this.submitError.set(err.error?.detail ?? this.ts.translateInstant('project_new.error'));
           this.submitting.set(false);
           return of(null);
-        })
+        }),
       )
-      .subscribe(res => {
+      .subscribe((res) => {
         if (res) {
-          void this.router.navigate(['/app/projects']).catch(error => this.errorHandler.handleError(error));
+          void this.router
+            .navigate(['/app/projects'])
+            .catch((error) => this.errorHandler.handleError(error));
         }
       });
   }
