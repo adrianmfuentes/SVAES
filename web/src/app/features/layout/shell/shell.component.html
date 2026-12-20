@@ -41,8 +41,15 @@
       }
     </nav>
     <div class="sidebar-footer">
+      <a
+        class="nav-item"
+        routerLink="/app/profile"
+        routerLinkActive="nav-item-active"
+        ariaCurrentWhenActive="page"
+        (click)="closeSidebar()"
+      >{{ 'shell.nav_my_profile' | t }}</a>
       <app-lang-toggle theme="dark" />
-      <button type="button" class="sidebar-logout" (click)="logout()">{{ 'shell.logout' | t }}</button>
+      <button type="button" class="sidebar-logout" (click)="confirmLogout.set(true)">{{ 'shell.logout' | t }}</button>
     </div>
   </aside>
   <div class="main-content">
@@ -101,3 +108,14 @@
 
   <app-toast></app-toast>
 </div>
+
+@if (confirmLogout()) {
+  <app-confirm-dialog
+    [title]="'shell.logout_confirm_title' | t"
+    [message]="'shell.logout_confirm_message' | t"
+    [confirmText]="'shell.logout' | t"
+    [cancelText]="'common.cancel' | t"
+    (confirmed)="logout()"
+    (cancelled)="confirmLogout.set(false)"
+  />
+}

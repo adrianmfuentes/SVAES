@@ -243,6 +243,7 @@ describe('TC-ACP-NAV: Navegación', () => {
 
   it('TC-ACP-NAV-03: Cerrar sesión redirige a la página de inicio', () => {
     cy.get('.sidebar-logout').should('be.visible').click();
+    cy.get('app-confirm-dialog .btn-danger').should('be.visible').click();
     cy.url().should('eq', Cypress.config('baseUrl') + '/');
   });
 });

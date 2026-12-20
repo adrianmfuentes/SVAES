@@ -1,141 +1,91 @@
-    .dialog-overlay {
-      position: fixed;
-      inset: 0;
-      margin: 0;
-      padding: 0;
-      border: none;
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      max-height: none;
-      background: var(--overlay);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      @media (prefers-reduced-motion: no-preference) {
-        animation: fadeIn 0.15s ease-out;
-      }
-    }
+@use '../../../shared/styles/ledger' as m;
 
-    .dialog-overlay::backdrop {
-      background: transparent;
-    }
+// Signed-in look: polar-white sheet, hairline frame, glacier blue.
+:host {
+  @include m.tokens;
+}
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: none;
+  background: rgb(11 22 32 / 60%);
+  z-index: 10000;
 
-    .dialog {
-      background: var(--surface-raised);
-      border: 0.0625rem solid var(--border);
-      border-radius: var(--rounded-lg);
-      padding: var(--spacing-lg);
-      max-width: 24rem;
-      width: 90%;
-      @media (prefers-reduced-motion: no-preference) {
-        animation: scaleIn 0.15s ease-out;
-      }
-      text-align: center;
-    }
+  &::backdrop {
+    background: transparent;
+  }
+}
 
-    @keyframes scaleIn {
-      from {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
+.dialog {
+  box-sizing: border-box;
+  width: 26rem;
+  max-width: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+}
 
-    .dialog-icon {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 1rem;
-      color: var(--verdict-warning);
-    }
+.dialog-icon {
+  display: none;
+}
 
-    .dialog-title {
-      font-size: var(--fs-base);
-      font-weight: 600;
-      color: var(--ink);
-      margin: 0 0 0.5rem 0;
-      line-height: 1.4;
-    }
+.dialog-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.25;
+}
 
-    .dialog-message {
-      font-size: var(--fs-sm);
-      color: var(--muted);
-      margin: 0 0 1.5rem 0;
-      line-height: 1.5;
-    }
+.dialog-message {
+  margin: 0 0 1.5rem;
+  color: var(--fg-2);
+  line-height: 1.6;
+}
 
-    .dialog-actions {
-      display: flex;
-      gap: 0.75rem;
-      justify-content: center;
-    }
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
 
-    .btn {
-      padding: 0.5625rem 1.125rem;
-      font-size: var(--fs-xs);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      border-radius: var(--rounded-md);
-      border: 0.0625rem solid;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-      font-family: var(--font-sans);
-    }
+.btn {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
 
-    .btn:focus-visible {
-      outline: 0.1875rem solid var(--accent-dark);
-      outline-offset: 0.125rem;
-    }
+  &:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+}
 
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+}
 
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--paper-secondary);
-    }
-
-    .btn-danger {
-      background: var(--verdict-invalid);
-      color: var(--paper);
-      border-color: var(--verdict-invalid);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: var(--verdict-invalid-bg);
-      color: var(--verdict-invalid);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    @media (max-width: 22.5rem) {
-      .dialog { padding: var(--spacing-md); width: 95%; }
-      .dialog-title { font-size: var(--fs-base); }
-      .dialog-message { font-size: var(--fs-sm); margin-bottom: 1rem; }
-      .dialog-actions {
-        flex-direction: column-reverse;
-        gap: var(--spacing-xs);
-      }
-      .btn {
-        width: 100%;
-        justify-content: center;
-        padding: 0.625rem 1rem;
-        min-height: 2.75rem;
-        font-size: var(--fs-xs);
-      }
-    }
+.btn-danger {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: #fff;
+}

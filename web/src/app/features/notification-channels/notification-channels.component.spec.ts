@@ -283,6 +283,21 @@ describe('NotificationChannelsComponent', () => {
       expect(cards.length).toBeGreaterThanOrEqual(1);
     });
 
+    it('should keep every form closed until asked, and open only one at a time', () => {
+      fixture.detectChanges();
+      loadAllRequests(httpCtrl);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      const toggles = el.querySelectorAll<HTMLButtonElement>('.channel-toggle');
+      expect(el.querySelectorAll('form')).toHaveLength(0);
+      toggles[0].click();
+      toggles[1].click();
+      fixture.detectChanges();
+      expect(el.querySelectorAll('form')).toHaveLength(1);
+      expect(toggles[1].getAttribute('aria-expanded')).toBe('true');
+      expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
+    });
+
     it('should render configured status badge', () => {
       fixture.detectChanges();
       loadAllRequests(httpCtrl);

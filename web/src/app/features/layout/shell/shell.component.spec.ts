@@ -59,6 +59,29 @@ describe('ShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('navigation', () => {
+    const groups = () => component.navGroups.map((g) => [g.id, g.items.map((i) => i.path.replace('/app/', ''))]);
+
+    it('groups a manager menu by task, with the profile outside the groups', () => {
+      authServiceMock.getUserRole.mockReturnValue('MANAGER');
+      expect(groups()).toEqual([
+        ['work', ['dashboard', 'releases', 'projects']],
+        ['verification', ['profiles', 'connectors']],
+        ['organization', ['org-settings', 'notification-channels']],
+      ]);
+    });
+
+    it('drops the organization group for an operator', () => {
+      authServiceMock.getUserRole.mockReturnValue('OPERATOR');
+      expect(groups().map(([id]) => id)).toEqual(['work', 'verification']);
+    });
+
+    it('keeps the profile link at the foot of the sidebar', () => {
+      const link = fixture.nativeElement.querySelector('.sidebar-footer a.nav-item');
+      expect(link?.getAttribute('href')).toBe('/app/profile');
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should set orgName from the active organization', () => {
       expect(component.orgName()).toBe('Test Org');
@@ -312,6 +335,19 @@ describe('ShellComponent', () => {
   });
 
   describe('logout', () => {
+    it('should ask for confirmation before closing the session', () => {
+      const el: HTMLElement = fixture.nativeElement;
+      el.querySelector<HTMLButtonElement>('.sidebar-logout')!.click();
+      fixture.detectChanges();
+      expect(el.querySelector('app-confirm-dialog')).toBeTruthy();
+      expect(authServiceMock.logout).not.toHaveBeenCalled();
+
+      el.querySelector<HTMLButtonElement>('app-confirm-dialog .btn-secondary')!.click();
+      fixture.detectChanges();
+      expect(el.querySelector('app-confirm-dialog')).toBeNull();
+      expect(authServiceMock.logout).not.toHaveBeenCalled();
+    });
+
     it('should call authService.logout', () => {
       component.logout();
       expect(authServiceMock.logout).toHaveBeenCalled();

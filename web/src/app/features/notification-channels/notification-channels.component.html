@@ -13,61 +13,77 @@
   <div *ngIf="error() && !loading()" class="error-banner">{{ error() }}</div>
 
   <div *ngIf="!loading() && !error()" class="channels-grid">
-    <div class="channel-card" *ngFor="let type of outboundTypes">
-      <form [formGroup]="forms[type]" (ngSubmit)="save(type)">
+    @for (type of outboundTypes; track type) {
+      <section class="channel-card" [attr.aria-labelledby]="'channel-name-' + type">
         <div class="channel-card-header">
-          <div class="channel-card-title-group">
-            <h3>{{ typeLabel(type) }}</h3>
-            <span class="status-badge" [ngClass]="channelFor(type)?.configured ? 'status-configured' : 'status-unconfigured'">
-              {{ (channelFor(type)?.configured ? 'notification_channels.configured' : 'notification_channels.not_configured') | t }}
-            </span>
+          <div class="channel-card-title">
+            <h2 [id]="'channel-name-' + type">{{ typeLabel(type) }}</h2>
+            <p class="channel-desc">{{ 'notification_channels.description.' + type | t }}</p>
           </div>
-          <label class="toggle-label" *ngIf="canManage">
-            <input type="checkbox" formControlName="enabled" />
-            {{ 'notification_channels.enabled' | t }}
-          </label>
-        </div>
-
-        <div class="form-group" *ngFor="let entry of schemaFields(type)">
-          <label [attr.for]="type + '-' + entry[0]">
-            {{ fieldLabel(entry[1]) }}<span *ngIf="entry[1].required" class="required-star" aria-hidden="true">*</span>
-          </label>
-          <input
-            [id]="type + '-' + entry[0]"
-            [type]="entry[1].sensitive ? 'password' : 'text'"
-            [formControlName]="entry[0]"
-            [attr.aria-required]="entry[1].required"
-            [readonly]="!canManage"
-          />
-        </div>
-
-        <p *ngIf="channelFor(type)?.updated_at as updatedAt" class="form-hint">
-          {{ 'notification_channels.last_updated' | t }}: {{ updatedAt | date:'short' }}
-        </p>
-
-        <div class="channel-card-actions" *ngIf="canManage">
-          <button type="submit" class="btn-primary btn-sm" [disabled]="saving() === type">
-            {{ saving() === type ? ('common.saving' | t) : ('common.save' | t) }}
-          </button>
+          <span [class]="'status-badge ' + (channelFor(type)?.configured && channelFor(type)?.enabled ? 'status-configured' : 'status-unconfigured')">
+            {{ statusKey(type) | t }}
+          </span>
           <button
             type="button"
-            class="btn-secondary btn-sm"
-            [disabled]="!channelFor(type)?.configured || testing() === type"
-            (click)="sendTest(type)"
+            class="btn-secondary channel-toggle"
+            [attr.aria-expanded]="openType() === type"
+            [attr.aria-controls]="'channel-panel-' + type"
+            [attr.aria-describedby]="'channel-name-' + type"
+            (click)="toggleOpen(type)"
           >
-            {{ testing() === type ? ('notification_channels.testing' | t) : ('notification_channels.send_test' | t) }}
-          </button>
-          <button
-            type="button"
-            class="btn-ghost btn-danger-ghost btn-sm"
-            *ngIf="channelFor(type)?.configured"
-            [disabled]="deleting() === type"
-            (click)="disable(type)"
-          >
-            {{ 'common.delete' | t }}
+            {{ (openType() === type ? 'common.close' : channelFor(type)?.configured ? 'notification_channels.edit' : 'notification_channels.configure') | t }}
           </button>
         </div>
-      </form>
-    </div>
+
+        <div [id]="'channel-panel-' + type" class="channel-panel">
+          @if (openType() === type) {
+            <form [formGroup]="forms[type]" (ngSubmit)="save(type)">
+              @for (entry of schemaFields(type); track entry[0]) {
+                <div class="form-group">
+                  <label [attr.for]="type + '-' + entry[0]">
+                    {{ fieldLabel(entry[1]) }}@if (entry[1].required) {<span class="required-star" aria-hidden="true">*</span>}
+                  </label>
+                  <input
+                    [id]="type + '-' + entry[0]"
+                    [type]="entry[1].sensitive ? 'password' : 'text'"
+                    [formControlName]="entry[0]"
+                    [attr.aria-required]="entry[1].required"
+                    [readonly]="!canManage"
+                    autocomplete="off"
+                  />
+                </div>
+              }
+
+              @if (canManage) {
+                <label class="toggle-label">
+                  <input type="checkbox" formControlName="enabled" />
+                  {{ 'notification_channels.enabled' | t }}
+                </label>
+              }
+
+              @if (channelFor(type)?.updated_at; as updatedAt) {
+                <p class="form-hint">{{ 'notification_channels.last_updated' | t }}: {{ updatedAt | date:'dd MMM yyyy, HH:mm' }}</p>
+              }
+
+              @if (canManage) {
+                <div class="channel-card-actions">
+                  <button type="submit" class="btn-primary" [disabled]="saving() === type">
+                    {{ (saving() === type ? 'common.saving' : 'common.save') | t }}
+                  </button>
+                  <button type="button" class="btn-secondary" [disabled]="!channelFor(type)?.configured || testing() === type" (click)="sendTest(type)">
+                    {{ (testing() === type ? 'notification_channels.testing' : 'notification_channels.send_test') | t }}
+                  </button>
+                  @if (channelFor(type)?.configured) {
+                    <button type="button" class="btn-ghost btn-danger-ghost" [disabled]="deleting() === type" (click)="disable(type)">
+                      {{ 'common.delete' | t }}
+                    </button>
+                  }
+                </div>
+              }
+            </form>
+          }
+        </div>
+      </section>
+    }
   </div>
 </div>

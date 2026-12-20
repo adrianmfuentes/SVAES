@@ -4,6 +4,13 @@
         <div class="page-header-left">
           <a routerLink="/app/releases" class="back-link">{{ 'release_detail.back_releases' | t }}</a>
           <h1 class="page-title">{{ release()?.name || ('common.loading' | t) }}</h1>
+          @if (!loading() && !error() && release() && latestVerdict) {
+            <p class="verdict-banner" [ngClass]="verdictBannerClass()">
+              <span class="verdict-badge" [ngClass]="verdictBadgeClass()">{{ verdictLabel() }}</span>
+              <code class="verdict-release-id">{{ release()!.id | slice:0:8 }}</code>
+              <span class="verdict-timestamp">{{ latestResult()?.executed_at | date:'dd MMM yyyy, HH:mm:ss' }}</span>
+            </p>
+          }
         </div>
         <div class="page-header-actions">
           <button class="btn-secondary" [disabled]="!latestResult()" [title]="!latestResult() ? ('common.disabled_tooltip.no_verification' | t) : ''" (click)="exportPdf()">
@@ -25,20 +32,9 @@
       }
 
       @if (!loading() && !error() && release()) {
-        <!-- Verdict banner -->
-        @if (latestVerdict) {
-          <div class="verdict-banner" [ngClass]="verdictBannerClass()">
-            <span class="verdict-icon">{{ verdictIcon() }}</span>
-            <span class="verdict-badge" [ngClass]="verdictBadgeClass()">{{ verdictLabel() }}</span>
-            <code class="verdict-release-id">{{ release()!.id | slice:0:8 }}</code>
-            <span class="verdict-separator">|</span>
-            <span class="verdict-timestamp">{{ latestResult()?.executed_at | date:'dd MMM yyyy, HH:mm:ss' }}</span>
-          </div>
-        }
-
         <!-- Release info card -->
         <div class="card info-card">
-          <h2 class="card-title">{{ release()!.name }}</h2>
+          <h2 class="sr-only">{{ release()!.name }}</h2>
           <div class="info-grid">
             <div class="info-field">
               <span class="info-label">{{ 'release_detail.field_version' | t }}</span>
@@ -46,7 +42,7 @@
             </div>
             <div class="info-field">
               <span class="info-label">{{ 'release_detail.field_status' | t }}</span>
-              <span class="verdict-badge-sm" [ngClass]="statusBadgeClass()">{{ release()!.status }}</span>
+              <span class="verdict-badge-sm" [ngClass]="statusBadgeClass()">{{ 'release_status.' + release()!.status | t }}</span>
             </div>
             <div class="info-field">
               <span class="info-label">{{ 'release_detail.project' | t }}</span>
@@ -489,7 +485,7 @@
                 <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
                   <rect x="5" y="3" width="13" height="17" rx="2" stroke="currentColor" stroke-width="1.5"/>
                   <path d="M9 9h5M9 13h5M9 17h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  <circle cx="20" cy="20" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="20" cy="20" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
                   <path d="M17.5 20l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>

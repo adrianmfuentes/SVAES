@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService, MyOrganization } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { ConfirmDialogComponent } from '../../../core/components/confirm-dialog/confirm-dialog.component';
 import { LangToggleComponent } from '../../../core/components/lang-toggle/lang-toggle.component';
 import { ToastComponent } from '../../../core/components/toast/toast.component';
 
@@ -21,7 +22,7 @@ export interface NavGroup {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, LangToggleComponent, ToastComponent],
+  imports: [CommonModule, RouterModule, TranslatePipe, LangToggleComponent, ToastComponent, ConfirmDialogComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
@@ -30,6 +31,7 @@ export class ShellComponent implements OnInit {
   private readonly ts = inject(TranslationService);
 
   sidebarOpen = false;
+  confirmLogout = signal(false);
   orgName = signal<string>('');
   myOrganizations = signal<MyOrganization[]>([]);
   orgMenuOpen = signal(false);
@@ -106,28 +108,38 @@ export class ShellComponent implements OnInit {
             { path: '/app/logs', labelKey: 'shell.nav_logs' },
           ],
         },
-        { id: 'account', labelKey: 'shell.nav_account', items: [{ path: '/app/profile', labelKey: 'shell.nav_my_profile' }] },
       ];
     }
-    const config: NavItem[] = [{ path: '/app/projects', labelKey: 'shell.nav_projects' }];
-    if (this.isManager) config.push({ path: '/app/org-settings', labelKey: 'shell.nav_org_settings' });
-    config.push(
-      { path: '/app/connectors', labelKey: 'shell.nav_connectors' },
-      { path: '/app/profiles', labelKey: 'shell.nav_profiles' },
-    );
-    if (this.isManager) config.push({ path: '/app/notification-channels', labelKey: 'shell.nav_notification_channels' });
-    return [
+    const groups: NavGroup[] = [
       {
-        id: 'main',
-        labelKey: 'shell.nav_main',
+        id: 'work',
+        labelKey: 'shell.nav_work',
         items: [
           { path: '/app/dashboard', labelKey: 'shell.nav_dashboard' },
           { path: '/app/releases', labelKey: 'shell.nav_releases' },
+          { path: '/app/projects', labelKey: 'shell.nav_projects' },
         ],
       },
-      { id: 'configuration', labelKey: 'shell.nav_configuration', items: config },
-      { id: 'account', labelKey: 'shell.nav_account', items: [{ path: '/app/profile', labelKey: 'shell.nav_my_profile' }] },
+      {
+        id: 'verification',
+        labelKey: 'shell.nav_verification',
+        items: [
+          { path: '/app/profiles', labelKey: 'shell.nav_profiles' },
+          { path: '/app/connectors', labelKey: 'shell.nav_connectors' },
+        ],
+      },
     ];
+    if (this.isManager) {
+      groups.push({
+        id: 'organization',
+        labelKey: 'shell.nav_organization',
+        items: [
+          { path: '/app/org-settings', labelKey: 'shell.nav_org_settings' },
+          { path: '/app/notification-channels', labelKey: 'shell.nav_notification_channels' },
+        ],
+      });
+    }
+    return groups;
   }
 
   toggleSidebar(): void { this.sidebarOpen = !this.sidebarOpen; }

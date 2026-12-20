@@ -46,7 +46,7 @@ export class ConfirmDialogComponent implements AfterViewInit {
   }
 
   onDialogKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       this.onConfirm();
     }
