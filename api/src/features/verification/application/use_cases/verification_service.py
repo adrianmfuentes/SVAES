@@ -54,6 +54,7 @@ class VerificationService(IVerificationService):
             ReleaseStatus.VALIDA,
             ReleaseStatus.NO_VALIDA,
             ReleaseStatus.CON_ADVERTENCIAS,
+            ReleaseStatus.INCOMPLETA,
         )
 
         if release.status not in valid_statuses:

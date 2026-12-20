@@ -1,51 +1,39 @@
-use crate::models::{RuleEvaluation, RuleStatus, Verdict, VerificationRule}; // Importamos las estructuras y enums necesarios desde el módulo de modelos.
+use crate::models::{RuleEvaluation, RuleStatus, Severity, Verdict, VerificationRule};
 
-/*
-Función de agregación que toma las evaluaciones de reglas y las reglas de verificación para determinar el veredicto global.
+/// Veredicto global. Precedencia: NO_VALIDA > INCOMPLETA > CON_ADVERTENCIAS > VALIDA.
+///
+/// `evaluations` y `rules` van 1:1 en el mismo orden: un perfil puede repetir una
+/// plantilla con severidades distintas, así que no se emparejan por `rule_id`.
+/// `missing_evidence` indica que algún artefacto no pudo recuperarse.
+pub fn aggregate(
+    evaluations: &[RuleEvaluation],
+    rules: &[VerificationRule],
+    missing_evidence: bool,
+) -> Verdict {
+    let mut failed = false;
+    let mut incomplete = missing_evidence;
+    let mut warned = false;
+    let mut considered = 0usize;
 
-Parámetros:
-    - `evaluations`: Un slice de `RuleEvaluation` que contiene el resultado de la evaluación de cada regla.
-    - `rules`: Un slice de `VerificationRule` que contiene la configuración de cada regla, incluyendo su severidad (OBLIGATORIA u OPCIONAL).
-    
-Lógica de agregación:
-    1. Si una regla OBLIGATORIA tiene un ERROR, el veredicto es NO_VÁLIDA.
-    2. Si las obligatorias están OK pero una OPCIONAL tiene WARNING, el veredicto es CON_ADVERTENCIAS.
-    3. Si todas las reglas obligatorias están OK y no hay advertencias en las opcionales, el veredicto es VÁLIDA.
-
-Retorna:
-    - Un `Verdict` que representa el resultado global de la evaluación de las reglas.
-*/
-pub fn aggregate(evaluations: &[RuleEvaluation], rules: &[VerificationRule]) -> Verdict {
-    let mut has_mandatory_error = false;
-    let mut has_optional_warning = false;
-
-    // `evaluations` and `rules` are built 1:1 in the same order by `evaluator::evaluate`
-    // (one RuleEvaluation per VerificationRule). We must match them positionally rather
-    // than by `rule_id`/template name: a profile can contain multiple rule instances of
-    // the same template (e.g. two RV-06 rules with different severities), and matching
-    // by id would always resolve to the *first* instance of that template, silently
-    // applying its severity to every other instance's result.
-    for (evaluation, rule_config) in evaluations.iter().zip(rules.iter()) {
+    for (evaluation, rule) in evaluations.iter().zip(rules) {
+        if rule.severity == Severity::Excluida {
+            continue;
+        }
+        considered += 1;
+        let mandatory = rule.severity == Severity::Obligatoria;
         match evaluation.status {
-            // Si una regla OBLIGATORIA tiene un ERROR, el veredicto es NO_VÁLIDA.
-            RuleStatus::Error if rule_config.severity == "OBLIGATORIA" => {
-                has_mandatory_error = true;
-            }
-            // Si las obligatorias están OK pero una OPCIONAL tiene ERROR o WARNING, el veredicto es CON_ADVERTENCIAS.
-            RuleStatus::Error if rule_config.severity == "OPCIONAL" => {
-                has_optional_warning = true;
-            }
-            RuleStatus::Warning if rule_config.severity == "OPCIONAL" => {
-                has_optional_warning = true;
-            }
-            // Las reglas NO_EVALUADA no computan para el veredicto global.
+            RuleStatus::Error if mandatory => failed = true,
+            RuleStatus::NoEvaluada if mandatory => incomplete = true,
+            RuleStatus::Error | RuleStatus::Warning if !mandatory => warned = true,
             _ => {}
         }
     }
 
-    if has_mandatory_error {
+    if failed {
         Verdict::NoValida
-    } else if has_optional_warning {
+    } else if incomplete || considered == 0 {
+        Verdict::Incompleta
+    } else if warned {
         Verdict::ConAdvertencias
     } else {
         Verdict::Valida
@@ -69,8 +57,9 @@ mod tests {
     fn make_rule(rule_id: &str, severity: &str) -> VerificationRule {
         VerificationRule {
             id: rule_id.to_string(),
-            severity: severity.to_string(),
+            severity: serde_json::from_value(serde_json::json!(severity)).unwrap(),
             params: serde_json::json!({}),
+            ..Default::default()
         }
     }
 
@@ -95,7 +84,7 @@ mod tests {
             make_rule("RV-02", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(matches!(verdict, Verdict::Valida));
     }
@@ -121,7 +110,7 @@ mod tests {
             make_rule("RV-02", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(matches!(verdict, Verdict::NoValida));
     }
@@ -148,7 +137,7 @@ mod tests {
             make_rule("RV-02", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(matches!(verdict, Verdict::ConAdvertencias));
     }
@@ -167,21 +156,15 @@ mod tests {
     /// Valor limite: el minimo numero de errores que cambia el veredicto.
     #[test]
     fn tc_uni_agg_04_transition_zero_to_one_mandatory_errors() {
-        let evaluations_zero = vec![
-            make_evaluation("RV-01", RuleStatus::Ok),
-        ];
-        let rules = vec![
-            make_rule("RV-01", "OBLIGATORIA"),
-        ];
+        let evaluations_zero = vec![make_evaluation("RV-01", RuleStatus::Ok)];
+        let rules = vec![make_rule("RV-01", "OBLIGATORIA")];
 
-        let verdict_zero = aggregate(&evaluations_zero, &rules);
+        let verdict_zero = aggregate(&evaluations_zero, &rules, false);
         assert!(matches!(verdict_zero, Verdict::Valida));
 
-        let evaluations_one = vec![
-            make_evaluation("RV-01", RuleStatus::Error),
-        ];
+        let evaluations_one = vec![make_evaluation("RV-01", RuleStatus::Error)];
 
-        let verdict_one = aggregate(&evaluations_one, &rules);
+        let verdict_one = aggregate(&evaluations_one, &rules, false);
         assert!(matches!(verdict_one, Verdict::NoValida));
     }
 
@@ -207,7 +190,7 @@ mod tests {
             make_rule("RV-02", "EXCLUIDA"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(matches!(verdict, Verdict::Valida));
     }
@@ -234,7 +217,7 @@ mod tests {
             make_rule("RV-02", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(
             matches!(verdict, Verdict::NoValida),
@@ -264,7 +247,7 @@ mod tests {
             make_rule("RV-03", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(
             matches!(verdict, Verdict::ConAdvertencias),
@@ -297,7 +280,7 @@ mod tests {
             make_rule("RV-03", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(matches!(verdict, Verdict::NoValida));
     }
@@ -328,7 +311,7 @@ mod tests {
             make_rule("RV-06", "OPCIONAL"),
         ];
 
-        let verdict = aggregate(&evaluations, &rules);
+        let verdict = aggregate(&evaluations, &rules, false);
 
         assert!(
             matches!(verdict, Verdict::ConAdvertencias),

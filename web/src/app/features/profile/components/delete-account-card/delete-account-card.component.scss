@@ -1,0 +1,38 @@
+@use '../../../../shared/styles/app-page' as r;
+@use '../../../dashboard/dash';
+@use '../../profile-card' as card;
+
+@include card.styles;
+
+:host {
+  @include r.page;
+
+  // no box of its own: the card stays a direct item of the profile grid
+  & { display: contents; }
+}
+
+@include r.buttons;
+@include r.register;
+
+.delete-account-card {
+  border-color: var(--bad);
+}
+
+.delete-account-desc {
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.delete-account-desc {
+  max-width: 70ch;
+  margin: 0 0 1rem;
+}
+
+.error-sm {
+  margin: 0.75rem 0 0;
+}
+
+.transfer-warning {
+  color: var(--warn);
+}

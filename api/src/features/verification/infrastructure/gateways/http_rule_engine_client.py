@@ -13,6 +13,7 @@ _ENGINE_VERDICT_MAP = {
     "VALIDA": VerdictType.VALID,
     "CON_ADVERTENCIAS": VerdictType.VALID_WITH_WARNINGS,
     "NO_VALIDA": VerdictType.INVALID,
+    "INCOMPLETA": VerdictType.INCOMPLETE,
 }
 
 
@@ -23,17 +24,27 @@ class HttpRuleEngineClient(IVerificationEngine):
 
     async def execute_verification(
         self, release: Release, profile: VerificationProfile, artifacts_data: list[dict[str, Any]],
+        fetch_errors: list[dict[str, Any]] | None = None,
+        unavailable_rule_ids: set[str] | None = None,
     ) -> VerificationResult:
+        unavailable = unavailable_rule_ids or set()
         rules_data = [
             {
+                "instance_id": str(rule.id),
                 "id": str(rule.rule_template),
+                "connector_instance_id": str(rule.connector_instance_id) if rule.connector_instance_id else None,
+                "applicable": str(rule.id) not in unavailable,
                 "severity": rule_severity_to_string(severity_to_rule_severity(rule.severity)),
                 "params": rule.params,
             }
             for rule in profile.rules
             if rule.is_active
         ]
-        result = await self.verify(artifacts_data, rules_data, release.version)
+        missing = [
+            {"artifact_id": str(e["artifact_id"]), "artifact_type": str(e["artifact_type"])}
+            for e in fetch_errors or []
+        ]
+        result = await self.verify(artifacts_data, rules_data, release.version, missing)
         return VerificationResult(
             release_id=release.id,
             verdict=_ENGINE_VERDICT_MAP.get(result.get("verdict"), VerdictType.INVALID),
@@ -54,6 +65,7 @@ class HttpRuleEngineClient(IVerificationEngine):
         artifacts_data: list[dict[str, Any]],
         rules_data: list[dict[str, Any]],
         release_version: str | None = None,
+        fetch_errors: list[dict[str, str]] | None = None,
     ) -> dict[str, Any]:
         headers = {}
         if self._api_key:
@@ -66,6 +78,7 @@ class HttpRuleEngineClient(IVerificationEngine):
                     "artifacts": artifacts_data,
                     "rules": rules_data,
                     "release_version": release_version,
+                    "fetch_errors": fetch_errors or [],
                 },
             )
             response.raise_for_status()

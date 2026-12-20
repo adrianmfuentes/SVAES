@@ -25,6 +25,7 @@ _STATUS_TO_VERDICT = {
     ReleaseStatus.VALIDA: "VALID",
     ReleaseStatus.CON_ADVERTENCIAS: "WITH_WARNINGS",
     ReleaseStatus.NO_VALIDA: "INVALID",
+    ReleaseStatus.INCOMPLETA: "INCOMPLETE",
 }
 
 

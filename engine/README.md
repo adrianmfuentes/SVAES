@@ -6,24 +6,17 @@ Motor de verificacion de artefactos de software escrito en Rust. Recibe un paylo
 
 ## Arquitectura
 
-El motor sigue un diseno **stateless** y **paralelo**:
-
-- **Actix-web** sirve como servidor HTTP (puerto 8081 por defecto).
-- **Rayon** ejecuta la evaluacion de reglas en paralelo.
-- **Serde/JSON** gestiona la serializacion/deserializacion de los modelos.
-- **thiserror** para manejo tipado de errores.
-- No accede a bases de datos ni a la red — computacion pura en memoria.
-
-### Modulos
+El motor es **stateless** (Actix-web, puerto 8081) y es el unico que calcula el veredicto. No accede a bases de datos ni a la red.
 
 | Modulo | Descripcion |
 |--------|-------------|
-| `main.rs` | Punto de entrada. Levanta el servidor HTTP Actix-web. |
-| `lib.rs` | Raiz de la libreria. Define `AppState`, middleware de API key y los handlers `health_handler` (`GET /health`) y `verify_handler` (`POST /api/v1/verify`). |
-| `models.rs` | Estructuras de datos: `Artifact`, `VerificationRule`, `VerificationPayload`, `RuleStatus`, `RuleEvaluation`, `Verdict`, `EngineResult`. |
-| `evaluator.rs` | Logica central de evaluacion: itera reglas en paralelo, despacha a la funcion correspondiente segun `rule_id` y agrega resultados. |
-| `aggregator.rs` | Determina el veredicto global a partir de los resultados individuales. |
-| `rules/` | Implementacion de las 10 reglas de verificacion de negocio (RV-01 a RV-10, consolidadas en `business_rules.rs`) + la regla generica `custom_field_check`. |
+| `main.rs` | Arranque; exige `ENGINE_API_KEY`. |
+| `lib.rs` | Rutas y limite de payload (32 MB). |
+| `auth.rs` | Middleware de API key, previo a leer el cuerpo. |
+| `models.rs` | Contrato de entrada y salida. |
+| `evaluator.rs` | Filtra por conector, valida tipos de parametros y despacha. |
+| `aggregator.rs` | Veredicto global. |
+| `rules/` | Un fichero por regla y `REGISTRY` en `mod.rs`; `rules.json` es su catalogo exportado. |
 
 ## Reglas de Verificacion
 
@@ -87,15 +80,16 @@ Cada regla recibe parametros configurables via `params` (JSON) en el payload y o
 }
 ```
 
-### Niveles de Severidad y Veredicto
+### Veredicto
 
-| Severidad de regla | Estado `Error` | Estado `Warning` |
-|--------------------|----------------|------------------|
-| `OBLIGATORIA` | Veredicto `NO_VALIDA` | — |
-| `OPCIONAL` | — | Veredicto `CON_ADVERTENCIAS` |
-| `EXCLUIDA` | Se omite (marca `NO_EVALUADA`) | Se omite |
+Precedencia:
 
-El veredicto `VALIDA` se emite solo si no hay errores obligatorios ni advertencias opcionales. Los errores obligatorios tienen precedencia sobre las advertencias opcionales.
+1. `NO_VALIDA`: alguna regla `OBLIGATORIA` en `ERROR`.
+2. `INCOMPLETA`: alguna `OBLIGATORIA` en `NO_EVALUADA`, algun elemento en `fetch_errors`, o ninguna regla activa.
+3. `CON_ADVERTENCIAS`: alguna `OPCIONAL` en `ERROR` o `WARNING`.
+4. `VALIDA`: el resto.
+
+Las reglas `EXCLUIDA` no computan. Campos opcionales del payload: `fetch_errors`, `release_version`, `artifacts[].connector_instance_id` y `rules[].{instance_id, connector_instance_id, applicable}`. Cada resultado devuelve su `instance_id` y `summary` trae los contadores `TOTAL`, `OK`, `ERROR`, `WARNING`, `NOT_EVALUATED`.
 
 ## Configuracion
 
@@ -105,7 +99,7 @@ Variables de entorno:
 |----------|-------------|-------------------|
 | `ENGINE_HOST` | Direccion de escucha | `0.0.0.0` |
 | `ENGINE_PORT` | Puerto HTTP | `8081` |
-| `ENGINE_API_KEY` | Clave API para autenticacion (opcional) | _(vacio — sin auth)_ |
+| `ENGINE_API_KEY` | Clave API (obligatoria) | _(sin valor por defecto)_ |
 | `RUST_LOG` | Nivel de logging | `info` |
 
 ## Uso
@@ -120,7 +114,7 @@ cargo run
 ### Docker
 
 ```bash
-docker build -t svaes-engine -f engine/Dockerfile .
+docker build -t svaes-engine engine
 docker run -p 8081:8081 --env ENGINE_API_KEY=mi-clave svaes-engine
 ```
 
@@ -133,23 +127,15 @@ docker run -p 8081:8081 --env ENGINE_API_KEY=mi-clave svaes-engine
 
 ### Autenticacion
 
-Si `ENGINE_API_KEY` esta configurada, las peticiones al endpoint `/api/v1/verify` deben incluir la cabecera:
+Todo `/api/v1/*` (`POST /verify`, `GET /rules`) exige la cabecera:
 
 ```
-X-API-Key: mi-clave
+X-Engine-Api-Key: mi-clave
 ```
-
-Si no se configura, la autenticacion se deshabilita.
 
 ## Tests del Motor
 
-Los tests unitarios estan embebidos en cada archivo fuente (`#[cfg(test)]`) dentro de:
-
-- `src/aggregator.rs` — 8 tests de agregacion de veredictos
-- `src/rules/business_rules.rs` — reglas RV-01 a RV-10, cada una en su propio submodulo (`pub mod rv01 { ... }`, etc.) con sus tests especificos (2–10 tests cada una)
-- `src/rules/custom_field_check.rs` — tests de la regla generica personalizada
-
-No existe un binario separado de integracion HTTP o benchmarks para el motor — la latencia se valida de forma indirecta con `RustEngineUser` en `tests/performance/locustfile.py`, contra el motor en ejecucion.
+Tests unitarios en cada modulo (`#[cfg(test)]`) y tests de contrato y HTTP en `tests/fail_closed.rs`. CI ejecuta ademas `cargo fmt --check`, `cargo clippy -D warnings` y `cargo audit`. Si cambia `REGISTRY`, regenerar `rules.json`.
 
 Todos los tests del motor siguen el **Plan de Pruebas** conforme a **ISO 29119-4**.
 

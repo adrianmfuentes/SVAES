@@ -34,7 +34,7 @@ export class RecentReleasesTableComponent {
       'badge--valid': verdict === 'VALID',
       'badge--warning': verdict === 'WITH_WARNINGS',
       'badge--invalid': verdict === 'INVALID',
-      'badge--unevaluated': !verdict || verdict === 'NOT_EVALUATED',
+      'badge--unevaluated': !verdict || verdict === 'NOT_EVALUATED' || verdict === 'INCOMPLETE',
     };
   }
 

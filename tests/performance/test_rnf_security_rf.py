@@ -17,7 +17,6 @@ import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
-from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
@@ -250,7 +249,6 @@ class TestApiKeyStorage:
     def test_tc_sec_rnf16_01_api_key_model_uses_hash_column(self):
         """APIKeyModel almacena key_hash (no key ni secret en texto claro)."""
         from shared.infrastructure.database.models.api_key_model import APIKeyModel
-        import sqlalchemy
 
         columns = {col.key: col for col in APIKeyModel.__table__.columns}
 
@@ -392,7 +390,7 @@ class TestAuditLogging:
 
     def test_tc_sec_rnf17_01_audit_entry_includes_user_and_resource(self):
         """AuditEntry captura user_id, organization_id, resource_type, resource_id (RNF-17)."""
-        from shared.infrastructure.audit import AuditEntry, AuditEvent
+        from shared.infrastructure.audit import AuditEntry
         import dataclasses
 
         fields = {f.name for f in dataclasses.fields(AuditEntry)}

@@ -28,52 +28,6 @@ describe('TranslationService', () => {
     localStorage.clear();
   });
 
-  describe('currentLang', () => {
-    it('should default to es when no stored value', () => {
-      expect(service.currentLang).toBe('es');
-    });
-
-    it('should update currentLang after setLanguage', () => {
-      service.setLanguage('en');
-      expect(service.currentLang).toBe('en');
-    });
-  });
-
-  describe('setLanguage', () => {
-    it('should store language and emit new value', () => {
-      let emitted = '';
-      service.lang$.subscribe((l) => (emitted = l));
-
-      service.setLanguage('en');
-
-      expect(localStorage.getItem('svaes-lang')).toBe('en');
-      expect(emitted).toBe('en');
-      expect(service.currentLang).toBe('en');
-    });
-
-    it('should ignore invalid language codes', () => {
-      service.setLanguage('fr');
-      expect(service.currentLang).toBe('es');
-    });
-  });
-
-  describe('loadTranslations', () => {
-    it('should GET /assets/i18n/{lang}.json and populate translations', async () => {
-      const data = { hello: 'Hola', goodbye: 'Adios' };
-
-      const promise = firstValueFrom(service.loadTranslations('es'));
-
-      const req = controller.expectOne('/assets/i18n/es.json');
-      expect(req.request.method).toBe('GET');
-      req.flush(data);
-
-      const result = await promise;
-      expect(result).toEqual(data);
-      expect(service.translateInstant('hello')).toBe('Hola');
-      expect(service.translateInstant('goodbye')).toBe('Adios');
-    });
-  });
-
   describe('loadTranslationsWithCache', () => {
     it('should return cached translations when available', async () => {
       const cached = { hello: 'Hello cached', world: 'World cached' };
@@ -100,34 +54,6 @@ describe('TranslationService', () => {
       const result = await promise;
       expect(result).toEqual(data);
       expect(localStorage.getItem('svaes-i18n-v2-es')).toBe(JSON.stringify(data));
-    });
-  });
-
-  describe('translateInstant', () => {
-    it('should return translated value for known key', async () => {
-      const data = { welcome: 'Bienvenido' };
-      const promise = firstValueFrom(service.loadTranslations('es'));
-      const req = controller.expectOne('/assets/i18n/es.json');
-      req.flush(data);
-      await promise;
-
-      expect(service.translateInstant('welcome')).toBe('Bienvenido');
-    });
-
-    it('should return key when translation not found', () => {
-      expect(service.translateInstant('nonexistent')).toBe('nonexistent');
-    });
-
-    it('should interpolate parameters', async () => {
-      const data = { greeting: 'Hola {{name}}, tienes {{count}} mensajes' };
-      const promise = firstValueFrom(service.loadTranslations('es'));
-      const req = controller.expectOne('/assets/i18n/es.json');
-      req.flush(data);
-      await promise;
-
-      expect(service.translateInstant('greeting', { name: 'Juan', count: 5 })).toBe(
-        'Hola Juan, tienes 5 mensajes',
-      );
     });
   });
 

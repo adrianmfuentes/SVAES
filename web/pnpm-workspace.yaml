@@ -2,9 +2,7 @@ overrides:
   qs: '~6.16.1'
   hono: '>=4.12.27'
   shell-quote: '>=1.9.0'
-  vite: '8.2.4'
-  # Keep Vitest's config bundling compatible with Node 22 on Linux.
-  'vite>rolldown': '1.2.4'
+  vite: '8.2.6'
   'http-proxy>follow-redirects': '1.16.3'
   'pac-proxy-agent>get-uri': '8.0.2'
   '@angular/forms>zod': '4.6.6'

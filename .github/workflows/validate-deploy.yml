@@ -18,6 +18,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       SONAR_PROJECT_KEY: adrianmfuentes_SVAES
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+      SONAR_TOKEN: ${{ secrets.SONAR_READ_TOKEN }}
     steps:
       - name: Verify the promoted main revision
         if: github.event_name != 'workflow_dispatch'
@@ -66,20 +68,20 @@ jobs:
             exit 1
           fi
 
-          analyses=$(curl -fsS --max-time 20 --get https://sonarcloud.io/api/project_analyses/search \
+          analyses=$(curl -fsS --max-time 20 --get -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/project_analyses/search" \
             --data-urlencode "project=$SONAR_PROJECT_KEY" --data-urlencode 'branch=main' \
             --data-urlencode 'ps=100')
           analysis_id=$(jq -r --arg revision "$promoted_sha" '
             [.analyses[] | select(.revision == $revision)] | first | .key // ""
           ' <<< "$analyses")
           if [[ -z "$analysis_id" ]]; then
-            echo "::error::SonarCloud has no main analysis for $promoted_sha."
+            echo "::error::SonarQube has no main analysis for $promoted_sha."
             exit 1
           fi
-          gate=$(curl -fsS --max-time 20 --get https://sonarcloud.io/api/qualitygates/project_status \
+          gate=$(curl -fsS --max-time 20 --get -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/qualitygates/project_status" \
             --data-urlencode "analysisId=$analysis_id")
           if [[ "$(jq -r '.projectStatus.status' <<< "$gate")" != "OK" ]]; then
-            echo "::error::SonarCloud has not passed the Quality Gate for $promoted_sha."
+            echo "::error::SonarQube has not passed the Quality Gate for $promoted_sha."
             exit 1
           fi
           echo "Verified production promotion of $promoted_sha."

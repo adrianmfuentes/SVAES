@@ -1,38 +1,19 @@
 import { Component, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+
 import { RouterModule } from '@angular/router';
 import { catchError, forkJoin, map, of, interval, Subscription, Observable } from 'rxjs';
 import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-
-interface HealthResponse {
-  status: string;
-  service: string;
-  version: string;
-}
-
-interface Org {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface AdminUser {
-  id: string;
-  email: string;
-  display_name: string;
-  role: string;
-  is_active: boolean;
-}
+import {
+  SystemService,
+  HealthResponse,
+  Org,
+  AdminUser,
+  RulesReloadResult,
+} from './services/system.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
 
 type ServiceStatus = 'up' | 'down' | 'unknown';
-
-interface RulesReloadResult {
-  success: boolean;
-  rules_loaded: number;
-  message: string;
-}
 
 interface ServiceCard {
   name: string;
@@ -48,12 +29,12 @@ interface ProbeResult<T> {
 @Component({
   selector: 'app-system',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe],
+  imports: [DataTableComponent, RouterModule, TranslatePipe],
   templateUrl: './system.component.html',
   styleUrls: ['./system.component.scss'],
 })
 export class SystemComponent implements OnInit, OnDestroy {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(SystemService);
   readonly ts = inject(TranslationService);
 
   loading = signal(true);
@@ -67,13 +48,13 @@ export class SystemComponent implements OnInit, OnDestroy {
   reloadResult = signal<RulesReloadResult | null>(null);
   reloadError = signal<string | null>(null);
 
-  activeUserCount = computed(() => this.users().filter(u => u.is_active).length);
+  activeUserCount = computed(() => this.users().filter((u) => u.is_active).length);
 
   anonymizedOrgs = computed(() =>
-    this.orgs().map(org => ({
+    this.orgs().map((org) => ({
       ...org,
       name: `Organization ${this.simpleHash(org.id)}`,
-    }))
+    })),
   );
 
   secondsSince = signal(0);
@@ -83,7 +64,7 @@ export class SystemComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadAll();
     this.timerSub = interval(1000).subscribe(() =>
-      this.secondsSince.set(Math.floor((Date.now() - this.lastRefresh) / 1000))
+      this.secondsSince.set(Math.floor((Date.now() - this.lastRefresh) / 1000)),
     );
   }
 
@@ -97,14 +78,16 @@ export class SystemComponent implements OnInit, OnDestroy {
     this.secondsSince.set(0);
 
     const probe = <T>(req: Observable<T>) =>
-      req.pipe(map(d => ({ data: d, ok: true as const })),
-               catchError(() => of({ data: null, ok: false as const })));
+      req.pipe(
+        map((d) => ({ data: d, ok: true as const })),
+        catchError(() => of({ data: null, ok: false as const })),
+      );
 
     forkJoin({
-      health:    probe(this.http.get<HealthResponse>('/health')),
-      orgs:      probe(this.http.get<Org[]>('/api/v1/organizations')),
-      users:     probe(this.http.get<AdminUser[]>('/api/v1/admin/users?limit=200')),
-      connTypes: probe(this.http.get<unknown[]>('/api/v1/connectors/types')),
+      health: probe(this.api.health()),
+      orgs: probe(this.api.organizations()),
+      users: probe(this.api.users()),
+      connTypes: probe(this.api.connectorTypes()),
     }).subscribe(({ health, orgs, users, connTypes }) => {
       const dataOk = orgs.ok || users.ok;
 
@@ -147,21 +130,43 @@ export class SystemComponent implements OnInit, OnDestroy {
     const redisStatus: Status = apiUp ? 'up' : 'unknown';
 
     return [
-      { name: this.ts.translateInstant('system.service_api'), status: apiStatus, detail: this.apiDetail(health, dataOk) },
-      { name: this.ts.translateInstant('system.service_db'), status: dbStatus, detail: this.dbDetail(dbUp, apiUp) },
-      { name: this.ts.translateInstant('system.service_engine'), status: engStatus, detail: this.engineDetail(engUp, apiUp, connTypes) },
-      { name: this.ts.translateInstant('system.service_redis'), status: redisStatus, detail: apiUp ? this.ts.translateInstant('system.detail_inferred') : this.ts.translateInstant('system.detail_not_verifiable') },
+      {
+        name: this.ts.translateInstant('system.service_api'),
+        status: apiStatus,
+        detail: this.apiDetail(health, dataOk),
+      },
+      {
+        name: this.ts.translateInstant('system.service_db'),
+        status: dbStatus,
+        detail: this.dbDetail(dbUp, apiUp),
+      },
+      {
+        name: this.ts.translateInstant('system.service_engine'),
+        status: engStatus,
+        detail: this.engineDetail(engUp, apiUp, connTypes),
+      },
+      {
+        name: this.ts.translateInstant('system.service_redis'),
+        status: redisStatus,
+        detail: apiUp
+          ? this.ts.translateInstant('system.detail_inferred')
+          : this.ts.translateInstant('system.detail_not_verifiable'),
+      },
     ];
   }
 
   private apiDetail(health: ProbeResult<HealthResponse>, dataOk: boolean): string {
     if (health.ok) return `${health.data?.service ?? 'API'} v${health.data?.version ?? '?'}`;
-    return dataOk ? this.ts.translateInstant('system.detail_responding') : this.ts.translateInstant('system.detail_no_response');
+    return dataOk
+      ? this.ts.translateInstant('system.detail_responding')
+      : this.ts.translateInstant('system.detail_no_response');
   }
 
   private dbDetail(dbUp: boolean, apiUp: boolean): string {
     if (dbUp) return this.ts.translateInstant('system.detail_accessible');
-    return apiUp ? this.ts.translateInstant('system.detail_no_data') : this.ts.translateInstant('system.detail_inaccessible');
+    return apiUp
+      ? this.ts.translateInstant('system.detail_no_data')
+      : this.ts.translateInstant('system.detail_inaccessible');
   }
 
   private engineDetail(engUp: boolean, apiUp: boolean, connTypes: ProbeResult<unknown[]>): string {
@@ -170,21 +175,28 @@ export class SystemComponent implements OnInit, OnDestroy {
         ? this.ts.translateInstant('system.detail_types_loaded', { n: connTypes.data.length })
         : this.ts.translateInstant('system.detail_responding');
     }
-    return apiUp ? this.ts.translateInstant('system.detail_no_data') : this.ts.translateInstant('system.detail_inaccessible');
+    return apiUp
+      ? this.ts.translateInstant('system.detail_no_data')
+      : this.ts.translateInstant('system.detail_inaccessible');
   }
 
   executeReload(): void {
     this.reloading.set(true);
     this.reloadResult.set(null);
     this.reloadError.set(null);
-    this.http.post<RulesReloadResult>('/api/v1/admin/rules/reload', {})
-      .pipe(catchError((err: import('@angular/common/http').HttpErrorResponse) => {
-        this.reloadError.set(err.error?.detail ?? this.ts.translateInstant('system.reload_error'));
-        this.reloading.set(false);
-        this.confirmingReload.set(false);
-        return of(null);
-      }))
-      .subscribe(result => {
+    this.api
+      .reloadRules()
+      .pipe(
+        catchError((err: import('@angular/common/http').HttpErrorResponse) => {
+          this.reloadError.set(
+            err.error?.detail ?? this.ts.translateInstant('system.reload_error'),
+          );
+          this.reloading.set(false);
+          this.confirmingReload.set(false);
+          return of(null);
+        }),
+      )
+      .subscribe((result) => {
         if (result) {
           this.reloadResult.set(result);
         }
@@ -211,7 +223,7 @@ export class SystemComponent implements OnInit, OnDestroy {
     let hash = 0;
     for (let i = 0; i < input.length; i++) {
       const char = input.codePointAt(i)!;
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = Math.trunc(hash);
     }
     return Math.abs(hash).toString(16).slice(0, 8).padStart(8, '0');

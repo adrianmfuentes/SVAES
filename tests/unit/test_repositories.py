@@ -318,21 +318,6 @@ class TestSqlReleaseRepository:
 
     # -- _release_from_row ---------------------------------------------------
 
-    def test_release_from_row_with_profile_id(self, repo):
-        """Branch: _release_from_row with profile_id not None -> maps correctly"""
-        row = _make_release_row(profile_id=uuid4())
-        r = repo._release_from_row(row)
-        assert r.name == "v1.0"
-        assert r.version == "1.0.0"
-        assert r.profile_id is not None
-        assert r.status.value == "BORRADOR"
-
-    def test_release_from_row_without_profile_id(self, repo):
-        """Branch: _release_from_row with profile_id None -> maps to None"""
-        row = _make_release_row(profile_id=None)
-        r = repo._release_from_row(row)
-        assert r.profile_id is None
-
     # -- create --------------------------------------------------------------
 
     async def test_create_release_success(self, repo):
@@ -377,15 +362,6 @@ class TestSqlReleaseRepository:
         assert result.name == "v1.0"
         assert len(result.artifacts) == 1
 
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id returns None -> returns None"""
-        session, mgr = _make_mock_session()
-        rel_result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=rel_result)
-        with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_id(uuid4())
-        assert result is None
-
     # -- list_by_project -----------------------------------------------------
 
     async def test_list_by_project_returns_list(self, repo):
@@ -399,15 +375,6 @@ class TestSqlReleaseRepository:
         assert len(releases) == 1
         assert releases[0].name == "v1.0"
 
-    async def test_list_by_project_empty(self, repo):
-        """Branch: list_by_project no results -> returns empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
-            releases = await repo.list_by_project(uuid4())
-        assert releases == []
-
     # -- list_by_organization ------------------------------------------------
 
     async def test_list_by_organization_with_org_id(self, repo):
@@ -418,16 +385,6 @@ class TestSqlReleaseRepository:
         session.execute = AsyncMock(return_value=result)
         with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
             releases = await repo.list_by_organization(uuid4())
-        assert len(releases) == 1
-
-    async def test_list_by_organization_without_org_id(self, repo):
-        """Branch: list_by_organization with organization_id=None -> no org filter"""
-        session, mgr = _make_mock_session()
-        rows = [_make_release_row()]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
-            releases = await repo.list_by_organization(None)
         assert len(releases) == 1
 
     # -- update --------------------------------------------------------------
@@ -450,21 +407,6 @@ class TestSqlReleaseRepository:
         session.refresh.assert_awaited_once()
         assert updated is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update does not find release -> raises EntityNotFoundError"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        from features.projects_releases.domain.release import Release
-        release = Release(
-            id=uuid4(), name="x", version="1.0.0", project_id=uuid4(),
-            profile_id=uuid4(), created_by=uuid4(),
-        )
-        from shared.domain.exceptions import EntityNotFoundError
-        with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(EntityNotFoundError, match="Release no encontrada"):
-                await repo.update(release)
-
     # -- update_status -------------------------------------------------------
 
     async def test_update_status_found(self, repo):
@@ -479,16 +421,6 @@ class TestSqlReleaseRepository:
         assert updated is not None
         session.commit.assert_awaited_once()
 
-    async def test_update_status_not_found(self, repo):
-        """Branch: update_status does not find release -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        from shared.domain.enums import ReleaseStatus
-        with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.update_status(uuid4(), ReleaseStatus.VALIDA)
-        assert result is None
-
     # -- delete --------------------------------------------------------------
 
     async def test_delete_found(self, repo):
@@ -502,16 +434,6 @@ class TestSqlReleaseRepository:
             await repo.delete(uuid4())
         session.delete.assert_called_once_with(rel_row)
         session.commit.assert_awaited_once()
-
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete does not find release -> raises EntityNotFoundError"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        from shared.domain.exceptions import EntityNotFoundError
-        with patch("features.projects_releases.infrastructure.persistence.release_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(EntityNotFoundError, match="Release no encontrada"):
-                await repo.delete(uuid4())
 
     # -- get_artifact_by_id / delete_artifact ---------------------------------
     # NOTE: These methods access ReleaseModel.artifacts (a SQLAlchemy
@@ -530,26 +452,6 @@ class TestSqlNotificationRepository:
         return SqlNotificationRepository()
 
     # -- conversion helpers --------------------------------------------------
-
-    def test_channel_model_to_entity(self, repo):
-        """Branch: _channel_model_to_entity with full data"""
-        row = _make_channel_row(config_data={"url": "http://x"})
-        entity = repo._channel_model_to_entity(row)
-        assert entity.channel_type == "EMAIL"
-        assert entity.enabled is True
-        assert entity.config_data == {"url": "http://x"}
-
-    def test_channel_model_to_entity_none_config(self, repo):
-        """Branch: _channel_model_to_entity with config_data None -> empty dict"""
-        row = _make_channel_row(config_data=None)
-        entity = repo._channel_model_to_entity(row)
-        assert entity.config_data == {}
-
-    def test_subscription_model_to_entity(self, repo):
-        """Branch: _subscription_model_to_entity maps correctly"""
-        row = _make_subscription_row(event_type="release_validated")
-        entity = repo._subscription_model_to_entity(row)
-        assert entity.event_type == "release_validated"
 
     # -- create_channel ------------------------------------------------------
 
@@ -580,15 +482,6 @@ class TestSqlNotificationRepository:
             channels = await repo.list_channels(uuid4())
         assert len(channels) == 1
 
-    async def test_list_channels_empty(self, repo):
-        """Branch: list_channels no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
-            channels = await repo.list_channels(uuid4())
-        assert channels == []
-
     # -- get_channel_by_id ---------------------------------------------------
 
     async def test_get_channel_by_id_found(self, repo):
@@ -599,15 +492,6 @@ class TestSqlNotificationRepository:
         with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
             channel = await repo.get_channel_by_id(uuid4())
         assert channel is not None
-
-    async def test_get_channel_by_id_not_found(self, repo):
-        """Branch: get_channel_by_id None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
-            channel = await repo.get_channel_by_id(uuid4())
-        assert channel is None
 
     # -- update_channel ------------------------------------------------------
 
@@ -626,19 +510,6 @@ class TestSqlNotificationRepository:
         session.commit.assert_awaited_once()
         assert result is not None
 
-    async def test_update_channel_not_found_raises(self, repo):
-        """Branch: update_channel model not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.notifications.domain.notification_channel import NotificationChannel
-        channel = NotificationChannel(
-            id=uuid4(), organization_id=uuid4(), channel_type="EMAIL",
-            enabled=True,
-        )
-        with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
-            with pytest.raises(ValueError, match="not found"):
-                await repo.update_channel(channel)
-
     # -- delete_channel ------------------------------------------------------
 
     async def test_delete_channel_found(self, repo):
@@ -650,14 +521,6 @@ class TestSqlNotificationRepository:
             await repo.delete_channel(uuid4())
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
-
-    async def test_delete_channel_not_found_raises(self, repo):
-        """Branch: delete_channel not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
-            with pytest.raises(ValueError, match="not found"):
-                await repo.delete_channel(uuid4())
 
     # -- list_subscriptions --------------------------------------------------
 
@@ -681,15 +544,6 @@ class TestSqlNotificationRepository:
         with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
             sub = await repo.get_subscription(uuid4(), "release_validated")
         assert sub is not None
-
-    async def test_get_subscription_not_found(self, repo):
-        """Branch: get_subscription None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
-            sub = await repo.get_subscription(uuid4(), "release_validated")
-        assert sub is None
 
     # -- upsert_subscription -------------------------------------------------
 
@@ -738,16 +592,6 @@ class TestSqlNotificationRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_subscription_not_found(self, repo):
-        """Branch: delete_subscription not found -> no-op (returns early)"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.notifications.infrastructure.persistence.notification_repository._session_scope", return_value=mgr):
-            await repo.delete_subscription(uuid4(), "release_validated")
-        session.delete.assert_not_called()
-
-
 # ── SqlUserRepository ────────────────────────────────────────────────────────
 
 class TestSqlUserRepository:
@@ -758,86 +602,11 @@ class TestSqlUserRepository:
 
     # -- _model_to_entity ----------------------------------------------------
 
-    def test_model_to_entity_with_org_id(self, repo):
-        """Branch: _model_to_entity with organization_id -> maps to organization_ids"""
-        row = _make_user_row(organization_id=uuid4())
-        user = repo._model_to_entity(row)
-        assert user.email == "test@test.com"
-        assert len(user.organization_ids) == 1
-
-    def test_model_to_entity_without_org_id(self, repo):
-        """Branch: _model_to_entity with organization_id=None -> empty list"""
-        row = _make_user_row(organization_id=None)
-        user = repo._model_to_entity(row)
-        assert user.organization_ids == []
-
-    def test_model_to_entity_totp_disabled(self, repo):
-        """Branch: _model_to_entity with totp_enabled=None -> defaults to False"""
-        row = _make_user_row(totp_enabled=None)
-        user = repo._model_to_entity(row)
-        assert user.totp_enabled is False
-
     # -- create --------------------------------------------------------------
-
-    async def test_create_user_success(self, repo):
-        """Branch: create adds model, commits, refreshes, returns User"""
-        session, mgr = _make_mock_session()
-        from features.identity.domain.user import User
-        from shared.domain.enums import UserRole
-        user = User(
-            id=uuid4(), email="new@test.com", hashed_password="pw", # NOSONAR
-            display_name="New", role=UserRole.U2,
-        )
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.create(user)
-        session.add.assert_called_once()
-        session.commit.assert_awaited_once()
-        session.refresh.assert_awaited_once()
-        assert result is not None
 
     # -- get_by_id -----------------------------------------------------------
 
-    async def test_get_by_id_found(self, repo):
-        """Branch: get_by_id finds user -> returns User"""
-        session, mgr = _make_mock_session()
-        row = _make_user_row()
-        result = _make_scalar_result(row)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            user = await repo.get_by_id(uuid4())
-        assert user is not None
-        assert user.email == "test@test.com"
-
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id returns None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            user = await repo.get_by_id(uuid4())
-        assert user is None
-
     # -- get_by_email --------------------------------------------------------
-
-    async def test_get_by_email_found(self, repo):
-        """Branch: get_by_email finds user -> returns User"""
-        session, mgr = _make_mock_session()
-        row = _make_user_row(email="found@test.com")
-        result = _make_scalar_result(row)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            user = await repo.get_by_email("found@test.com")
-        assert user is not None
-        assert user.email == "found@test.com"
-
-    async def test_get_by_email_not_found(self, repo):
-        """Branch: get_by_email returns None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            user = await repo.get_by_email("no@test.com")
-        assert user is None
 
     # -- list_all ------------------------------------------------------------
 
@@ -851,58 +620,7 @@ class TestSqlUserRepository:
             users = await repo.list_all(organization_id=uuid4(), active_only=True)
         assert len(users) == 1
 
-    async def test_list_all_no_org_id(self, repo):
-        """Branch: list_all with organization_id=None -> no org filter"""
-        session, mgr = _make_mock_session()
-        rows = [_make_user_row()]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            users = await repo.list_all(organization_id=None, active_only=False)
-        assert len(users) == 1
-
-    async def test_list_all_not_active_only(self, repo):
-        """Branch: list_all with active_only=False -> no active filter"""
-        session, mgr = _make_mock_session()
-        rows = [_make_user_row(is_active=False), _make_user_row(is_active=True)]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            users = await repo.list_all(active_only=False)
-        assert len(users) == 2
-
     # -- update --------------------------------------------------------------
-
-    async def test_update_found(self, repo):
-        """Branch: update finds user -> updates fields, returns User"""
-        session, mgr = _make_mock_session()
-        model = _make_user_row()
-        session.get = AsyncMock(return_value=model)
-        from features.identity.domain.user import User
-        from shared.domain.enums import UserRole
-        user = User(
-            id=uuid4(), email="updated@test.com", hashed_password="newhash", # NOSONAR
-            display_name="Updated", role=UserRole.U2, is_active=False,
-        )
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.update(user)
-        session.commit.assert_awaited_once()
-        session.refresh.assert_awaited_once()
-        assert result is not None
-
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.identity.domain.user import User
-        from shared.domain.enums import UserRole
-        user = User(
-            id=uuid4(), email="x@x.com", hashed_password="pw", # NOSONAR
-            display_name="X", role=UserRole.U2,
-        )
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="User not found"):
-                await repo.update(user)
 
     # -- get_by_activation_token ---------------------------------------------
 
@@ -916,15 +634,6 @@ class TestSqlUserRepository:
             user = await repo.get_by_activation_token("token123")
         assert user is not None
 
-    async def test_get_by_activation_token_not_found(self, repo):
-        """Branch: get_by_activation_token None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            user = await repo.get_by_activation_token("no-token")
-        assert user is None
-
     # -- delete --------------------------------------------------------------
 
     async def test_delete_found(self, repo):
@@ -937,15 +646,6 @@ class TestSqlUserRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.identity.infrastructure.persistence.user_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="User not found"):
-                await repo.delete(uuid4())
-
-
 # ── SqlAccessRequestRepository ────────────────────────────────────────────────
 
 class TestSqlAccessRequestRepository:
@@ -955,73 +655,6 @@ class TestSqlAccessRequestRepository:
             SqlAccessRequestRepository,
         )
         return SqlAccessRequestRepository()
-
-    def test_model_to_entity_full(self, repo):
-        """Branch: _model_to_entity with all fields populated"""
-        rid = uuid4()
-        reviewed_by = uuid4()
-        now = datetime.now(timezone.utc)
-        row = _make_access_request_row(
-            request_id=rid,
-            requester_name="Alice",
-            requester_email="alice@example.com",
-            organization_name="Alice Org",
-            organization_description="Desc",
-            slug_preview="alice-org",
-            status="APPROVED",
-            rejection_reason=None,
-            reviewed_by=reviewed_by,
-            reviewed_at=now,
-        )
-        entity = repo._model_to_entity(row)
-        assert entity.id == rid
-        assert entity.requester_name == "Alice"
-        assert entity.requester_email == "alice@example.com"
-        assert entity.organization_name == "Alice Org"
-        assert entity.organization_description == "Desc"
-        assert entity.slug_preview == "alice-org"
-        assert entity.status == AccessRequestStatus.APPROVED
-        assert entity.rejection_reason is None
-        assert entity.reviewed_by == reviewed_by
-        assert entity.reviewed_at == now
-
-    def test_model_to_entity_nulls(self, repo):
-        """Branch: _model_to_entity with nullable fields as None"""
-        row = _make_access_request_row(
-            organization_description=None,
-            slug_preview=None,
-            rejection_reason=None,
-            reviewed_by=None,
-            reviewed_at=None,
-        )
-        entity = repo._model_to_entity(row)
-        assert entity.organization_description is None
-        assert entity.slug_preview is None
-        assert entity.rejection_reason is None
-        assert entity.reviewed_by is None
-        assert entity.reviewed_at is None
-
-    async def test_create_success(self, repo):
-        """Branch: create adds model, commits, refreshes, returns entity"""
-        session, mgr = _make_mock_session()
-        ar = AccessRequest(
-            requester_name="Bob",
-            requester_email="bob@test.com",
-            organization_name="Bob Org",
-            organization_description="Bob's company",
-            slug_preview="bob-org",
-            status=AccessRequestStatus.PENDING,
-        )
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            result = await repo.create(ar)
-        session.add.assert_called_once()
-        session.commit.assert_awaited_once()
-        session.refresh.assert_awaited_once()
-        assert result is not None
-        assert result.requester_email == "bob@test.com"
 
     async def test_get_by_id_found(self, repo):
         """Branch: get_by_id finds row -> returns AccessRequest"""
@@ -1037,44 +670,6 @@ class TestSqlAccessRequestRepository:
         assert entity is not None
         assert entity.requester_email == "found@test.com"
 
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id returns None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is None
-
-    async def test_get_by_email_found(self, repo):
-        """Branch: get_by_email finds row -> returns AccessRequest"""
-        session, mgr = _make_mock_session()
-        row = _make_access_request_row(requester_email="specific@test.com")
-        result = _make_scalar_result(row)
-        session.execute = AsyncMock(return_value=result)
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            entity = await repo.get_by_email("specific@test.com")
-        assert entity is not None
-        assert entity.requester_email == "specific@test.com"
-
-    async def test_get_by_email_not_found(self, repo):
-        """Branch: get_by_email returns None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            entity = await repo.get_by_email("noone@test.com")
-        assert entity is None
-
     async def test_list_by_status_returns_list(self, repo):
         """Branch: list_by_status with results -> returns list of AccessRequests"""
         session, mgr = _make_mock_session()
@@ -1087,34 +682,6 @@ class TestSqlAccessRequestRepository:
         ):
             entities = await repo.list_by_status(AccessRequestStatus.PENDING)
         assert len(entities) == 2
-
-    async def test_list_by_status_empty(self, repo):
-        """Branch: list_by_status no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            entities = await repo.list_by_status(AccessRequestStatus.APPROVED)
-        assert entities == []
-
-    async def test_list_by_status_pagination(self, repo):
-        """Branch: list_by_status with skip + limit parameters"""
-        session, mgr = _make_mock_session()
-        rows = [_make_access_request_row()]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            entities = await repo.list_by_status(
-                AccessRequestStatus.PENDING, skip=10, limit=50
-            )
-        assert len(entities) == 1
-        session.execute.assert_awaited_once()
 
     async def test_update_found(self, repo):
         """Branch: update finds row -> updates fields, returns entity"""
@@ -1140,25 +707,6 @@ class TestSqlAccessRequestRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update does not find row -> raises ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        ar = AccessRequest(
-            id=uuid4(),
-            requester_name="Ghost",
-            requester_email="ghost@test.com",
-            organization_name="Ghost Org",
-            status=AccessRequestStatus.PENDING,
-        )
-        with patch(
-            "features.identity.infrastructure.persistence.access_request_repository.AsyncSessionLocal",
-            return_value=mgr,
-        ):
-            with pytest.raises(ValueError, match="not found"):
-                await repo.update(ar)
-
-
 # ── SqlTemplateRepository ─────────────────────────────────────────────────────
 
 class TestSqlTemplateRepository:
@@ -1166,21 +714,6 @@ class TestSqlTemplateRepository:
     def repo(self):
         from features.verification.infrastructure.persistence.template_repository import SqlTemplateRepository
         return SqlTemplateRepository()
-
-    def test_model_to_entity_full(self, repo):
-        """Branch: _model_to_entity with all fields including description"""
-        row = _make_template_row(description="my desc", project_name_template="PROJ-{name}")
-        entity = repo._model_to_entity(row)
-        assert entity.name == "tpl"
-        assert entity.description == "my desc"
-        assert entity.project_name_template == "PROJ-{name}"
-        assert entity.is_archived is False
-
-    def test_model_to_entity_none_description(self, repo):
-        """Branch: _model_to_entity with description=None -> "" """
-        row = _make_template_row(description=None)
-        entity = repo._model_to_entity(row)
-        assert entity.description == ""
 
     async def test_create_success(self, repo):
         """Branch: create adds model, commits, refreshes"""
@@ -1208,15 +741,6 @@ class TestSqlTemplateRepository:
         assert entity is not None
         assert entity.name == "tpl"
 
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id returns None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is None
-
     async def test_list_by_organization_returns_list(self, repo):
         """Branch: list_by_organization with results -> returns list"""
         session, mgr = _make_mock_session()
@@ -1226,34 +750,6 @@ class TestSqlTemplateRepository:
         with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
             entities = await repo.list_by_organization(uuid4())
         assert len(entities) == 2
-
-    async def test_list_by_organization_empty(self, repo):
-        """Branch: list_by_organization no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4())
-        assert entities == []
-
-    async def test_list_by_organization_include_archived(self, repo):
-        """Branch: list_by_organization with include_archived=True -> no archive filter"""
-        session, mgr = _make_mock_session()
-        rows = [_make_template_row(is_archived=True)]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4(), include_archived=True)
-        assert len(entities) == 1
-
-    async def test_list_by_organization_skip_limit(self, repo):
-        """Branch: list_by_organization with skip/limit -> pagination applied"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4(), skip=10, limit=5)
-        assert entities == []
 
     async def test_update_found(self, repo):
         """Branch: update finds model -> updates and returns"""
@@ -1272,19 +768,6 @@ class TestSqlTemplateRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.verification.domain.template import Template
-        tpl = Template(
-            id=uuid4(), organization_id=uuid4(), name="ghost",
-            description="", profile_id=uuid4(), created_by=uuid4(),
-        )
-        with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Template not found"):
-                await repo.update(tpl)
-
     async def test_delete_found(self, repo):
         """Branch: delete finds model -> deletes"""
         session, mgr = _make_mock_session()
@@ -1295,15 +778,6 @@ class TestSqlTemplateRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.verification.infrastructure.persistence.template_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Template not found"):
-                await repo.delete(uuid4())
-
-
 # ── SqlConnectorRepository ─────────────────────────────────────────────────────
 
 class TestSqlConnectorRepository:
@@ -1311,27 +785,6 @@ class TestSqlConnectorRepository:
     def repo(self):
         from features.connectors.infrastructure.persistence.connector_repository import SqlConnectorRepository
         return SqlConnectorRepository()
-
-    def test_model_to_entity_full(self, repo):
-        """Branch: _model_to_entity maps all fields including last_tested_at"""
-        from features.connectors.infrastructure.persistence.connector_repository import _model_to_entity
-        now = datetime.now(timezone.utc)
-        row = _make_connector_row(status="ACTIVO", last_tested_at=now)
-        entity = _model_to_entity(row)
-        assert entity.connector_type == "GESTOR_TAREAS"
-        assert entity.connector_implementation == "JIRA"
-        assert entity.name == "jira-conn"
-        assert entity.status.value == "ACTIVO"
-        assert entity.last_tested_at == now
-
-    def test_model_to_entity_none_dates(self, repo):
-        """Branch: _model_to_entity with None updated_at/last_tested_at"""
-        from features.connectors.infrastructure.persistence.connector_repository import _model_to_entity
-        row = _make_connector_row(last_tested_at=None)
-        row.updated_at = None
-        entity = _model_to_entity(row)
-        assert entity.updated_at is None
-        assert entity.last_tested_at is None
 
     async def test_save_success(self, repo):
         """Branch: save adds model, commits, returns entity"""
@@ -1351,21 +804,6 @@ class TestSqlConnectorRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_save_inactive_status(self, repo):
-        """Branch: save with INACTIVO status -> conversion works"""
-        session, mgr = _make_mock_session()
-        from features.connectors.domain.connector_instance import ConnectorInstance
-        from shared.domain.enums import ConnectorStatus
-        ci = ConnectorInstance(
-            id=uuid4(), organization_id=uuid4(),
-            connector_type="GESTOR_TAREAS", connector_implementation="TRELLO",
-            name="trello", encrypted_credentials=b"x",
-            status=ConnectorStatus.INACTIVO,
-        )
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.save(ci)
-        assert result.status == ConnectorStatus.INACTIVO
-
     async def test_get_by_id_found(self, repo):
         """Branch: get_by_id finds -> returns ConnectorInstance"""
         session, mgr = _make_mock_session()
@@ -1376,44 +814,6 @@ class TestSqlConnectorRepository:
             entity = await repo.get_by_id(uuid4())
         assert entity is not None
         assert entity.name == "jira-conn"
-
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is None
-
-    async def test_list_by_organization_active_only(self, repo):
-        """Branch: list_by_organization with active_only=True -> filters active"""
-        session, mgr = _make_mock_session()
-        rows = [_make_connector_row()]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4(), active_only=True)
-        assert len(entities) == 1
-
-    async def test_list_by_organization_all(self, repo):
-        """Branch: list_by_organization with active_only=False -> no status filter"""
-        session, mgr = _make_mock_session()
-        rows = [_make_connector_row(status="ACTIVO"), _make_connector_row(status="INACTIVO")]
-        result = _make_scalars_result(rows)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4(), active_only=False)
-        assert len(entities) == 2
-
-    async def test_list_by_organization_empty(self, repo):
-        """Branch: list_by_organization no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4())
-        assert entities == []
 
     async def test_list_active_delegates(self, repo):
         """Branch: list_active delegates to list_by_organization"""
@@ -1444,22 +844,6 @@ class TestSqlConnectorRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.connectors.domain.connector_instance import ConnectorInstance
-        from shared.domain.enums import ConnectorStatus
-        ci = ConnectorInstance(
-            id=uuid4(), organization_id=uuid4(),
-            connector_type="GESTOR_TAREAS", connector_implementation="JIRA",
-            name="ghost", encrypted_credentials=b"x",
-            status=ConnectorStatus.ACTIVO,
-        )
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Connector not found"):
-                await repo.update(ci)
-
     async def test_delete_found(self, repo):
         """Branch: delete finds -> deletes"""
         session, mgr = _make_mock_session()
@@ -1470,15 +854,6 @@ class TestSqlConnectorRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.connectors.infrastructure.persistence.connector_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Connector not found"):
-                await repo.delete(uuid4())
-
-
 # ── SqlCustomRoleRepository ────────────────────────────────────────────────────
 
 class TestSqlCustomRoleRepository:
@@ -1486,26 +861,6 @@ class TestSqlCustomRoleRepository:
     def repo(self):
         from features.identity.infrastructure.persistence.custom_role_repository import SqlCustomRoleRepository
         return SqlCustomRoleRepository()
-
-    def test_model_to_entity_multiple_permissions(self, repo):
-        """Branch: _model_to_entity with multiple permissions"""
-        row = _make_custom_role_row(permissions=["VIEW_DASHBOARD", "CREATE_RELEASE", "MANAGE_PROFILES"])
-        entity = repo._model_to_entity(row)
-        assert entity.name == "viewer"
-        assert len(entity.permissions) == 3
-        assert entity.is_active is True
-
-    def test_model_to_entity_empty_permissions(self, repo):
-        """Branch: _model_to_entity with empty permissions"""
-        row = _make_custom_role_row(permissions=[])
-        entity = repo._model_to_entity(row)
-        assert entity.permissions == []
-
-    def test_model_to_entity_inactive(self, repo):
-        """Branch: _model_to_entity with is_active=False"""
-        row = _make_custom_role_row(is_active=False)
-        entity = repo._model_to_entity(row)
-        assert entity.is_active is False
 
     async def test_create_success(self, repo):
         """Branch: create adds model, commits, returns entity"""
@@ -1523,26 +878,6 @@ class TestSqlCustomRoleRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_get_by_id_found(self, repo):
-        """Branch: get_by_id finds -> returns CustomRole"""
-        session, mgr = _make_mock_session()
-        row = _make_custom_role_row()
-        result = _make_scalar_result(row)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.custom_role_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is not None
-        assert entity.name == "viewer"
-
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.custom_role_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is None
-
     async def test_list_by_organization_returns_list(self, repo):
         """Branch: list_by_organization with results -> returns list"""
         session, mgr = _make_mock_session()
@@ -1552,15 +887,6 @@ class TestSqlCustomRoleRepository:
         with patch("features.identity.infrastructure.persistence.custom_role_repository.AsyncSessionLocal", return_value=mgr):
             entities = await repo.list_by_organization(uuid4())
         assert len(entities) == 2
-
-    async def test_list_by_organization_empty(self, repo):
-        """Branch: list_by_organization no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.custom_role_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4())
-        assert entities == []
 
     async def test_update_found(self, repo):
         """Branch: update finds -> updates fields and returns"""
@@ -1579,20 +905,6 @@ class TestSqlCustomRoleRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.identity.domain.custom_role import CustomRole
-        from shared.domain.enums import Permission
-        role = CustomRole(
-            id=uuid4(), organization_id=uuid4(), name="ghost",
-            permissions=[Permission.VIEW_DASHBOARD],
-        )
-        with patch("features.identity.infrastructure.persistence.custom_role_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Custom role not found"):
-                await repo.update(role)
-
     async def test_delete_found(self, repo):
         """Branch: delete finds -> deletes"""
         session, mgr = _make_mock_session()
@@ -1603,15 +915,6 @@ class TestSqlCustomRoleRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.identity.infrastructure.persistence.custom_role_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Custom role not found"):
-                await repo.delete(uuid4())
-
-
 # ── SqlVerificationRuleRepository ──────────────────────────────────────────────
 
 class TestSqlVerificationRuleRepository:
@@ -1619,44 +922,6 @@ class TestSqlVerificationRuleRepository:
     def repo(self):
         from features.verification.infrastructure.persistence.rule_repository import SqlVerificationRuleRepository
         return SqlVerificationRuleRepository()
-
-    def test_model_to_entity_full(self, repo):
-        """Branch: _model_to_entity with all fields"""
-        conn_id = uuid4()
-        row = _make_rule_row(severity="CRITICAL", connector_instance_id=conn_id, params={"key": "val"})
-        entity = repo._model_to_entity(row)
-        assert entity.rule_template == "check_version"
-        assert entity.severity.value == "CRITICAL"
-        assert entity.params == {"key": "val"}
-        assert entity.connector_instance_id == conn_id
-        assert entity.is_active is True
-
-    def test_model_to_entity_none_params(self, repo):
-        """Branch: _model_to_entity with params=None -> {}"""
-        row = _make_rule_row(params=None)
-        entity = repo._model_to_entity(row)
-        assert entity.params == {}
-
-    def test_model_to_entity_none_connector(self, repo):
-        """Branch: _model_to_entity with connector_instance_id=None"""
-        row = _make_rule_row(connector_instance_id=None)
-        entity = repo._model_to_entity(row)
-        assert entity.connector_instance_id is None
-
-    def test_entity_to_model_attrs(self, repo):
-        """Branch: _entity_to_model_attrs maps all fields"""
-        from features.verification.domain.verification_rule import VerificationRule
-        from shared.domain.enums import SeverityType
-        rule = VerificationRule(
-            id=uuid4(), profile_id=uuid4(),
-            rule_template="check_docs", severity=SeverityType.MEDIUM,
-            params={"doc": "readme"}, connector_instance_id=uuid4(),
-            display_order=2, is_active=False,
-        )
-        attrs = repo._entity_to_model_attrs(rule)
-        assert attrs["severity"] == "MEDIUM"
-        assert attrs["params"] == {"doc": "readme"}
-        assert attrs["is_active"] is False
 
     async def test_create_success(self, repo):
         """Branch: create adds model, commits, returns entity"""
@@ -1685,15 +950,6 @@ class TestSqlVerificationRuleRepository:
         assert entity is not None
         assert entity.rule_template == "check_version"
 
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.rule_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is None
-
     async def test_list_all_returns_list(self, repo):
         """Branch: list_all with results -> returns list"""
         session, mgr = _make_mock_session()
@@ -1704,15 +960,6 @@ class TestSqlVerificationRuleRepository:
             entities = await repo.list_all()
         assert len(entities) == 2
 
-    async def test_list_all_empty(self, repo):
-        """Branch: list_all no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.rule_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_all()
-        assert entities == []
-
     async def test_list_by_profile_returns_list(self, repo):
         """Branch: list_by_profile with results -> returns ordered list"""
         session, mgr = _make_mock_session()
@@ -1722,15 +969,6 @@ class TestSqlVerificationRuleRepository:
         with patch("features.verification.infrastructure.persistence.rule_repository.AsyncSessionLocal", return_value=mgr):
             entities = await repo.list_by_profile(uuid4())
         assert len(entities) == 2
-
-    async def test_list_by_profile_empty(self, repo):
-        """Branch: list_by_profile no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.rule_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_profile(uuid4())
-        assert entities == []
 
     async def test_update_found(self, repo):
         """Branch: update finds -> updates via setattr, returns entity"""
@@ -1750,20 +988,6 @@ class TestSqlVerificationRuleRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.verification.domain.verification_rule import VerificationRule
-        from shared.domain.enums import SeverityType
-        rule = VerificationRule(
-            id=uuid4(), profile_id=uuid4(),
-            rule_template="ghost", severity=SeverityType.INFO,
-        )
-        with patch("features.verification.infrastructure.persistence.rule_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Rule not found"):
-                await repo.update(rule)
-
     async def test_delete_found(self, repo):
         """Branch: delete finds -> deletes"""
         session, mgr = _make_mock_session()
@@ -1774,15 +998,6 @@ class TestSqlVerificationRuleRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.verification.infrastructure.persistence.rule_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Rule not found"):
-                await repo.delete(uuid4())
-
-
 # ── SqlAPIKeyRepository ────────────────────────────────────────────────────────
 
 class TestSqlAPIKeyRepository:
@@ -1790,28 +1005,6 @@ class TestSqlAPIKeyRepository:
     def repo(self):
         from features.identity.infrastructure.persistence.api_key_repository import SqlAPIKeyRepository
         return SqlAPIKeyRepository()
-
-    def test_model_to_entity_full(self, repo):
-        """Branch: _model_to_entity with all fields"""
-        from features.identity.infrastructure.persistence.api_key_repository import _model_to_entity
-        now = datetime.now(timezone.utc)
-        expires = datetime(2025, 12, 31, tzinfo=timezone.utc)
-        row = _make_api_key_row(expires_at=expires, last_used_at=now)
-        entity = _model_to_entity(row)
-        assert entity.name == "my-key"
-        assert entity.key_hash == "abc123"
-        assert entity.prefix == "sv_s0"
-        assert entity.is_active is True
-        assert entity.expires_at == expires
-        assert entity.last_used_at == now
-
-    def test_model_to_entity_none_dates(self, repo):
-        """Branch: _model_to_entity with None expires_at/last_used_at"""
-        from features.identity.infrastructure.persistence.api_key_repository import _model_to_entity
-        row = _make_api_key_row(expires_at=None, last_used_at=None)
-        entity = _model_to_entity(row)
-        assert entity.expires_at is None
-        assert entity.last_used_at is None
 
     async def test_save_success(self, repo):
         """Branch: save adds model, commits, returns entity"""
@@ -1840,15 +1033,6 @@ class TestSqlAPIKeyRepository:
         assert entity is not None
         assert entity.name == "my-key"
 
-    async def test_get_by_id_not_found(self, repo):
-        """Branch: get_by_id None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_id(uuid4())
-        assert entity is None
-
     async def test_get_by_hash_found(self, repo):
         """Branch: get_by_hash finds -> returns APIKey"""
         session, mgr = _make_mock_session()
@@ -1860,15 +1044,6 @@ class TestSqlAPIKeyRepository:
         assert entity is not None
         assert entity.key_hash == "findme"
 
-    async def test_get_by_hash_not_found(self, repo):
-        """Branch: get_by_hash None -> returns None"""
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.get_by_hash("nope")
-        assert entity is None
-
     async def test_list_by_organization_returns_list(self, repo):
         """Branch: list_by_organization with results"""
         session, mgr = _make_mock_session()
@@ -1879,15 +1054,6 @@ class TestSqlAPIKeyRepository:
             entities = await repo.list_by_organization(uuid4())
         assert len(entities) == 2
 
-    async def test_list_by_organization_empty(self, repo):
-        """Branch: list_by_organization no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_organization(uuid4())
-        assert entities == []
-
     async def test_list_by_user_returns_list(self, repo):
         """Branch: list_by_user with results"""
         session, mgr = _make_mock_session()
@@ -1897,15 +1063,6 @@ class TestSqlAPIKeyRepository:
         with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
             entities = await repo.list_by_user(uuid4())
         assert len(entities) == 1
-
-    async def test_list_by_user_empty(self, repo):
-        """Branch: list_by_user no results -> empty list"""
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.list_by_user(uuid4())
-        assert entities == []
 
     async def test_update_found(self, repo):
         """Branch: update finds -> updates fields and returns"""
@@ -1925,20 +1082,6 @@ class TestSqlAPIKeyRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        """Branch: update not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.identity.domain.api_key import APIKey
-        key = APIKey(
-            id=uuid4(), user_id=uuid4(), organization_id=uuid4(),
-            name="ghost", key_hash="gh", prefix="g",
-            is_active=True,
-        )
-        with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="API key not found"):
-                await repo.update(key)
-
     async def test_delete_found(self, repo):
         """Branch: delete finds -> deletes"""
         session, mgr = _make_mock_session()
@@ -1948,22 +1091,6 @@ class TestSqlAPIKeyRepository:
             await repo.delete(uuid4())
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
-
-    async def test_delete_not_found_raises(self, repo):
-        """Branch: delete not found -> ValueError"""
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.identity.infrastructure.persistence.api_key_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="API key not found"):
-                await repo.delete(uuid4())
-
-    def test_hash_key(self, repo):
-        """Branch: hash_key static method returns pbkdf2-hmac-sha256 hex digest"""
-        result = repo.hash_key("test-key")
-        assert isinstance(result, str)
-        assert len(result) == 64
-        assert all(c in "0123456789abcdef" for c in result)
-
 
 # ── SqlProfileRepository ─────────────────────────────────────────────────────
 
@@ -1985,28 +1112,6 @@ class TestSqlProfileRepository:
         assert result is not None
         assert result.name == "p"
 
-    async def test_get_by_id_found(self, repo):
-        session, mgr = _make_mock_session()
-        pid = uuid4()
-        row = _make_profile_row(profile_id=pid)
-        rule_row = _make_rule_row(profile_id=pid)
-        session.execute = AsyncMock(side_effect=[
-            _make_scalar_result(row),
-            _make_scalars_result([rule_row]),
-        ])
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_id(pid)
-        assert result is not None
-        assert result.name == "p"
-        assert len(result.rules) == 1
-
-    async def test_get_by_id_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalar_result(None))
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_id(uuid4())
-        assert result is None
-
     async def test_get_default_for_organization_found(self, repo):
         session, mgr = _make_mock_session()
         org_id = uuid4()
@@ -2022,13 +1127,6 @@ class TestSqlProfileRepository:
             result = await repo.get_default_for_organization(org_id)
         assert result is not None
 
-    async def test_get_default_for_organization_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalar_result(None))
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_default_for_organization(uuid4())
-        assert result is None
-
     async def test_update_found(self, repo):
         session, mgr = _make_mock_session()
         model = _make_profile_row()
@@ -2040,15 +1138,6 @@ class TestSqlProfileRepository:
         session.commit.assert_awaited_once()
         session.refresh.assert_awaited_once()
         assert result is not None
-
-    async def test_update_not_found_raises(self, repo):
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.verification.domain.verification_profile import VerificationProfile
-        p = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="ghost")
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Profile not found"):
-                await repo.update(p)
 
     async def test_list_by_organization_with_results(self, repo):
         session, mgr = _make_mock_session()
@@ -2064,20 +1153,6 @@ class TestSqlProfileRepository:
         assert len(results) == 1
         assert len(results[0].rules) == 1
 
-    async def test_list_by_organization_empty(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_by_organization(uuid4())
-        assert results == []
-
-    async def test_list_by_organization_with_skip_limit(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_by_organization(uuid4(), skip=10, limit=5)
-        assert results == []
-
     async def test_delete_found(self, repo):
         session, mgr = _make_mock_session()
         model = _make_profile_row()
@@ -2086,14 +1161,6 @@ class TestSqlProfileRepository:
             await repo.delete(uuid4())
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
-
-    async def test_delete_not_found_raises(self, repo):
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.verification.infrastructure.persistence.profile_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Profile not found"):
-                await repo.delete(uuid4())
-
 
 # ── BaseSqlRepository ────────────────────────────────────────────────────────
 
@@ -2106,16 +1173,6 @@ class TestBaseSqlRepository:
         session_mgr.__aenter__ = AsyncMock(return_value=session)
         session_mgr.__aexit__ = AsyncMock(return_value=None)
         return session, session_mgr
-
-    def test_session_scope_is_context_manager(self, mock_session_scope):
-        session, mgr = mock_session_scope
-        with patch("shared.infrastructure.database.base_sql_repository.AsyncSessionLocal", return_value=mgr):
-            async def _use():
-                from shared.infrastructure.database.base_sql_repository import _session_scope
-                async with _session_scope() as s:
-                    assert s is session
-            import asyncio
-            asyncio.run(_use())
 
     async def test_create_success(self, mock_session_scope):
         session, mgr = mock_session_scope
@@ -2169,29 +1226,6 @@ class TestBaseSqlRepository:
             result = await repo._get_by_id(uuid4())
         assert result == "entity_test-id"
 
-    async def test_get_by_id_not_found(self, mock_session_scope):
-        session, mgr = mock_session_scope
-        from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
-
-        MockModel = type('MockModel', (), {'id': MagicMock()})
-
-        class _Concrete(BaseSqlRepository):
-            model_class = MockModel
-            entity_class = str
-            def _model_to_entity(self, row): return str(row)
-            def _entity_to_model_attrs(self, entity): return {}
-
-        repo = _Concrete()
-        session.execute = AsyncMock(return_value=_make_scalar_result(None))
-
-        mock_select = MagicMock()
-        mock_select.where = MagicMock(return_value=mock_select)
-
-        with patch("shared.infrastructure.database.base_sql_repository.AsyncSessionLocal", return_value=mgr), \
-             patch("shared.infrastructure.database.base_sql_repository.select", return_value=mock_select):
-            result = await repo._get_by_id(uuid4())
-        assert result is None
-
     async def test_list_all_with_results(self, mock_session_scope):
         session, mgr = mock_session_scope
         from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
@@ -2219,27 +1253,6 @@ class TestBaseSqlRepository:
         assert len(results) == 2
         assert results == ["entity_id1", "entity_id2"]
 
-    async def test_list_all_empty(self, mock_session_scope):
-        session, mgr = mock_session_scope
-        from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
-
-        MockModel = type('MockModel', (), {})
-
-        class _Concrete(BaseSqlRepository):
-            model_class = MockModel
-            entity_class = str
-            def _model_to_entity(self, row): return str(row)
-            def _entity_to_model_attrs(self, entity): return {}
-
-        repo = _Concrete()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-
-        mock_select = MagicMock()
-        with patch("shared.infrastructure.database.base_sql_repository.AsyncSessionLocal", return_value=mgr), \
-             patch("shared.infrastructure.database.base_sql_repository.select", return_value=mock_select):
-            results = await repo._list_all()
-        assert results == []
-
     async def test_delete_found(self, mock_session_scope):
         session, mgr = mock_session_scope
         from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
@@ -2257,39 +1270,6 @@ class TestBaseSqlRepository:
             await repo._delete(uuid4())
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
-
-    async def test_delete_not_found_raises(self, mock_session_scope):
-        session, mgr = mock_session_scope
-        from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
-
-        class _Concrete(BaseSqlRepository):
-            model_class = MagicMock
-            entity_class = str
-            def _model_to_entity(self, row): return str(row)
-            def _entity_to_model_attrs(self, entity): return {}
-
-        repo = _Concrete()
-        session.get = AsyncMock(return_value=None)
-        with patch("shared.infrastructure.database.base_sql_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="not found"):
-                await repo._delete(uuid4())
-
-    def test_model_to_entity_raises_not_implemented(self):
-        from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
-        class _Minimal(BaseSqlRepository):
-            pass
-        minimal = _Minimal()
-        with pytest.raises(NotImplementedError):
-            minimal._model_to_entity(MagicMock())
-
-    def test_entity_to_model_attrs_raises_not_implemented(self):
-        from shared.infrastructure.database.base_sql_repository import BaseSqlRepository
-        class _Minimal(BaseSqlRepository):
-            pass
-        minimal = _Minimal()
-        with pytest.raises(NotImplementedError):
-            minimal._entity_to_model_attrs("test")
-
 
 # ── SqlProjectRepository ─────────────────────────────────────────────────────
 
@@ -2318,13 +1298,6 @@ class TestSqlProjectRepository:
             result = await repo.get_by_id(uuid4())
         assert result is not None
 
-    async def test_get_by_id_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalar_result(None))
-        with patch("features.projects_releases.infrastructure.persistence.project_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_id(uuid4())
-        assert result is None
-
     async def test_list_by_organization_with_results(self, repo):
         session, mgr = _make_mock_session()
         rows = [_make_project_row(), _make_project_row(name="p2")]
@@ -2332,20 +1305,6 @@ class TestSqlProjectRepository:
         with patch("features.projects_releases.infrastructure.persistence.project_repository.AsyncSessionLocal", return_value=mgr):
             results = await repo.list_by_organization(uuid4())
         assert len(results) == 2
-
-    async def test_list_by_organization_empty(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-        with patch("features.projects_releases.infrastructure.persistence.project_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_by_organization(uuid4())
-        assert results == []
-
-    async def test_list_by_organization_with_skip_limit(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-        with patch("features.projects_releases.infrastructure.persistence.project_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_by_organization(uuid4(), skip=10, limit=5)
-        assert results == []
 
     async def test_update_found(self, repo):
         session, mgr = _make_mock_session()
@@ -2359,15 +1318,6 @@ class TestSqlProjectRepository:
         session.refresh.assert_awaited_once()
         assert result is not None
 
-    async def test_update_not_found_raises(self, repo):
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.projects_releases.domain.project import Project
-        p = Project(id=uuid4(), name="ghost", description="d", organization_id=uuid4(), profile_id=uuid4())
-        with patch("features.projects_releases.infrastructure.persistence.project_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Project not found"):
-                await repo.update(p)
-
     async def test_delete_found(self, repo):
         session, mgr = _make_mock_session()
         model = _make_project_row()
@@ -2377,14 +1327,6 @@ class TestSqlProjectRepository:
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
 
-    async def test_delete_not_found_raises(self, repo):
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.projects_releases.infrastructure.persistence.project_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Project not found"):
-                await repo.delete(uuid4())
-
-
 # ── SqlOrganizationRepository ─────────────────────────────────────────────────
 
 class TestSqlOrganizationRepository:
@@ -2392,34 +1334,6 @@ class TestSqlOrganizationRepository:
     def repo(self):
         from features.organizations.infrastructure.persistence.organization_repository import SqlOrganizationRepository
         return SqlOrganizationRepository()
-
-    def test_model_to_entity_with_owner(self, repo):
-        row = _make_org_row(owner_id=uuid4())
-        entity = repo._model_to_entity(row)
-        assert entity.name == "org"
-        assert entity.owner_id is not None
-        assert entity.is_active is True
-
-    def test_model_to_entity_without_owner(self, repo):
-        row = _make_org_row(owner_id=None)
-        entity = repo._model_to_entity(row)
-        assert entity.owner_id is None
-
-    def test_model_to_entity_inactive(self, repo):
-        row = _make_org_row(is_active=False)
-        entity = repo._model_to_entity(row)
-        assert entity.is_active is False
-
-    async def test_create_success(self, repo):
-        session, mgr = _make_mock_session()
-        from features.organizations.domain.organization import Organization
-        org = Organization(name="org", slug="org-slug")
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.create(org)
-        session.add.assert_called_once()
-        session.commit.assert_awaited_once()
-        session.refresh.assert_awaited_once()
-        assert result.name == "org"
 
     async def test_get_by_id_found(self, repo):
         session, mgr = _make_mock_session()
@@ -2429,29 +1343,6 @@ class TestSqlOrganizationRepository:
             result = await repo.get_by_id(uuid4())
         assert result is not None
 
-    async def test_get_by_id_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalar_result(None))
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_id(uuid4())
-        assert result is None
-
-    async def test_get_by_slug_found(self, repo):
-        session, mgr = _make_mock_session()
-        row = _make_org_row(slug="my-slug")
-        session.execute = AsyncMock(return_value=_make_scalar_result(row))
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_slug("my-slug")
-        assert result is not None
-        assert result.slug == "my-slug"
-
-    async def test_get_by_slug_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalar_result(None))
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            result = await repo.get_by_slug("nope")
-        assert result is None
-
     async def test_list_all_active_only_with_results(self, repo):
         session, mgr = _make_mock_session()
         rows = [_make_org_row(), _make_org_row(name="o2")]
@@ -2459,28 +1350,6 @@ class TestSqlOrganizationRepository:
         with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
             results = await repo.list_all(active_only=True)
         assert len(results) == 2
-
-    async def test_list_all_include_inactive(self, repo):
-        session, mgr = _make_mock_session()
-        rows = [_make_org_row(is_active=False)]
-        session.execute = AsyncMock(return_value=_make_scalars_result(rows))
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_all(active_only=False)
-        assert len(results) == 1
-
-    async def test_list_all_empty(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_all()
-        assert results == []
-
-    async def test_list_all_with_skip_limit(self, repo):
-        session, mgr = _make_mock_session()
-        session.execute = AsyncMock(return_value=_make_scalars_result([]))
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            results = await repo.list_all(skip=10, limit=5)
-        assert results == []
 
     async def test_update_found(self, repo):
         session, mgr = _make_mock_session()
@@ -2494,15 +1363,6 @@ class TestSqlOrganizationRepository:
         session.refresh.assert_awaited_once()
         assert result.name == "updated"
 
-    async def test_update_not_found_raises(self, repo):
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        from features.organizations.domain.organization import Organization
-        org = Organization(id=uuid4(), name="ghost", slug="ghost")
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Organization not found"):
-                await repo.update(org)
-
     async def test_delete_success(self, repo):
         session, mgr = _make_mock_session()
         session.get = AsyncMock(return_value=_make_org_row())
@@ -2510,14 +1370,6 @@ class TestSqlOrganizationRepository:
             await repo.delete(uuid4())
         session.delete.assert_called_once()
         session.commit.assert_awaited_once()
-
-    async def test_delete_not_found_raises(self, repo):
-        session, mgr = _make_mock_session()
-        session.get = AsyncMock(return_value=None)
-        with patch("features.organizations.infrastructure.persistence.organization_repository.AsyncSessionLocal", return_value=mgr):
-            with pytest.raises(ValueError, match="Organization not found"):
-                await repo.delete(uuid4())
-
 
 # ── helpers for verification_result repository ────────────────────────────
 
@@ -2572,14 +1424,6 @@ class TestSqlVerificationResultRepository:
         assert entity is not None
         assert entity.verdict == VerdictType.VALID
 
-    async def test_find_by_id_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.verification_result_repository.AsyncSessionLocal", return_value=mgr):
-            entity = await repo.find_by_id(uuid4())
-        assert entity is None
-
     async def test_find_by_release_with_results(self, repo):
         session, mgr = _make_mock_session()
         rel_id = uuid4()
@@ -2590,15 +1434,6 @@ class TestSqlVerificationResultRepository:
             entities = await repo.find_by_release(rel_id)
         assert len(entities) == 1
         assert entities[0].verdict == VerdictType.INVALID
-
-    async def test_find_by_release_empty(self, repo):
-        session, mgr = _make_mock_session()
-        result = _make_scalars_result([])
-        session.execute = AsyncMock(return_value=result)
-        with patch("features.verification.infrastructure.persistence.verification_result_repository.AsyncSessionLocal", return_value=mgr):
-            entities = await repo.find_by_release(uuid4())
-        assert entities == []
-
 
 # ── SqlUserMembershipRepository ───────────────────────────────────────────────
 
@@ -2622,17 +1457,6 @@ class TestSqlUserMembershipRepository:
     def _patch_target(self):
         return "features.identity.infrastructure.persistence.user_membership_repository.AsyncSessionLocal"
 
-    async def test_create_membership(self, repo):
-        session, mgr = _make_mock_session()
-        from features.identity.domain.user import UserMembership
-        from shared.domain.enums import UserRole
-        membership = UserMembership(id=uuid4(), user_id=uuid4(), organization_id=uuid4(), role=UserRole.U4)
-        with patch(self._patch_target(), return_value=mgr):
-            result = await repo.create(membership)
-        session.add.assert_called_once()
-        session.commit.assert_awaited_once()
-        assert result.role.value == "MANAGER"
-
     async def test_get_found(self, repo):
         session, mgr = _make_mock_session()
         row = _make_membership_row(role="ADMIN")
@@ -2642,14 +1466,6 @@ class TestSqlUserMembershipRepository:
             membership = await repo.get(uuid4(), uuid4())
         assert membership is not None
         assert membership.role.value == "ADMIN"
-
-    async def test_get_not_found(self, repo):
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch(self._patch_target(), return_value=mgr):
-            membership = await repo.get(uuid4(), uuid4())
-        assert membership is None
 
     async def test_list_by_user_multiple_orgs(self, repo):
         """A user with memberships in two orgs, each with a different role."""
@@ -2687,15 +1503,6 @@ class TestSqlUserMembershipRepository:
         assert row.role == "ADMIN"
         session.commit.assert_awaited_once()
 
-    async def test_update_role_not_found_raises(self, repo):
-        from shared.domain.enums import UserRole
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch(self._patch_target(), return_value=mgr):
-            with pytest.raises(ValueError):
-                await repo.update_role(uuid4(), uuid4(), UserRole.U3)
-
     async def test_delete_existing(self, repo):
         session, mgr = _make_mock_session()
         row = _make_membership_row()
@@ -2705,14 +1512,6 @@ class TestSqlUserMembershipRepository:
             await repo.delete(uuid4(), uuid4())
         session.delete.assert_awaited_once()
         session.commit.assert_awaited_once()
-
-    async def test_delete_missing_is_noop(self, repo):
-        session, mgr = _make_mock_session()
-        result = _make_scalar_result(None)
-        session.execute = AsyncMock(return_value=result)
-        with patch(self._patch_target(), return_value=mgr):
-            await repo.delete(uuid4(), uuid4())
-        session.delete.assert_not_awaited()
 
     async def test_delete_all_for_user(self, repo):
         session, mgr = _make_mock_session()

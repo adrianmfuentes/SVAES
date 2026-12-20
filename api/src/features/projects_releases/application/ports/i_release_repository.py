@@ -52,6 +52,10 @@ class IReleaseRepository(ABC):
         pass
 
     @abstractmethod
+    async def get_id_by_pending_task(self, task_id: str) -> Optional[uuid.UUID]:
+        pass
+
+    @abstractmethod
     async def delete(self, release_id: uuid.UUID) -> None:
         pass
 

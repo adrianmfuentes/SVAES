@@ -21,15 +21,15 @@
     "@angular/platform-browser": "^22.1.6",
     "@angular/platform-server": "^22.3.3",
     "@angular/router": "^22.3.3",
-    "@angular/ssr": "^22.3.1",
+    "@angular/ssr": "^22.3.2",
     "chart.js": "^4.6.3",
     "ng2-charts": "^11.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/build": "^22.3.1",
-    "@angular/cli": "^22.3.1",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.1.6",
     "@hey-api/client-fetch": "^0.13.1",
     "@hey-api/openapi-ts": "^0.99.0",
@@ -37,9 +37,9 @@
     "@types/jasmine": "^7.0.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "4.1.12",
-    "jsdom": "^31.1.0",
-    "playwright": "^1.65.2",
-    "prettier": "^3.10.2",
+    "jsdom": "^31.3.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "vitest": "4.1.12"
   }

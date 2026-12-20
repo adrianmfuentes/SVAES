@@ -11,11 +11,9 @@ Total: 5 tests
 import json
 import time
 import base64
-import os
 import pytest
 from uuid import uuid4
 
-import jwt as pyjwt
 
 pytestmark = pytest.mark.security
 

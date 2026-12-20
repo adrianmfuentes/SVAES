@@ -1,198 +1,304 @@
-    <div class="auth">
-      <header class="auth__top">
-        <a routerLink="/" class="auth__home">
-          <img class="auth__logo" src="/images/logo/svaes-logo-ink.svg" alt="SVAES" width="98" height="36" />
-        </a>
-        <a routerLink="/" class="auth__back">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
-            <path d="M12 7H2M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+<div class="auth">
+  <header class="auth__top">
+    <a routerLink="/" class="auth__home">
+      <img
+        class="auth__logo"
+        src="/images/logo/svaes-logo-ink.svg"
+        alt="SVAES"
+        width="98"
+        height="36"
+      />
+    </a>
+    <a routerLink="/" class="auth__back">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M12 7H2M6 3L2 7l4 4"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="square"
+        />
+      </svg>
+      {{ 'login.back_home' | t }}
+    </a>
+    <app-lang-toggle theme="light" />
+  </header>
+
+  <main class="auth__main">
+    <div class="auth__intro">
+      <h1>{{ 'access_request.title' | t }}</h1>
+      <p>{{ 'access_request.subtitle' | t }}</p>
+      <p class="auth__academic">
+        <strong>{{ 'landing.academic_banner_label' | t }}.</strong>
+        {{ 'landing.academic_banner_text' | t }}
+      </p>
+    </div>
+
+    <div class="auth__panel">
+      @if (submitted()) {
+        <div class="done">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
+            <path
+              d="M8 12l3 3 5-5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="square"
+            />
           </svg>
-          {{ 'login.back_home' | t }}
-        </a>
-        <app-lang-toggle theme="light" />
-      </header>
-
-      <main class="auth__main">
-        <div class="auth__intro">
-          <h1>{{ 'access_request.title' | t }}</h1>
-          <p>{{ 'access_request.subtitle' | t }}</p>
-          <p class="auth__academic">
-            <strong>{{ 'landing.academic_banner_label' | t }}.</strong> {{ 'landing.academic_banner_text' | t }}
-          </p>
+          <h2 class="auth__title">{{ 'access_request.success_title' | t }}</h2>
+          <p class="auth__hint">{{ 'access_request.success_desc' | t }}</p>
+          <a routerLink="/" class="btn btn--ghost">{{ 'login.back_home' | t }}</a>
         </div>
+      } @else {
+        <ol class="steps">
+          <li
+            [class.is-done]="currentStep() > 1"
+            [class.is-active]="currentStep() === 1"
+            [attr.aria-current]="currentStep() === 1 ? 'step' : null"
+          >
+            {{ 'access_request.step1' | t }}
+          </li>
+          <li
+            [class.is-done]="currentStep() > 2"
+            [class.is-active]="currentStep() === 2"
+            [attr.aria-current]="currentStep() === 2 ? 'step' : null"
+          >
+            {{ 'access_request.step2' | t }}
+          </li>
+          <li
+            [class.is-active]="currentStep() === 3"
+            [attr.aria-current]="currentStep() === 3 ? 'step' : null"
+          >
+            {{ 'access_request.step3' | t }}
+          </li>
+        </ol>
 
-        <div class="auth__panel">
+        <form [formGroup]="requestForm" (ngSubmit)="handleFormSubmit()" novalidate>
+          @if (currentStep() === 1) {
+            <div>
+              <h2 class="auth__title">{{ 'access_request.step1' | t }}</h2>
 
-          <ng-container *ngIf="submitted(); else formBlock">
-            <div class="done">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-              </svg>
-              <h2 class="auth__title">{{ 'access_request.success_title' | t }}</h2>
-              <p class="auth__hint">{{ 'access_request.success_desc' | t }}</p>
-              <a routerLink="/" class="btn btn--ghost">{{ 'login.back_home' | t }}</a>
-            </div>
-          </ng-container>
-
-          <ng-template #formBlock>
-
-            <ol class="steps">
-              <li [class.is-done]="currentStep() > 1" [class.is-active]="currentStep() === 1"
-                  [attr.aria-current]="currentStep() === 1 ? 'step' : null">{{ 'access_request.step1' | t }}</li>
-              <li [class.is-done]="currentStep() > 2" [class.is-active]="currentStep() === 2"
-                  [attr.aria-current]="currentStep() === 2 ? 'step' : null">{{ 'access_request.step2' | t }}</li>
-              <li [class.is-active]="currentStep() === 3"
-                  [attr.aria-current]="currentStep() === 3 ? 'step' : null">{{ 'access_request.step3' | t }}</li>
-            </ol>
-
-            <form [formGroup]="requestForm" (ngSubmit)="handleFormSubmit()" novalidate>
-
-              <div *ngIf="currentStep() === 1">
-                <h2 class="auth__title">{{ 'access_request.step1' | t }}</h2>
-
-                <div class="field">
-                  <label for="requester-name">{{ 'access_request.first_name' | t }}<span class="sr-only"> *</span></label>
-                  <input
-                    id="requester-name"
-                    type="text"
-                    formControlName="requester_name"
-                    autocomplete="name"
-                    aria-required="true"
-                    placeholder="Jane Smith"
-                    [class.input-error]="fieldHasError('requester_name')"
-                  />
-                  <div class="field-error" *ngIf="requestForm.get('requester_name')?.hasError('required') && requestForm.get('requester_name')?.touched">
+              <div class="field">
+                <label for="requester-name"
+                  >{{ 'access_request.first_name' | t }}<span class="sr-only"> *</span></label
+                >
+                <input
+                  id="requester-name"
+                  type="text"
+                  formControlName="requester_name"
+                  autocomplete="name"
+                  aria-required="true"
+                  placeholder="Jane Smith"
+                  [class.input-error]="fieldHasError('requester_name')"
+                />
+                @if (
+                  requestForm.get('requester_name')?.hasError('required') &&
+                  requestForm.get('requester_name')?.touched
+                ) {
+                  <div class="field-error">
                     {{ 'access_request.first_name_required' | t }}
                   </div>
-                </div>
-
-                <div class="field">
-                  <label for="requester-email">{{ 'access_request.email' | t }}<span class="sr-only"> *</span></label>
-                  <input
-                    id="requester-email"
-                    type="email"
-                    formControlName="requester_email"
-                    autocomplete="email"
-                    aria-required="true"
-                    [placeholder]="'login.email_placeholder' | t"
-                    [class.input-error]="fieldHasError('requester_email')"
-                  />
-                  <div class="field-error" *ngIf="requestForm.get('requester_email')?.hasError('required') && requestForm.get('requester_email')?.touched">
-                    {{ 'access_request.email_required' | t }}
-                  </div>
-                  <div class="field-error" *ngIf="requestForm.get('requester_email')?.hasError('email') && requestForm.get('requester_email')?.touched">
-                    {{ 'access_request.email_invalid' | t }}
-                  </div>
-                </div>
-
-                <div class="nav nav--end">
-                  <button type="submit" class="btn btn--primary">{{ 'access_request.next' | t }}</button>
-                </div>
+                }
               </div>
 
-              <div *ngIf="currentStep() === 2">
-                <h2 class="auth__title">{{ 'access_request.step2' | t }}</h2>
+              <div class="field">
+                <label for="requester-email"
+                  >{{ 'access_request.email' | t }}<span class="sr-only"> *</span></label
+                >
+                <input
+                  id="requester-email"
+                  type="email"
+                  formControlName="requester_email"
+                  autocomplete="email"
+                  aria-required="true"
+                  [placeholder]="'login.email_placeholder' | t"
+                  [class.input-error]="fieldHasError('requester_email')"
+                />
+                @if (
+                  requestForm.get('requester_email')?.hasError('required') &&
+                  requestForm.get('requester_email')?.touched
+                ) {
+                  <div class="field-error">
+                    {{ 'access_request.email_required' | t }}
+                  </div>
+                }
+                @if (
+                  requestForm.get('requester_email')?.hasError('email') &&
+                  requestForm.get('requester_email')?.touched
+                ) {
+                  <div class="field-error">
+                    {{ 'access_request.email_invalid' | t }}
+                  </div>
+                }
+              </div>
 
-                <div class="field">
-                  <label for="org-name">{{ 'access_request.org_name' | t }}<span class="sr-only"> *</span></label>
-                  <input
-                    id="org-name"
-                    type="text"
-                    formControlName="organization_name"
-                    placeholder="Acme Corp"
-                    aria-required="true"
-                    (input)="updateSlug()"
-                    [class.input-error]="fieldHasError('organization_name')"
-                  />
-                  <div class="field__note" *ngIf="slugPreview()">
+              <div class="nav nav--end">
+                <button type="submit" class="btn btn--primary">
+                  {{ 'access_request.next' | t }}
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (currentStep() === 2) {
+            <div>
+              <h2 class="auth__title">{{ 'access_request.step2' | t }}</h2>
+
+              <div class="field">
+                <label for="org-name"
+                  >{{ 'access_request.org_name' | t }}<span class="sr-only"> *</span></label
+                >
+                <input
+                  id="org-name"
+                  type="text"
+                  formControlName="organization_name"
+                  placeholder="Acme Corp"
+                  aria-required="true"
+                  (input)="updateSlug()"
+                  [class.input-error]="fieldHasError('organization_name')"
+                />
+                @if (slugPreview()) {
+                  <div class="field__note">
                     <span>Slug</span>
                     <code>{{ slugPreview() }}</code>
                   </div>
-                  <div class="field-error" *ngIf="requestForm.get('organization_name')?.hasError('required') && requestForm.get('organization_name')?.touched">
+                }
+                @if (
+                  requestForm.get('organization_name')?.hasError('required') &&
+                  requestForm.get('organization_name')?.touched
+                ) {
+                  <div class="field-error">
                     {{ 'access_request.org_name_required' | t }}
                   </div>
-                </div>
+                }
+              </div>
 
-                <div class="field">
-                  <label for="org-description">
-                    {{ 'common.description' | t }}
-                    <span class="optional">{{ 'common.optional' | t }}</span>
-                  </label>
-                  <textarea
-                    id="org-description"
-                    formControlName="organization_description"
-                    [placeholder]="'access_request.step2' | t"
-                    rows="3"
-                    (input)="updateCharCount()"
-                  ></textarea>
-                  <div class="field__note" [class.field__note--over]="charCount() > 500">
-                    <span></span>
-                    <span>{{ charCount() }}/500</span>
-                  </div>
-                </div>
-
-                <div class="nav">
-                  <button type="button" class="btn btn--ghost" (click)="prevStep()">{{ 'access_request.back' | t }}</button>
-                  <button type="submit" class="btn btn--primary">{{ 'access_request.next' | t }}</button>
+              <div class="field">
+                <label for="org-description">
+                  {{ 'common.description' | t }}
+                  <span class="optional">{{ 'common.optional' | t }}</span>
+                </label>
+                <textarea
+                  id="org-description"
+                  formControlName="organization_description"
+                  [placeholder]="'access_request.step2' | t"
+                  rows="3"
+                  (input)="updateCharCount()"
+                ></textarea>
+                <div class="field__note" [class.field__note--over]="charCount() > 500">
+                  <span></span>
+                  <span>{{ charCount() }}/500</span>
                 </div>
               </div>
 
-              <div *ngIf="currentStep() === 3">
-                <h2 class="auth__title">{{ 'access_request.review_title' | t }}</h2>
+              <div class="nav">
+                <button type="button" class="btn btn--ghost" (click)="prevStep()">
+                  {{ 'access_request.back' | t }}
+                </button>
+                <button type="submit" class="btn btn--primary">
+                  {{ 'access_request.next' | t }}
+                </button>
+              </div>
+            </div>
+          }
 
-                <div class="alert" *ngIf="errorMessage()" role="alert">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
-                    <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
-                    <path d="M7 4v3.5M7 10v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          @if (currentStep() === 3) {
+            <div>
+              <h2 class="auth__title">{{ 'access_request.review_title' | t }}</h2>
+
+              @if (errorMessage()) {
+                <div class="alert" role="alert">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2" />
+                    <path
+                      d="M7 4v3.5M7 10v.5"
+                      stroke="currentColor"
+                      stroke-width="1.2"
+                      stroke-linecap="round"
+                    />
                   </svg>
                   <span>{{ errorMessage() }}</span>
                 </div>
+              }
 
-                <dl class="review">
+              <dl class="review">
+                <div>
+                  <dt>{{ 'access_request.review_name' | t }}</dt>
+                  <dd>{{ requestForm.get('requester_name')?.value }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'access_request.review_email' | t }}</dt>
+                  <dd>{{ requestForm.get('requester_email')?.value }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'access_request.review_org' | t }}</dt>
+                  <dd>{{ requestForm.get('organization_name')?.value }}</dd>
+                </div>
+                @if (requestForm.get('organization_description')?.value) {
                   <div>
-                    <dt>{{ 'access_request.review_name' | t }}</dt>
-                    <dd>{{ requestForm.get('requester_name')?.value }}</dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'access_request.review_email' | t }}</dt>
-                    <dd>{{ requestForm.get('requester_email')?.value }}</dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'access_request.review_org' | t }}</dt>
-                    <dd>{{ requestForm.get('organization_name')?.value }}</dd>
-                  </div>
-                  <div *ngIf="requestForm.get('organization_description')?.value">
                     <dt>{{ 'common.description' | t }}</dt>
                     <dd>{{ requestForm.get('organization_description')?.value }}</dd>
                   </div>
-                </dl>
+                }
+              </dl>
 
-                <div class="nav">
-                  <button type="button" class="btn btn--ghost" (click)="prevStep()" [disabled]="loading()" [title]="loading() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''">{{ 'access_request.back' | t }}</button>
-                  <button
-                    type="submit"
-                    class="btn btn--primary"
-                    [disabled]="loading()"
-                    [title]="loading() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''"
-                  >
-                    <span *ngIf="!loading()">{{ 'access_request.submit' | t }}</span>
-                    <span *ngIf="loading()">{{ 'access_request.submitting' | t }}</span>
-                  </button>
-                </div>
+              <div class="nav">
+                <button
+                  type="button"
+                  class="btn btn--ghost"
+                  (click)="prevStep()"
+                  [disabled]="loading()"
+                  [title]="loading() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''"
+                >
+                  {{ 'access_request.back' | t }}
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn--primary"
+                  [disabled]="loading()"
+                  [title]="loading() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''"
+                >
+                  @if (!loading()) {
+                    <span>{{ 'access_request.submit' | t }}</span>
+                  }
+                  @if (loading()) {
+                    <span>{{ 'access_request.submitting' | t }}</span>
+                  }
+                </button>
               </div>
-
-            </form>
-          </ng-template>
-
-        </div>
-      </main>
-
-      <footer class="auth__foot">
-        <span>&copy; 2026 SVAES</span>
-        <nav>
-          <a routerLink="/legal/privacidad">{{ 'login.footer_privacy' | t }}</a>
-          <a routerLink="/legal/aviso-legal">{{ 'login.footer_legal' | t }}</a>
-        </nav>
-      </footer>
+            </div>
+          }
+        </form>
+      }
     </div>
+  </main>
+
+  <footer class="auth__foot">
+    <span>&copy; 2026 SVAES</span>
+    <nav>
+      <a routerLink="/legal/privacidad">{{ 'login.footer_privacy' | t }}</a>
+      <a routerLink="/legal/aviso-legal">{{ 'login.footer_legal' | t }}</a>
+    </nav>
+  </footer>
+</div>

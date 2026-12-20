@@ -1,3 +1,4 @@
+from xml.sax.saxutils import escape
 import asyncio
 import os
 from datetime import datetime, timezone
@@ -197,10 +198,10 @@ def _build_rules_table(rules: list, ok_count: int, err_count: int, warn_count: i
         st_s = ParagraphStyle("ST", fontName="Helvetica", fontSize=8,
                              textColor=ink_c, leading=10)
         data_rows.append([
-            Paragraph(rule_id, tid_s),
-            Paragraph(_rule_name(lang, rule_id), tnm_s),
-            Paragraph(st_label, st_s),
-            Paragraph(detail, tmg_s),
+            Paragraph(escape(str(rule_id)), tid_s),
+            Paragraph(escape(_rule_name(lang, rule_id)), tnm_s),
+            Paragraph(escape(str(st_label)), st_s),
+            Paragraph(escape(detail), tmg_s),
         ])
 
     rules_table = Table(data_rows, colWidths=[COL_ID, COL_NM, COL_ST, COL_MSG], repeatRows=1)
@@ -275,7 +276,7 @@ def _build_pdf(pdf_path: str, result, release, lang: str) -> None:
                            textColor=ink_c, leading=26, spaceAfter=2 * mm),
         ),
         Paragraph(
-            f"{r_name}  ·  {r_version}  ·  {_t(lang, 'field_executed_at')}: {exec_at}",
+            escape(f"{r_name}  ·  {r_version}  ·  {_t(lang, 'field_executed_at')}: {exec_at}"),
             ParagraphStyle("Meta", fontName="Helvetica", fontSize=8,
                            textColor=muted_c, leading=11, spaceAfter=4 * mm),
         ),
@@ -296,7 +297,7 @@ def _build_pdf(pdf_path: str, result, release, lang: str) -> None:
     def _info(label, value, mono=False):
         return [
             Paragraph(label, lbl_s),
-            Paragraph(str(value) if value else _t(lang, "na"), mon_s if mono else val_s),
+            Paragraph(escape(str(value)) if value else _t(lang, "na"), mon_s if mono else val_s),
         ]
 
     info_data = [

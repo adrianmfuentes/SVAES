@@ -1,0 +1,35 @@
+@if (native()) {
+  <dialog
+    #dialog
+    class="modal-overlay"
+    [attr.aria-labelledby]="headingId()"
+    (click)="onBackdrop($event)"
+    (keydown.escape)="closed.emit()"
+    (cancel)="onCancel($event)"
+  >
+    <ng-container [ngTemplateOutlet]="panel" />
+  </dialog>
+} @else {
+  <div class="modal-overlay" (click)="onBackdrop($event)" (keydown.escape)="closed.emit()">
+    <ng-container [ngTemplateOutlet]="panel" />
+  </div>
+}
+
+<ng-template #panel>
+  <div
+    class="modal-panel"
+    (click)="$event.stopPropagation()"
+    (keydown)="$event.stopPropagation()"
+    [class.modal-panel-sm]="size() === 'sm'" [class.modal-panel-wide]="size() === 'lg'" [class.modal-panel-confirm]="confirm()">
+    @if (confirm()) {
+      <h3 class="modal-title" [id]="headingId()">{{ heading() }}</h3>
+    } @else {
+      <div class="modal-header">
+        <h3 class="modal-title" [id]="headingId()">{{ heading() }}</h3>
+        <button type="button" class="modal-close" (click)="closed.emit()" [attr.aria-label]="'common.close' | t">&times;</button>
+      </div>
+    }
+    <ng-content />
+  </div>
+</ng-template>
+

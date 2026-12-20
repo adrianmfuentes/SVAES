@@ -1,0 +1,26 @@
+@use '../../../../shared/styles/app-page' as r;
+@use '../../../dashboard/dash';
+@use '../../profile-card' as card;
+
+@include card.styles;
+
+:host {
+  @include r.page;
+
+  // no box of its own: the card stays a direct item of the profile grid
+  & { display: contents; }
+}
+
+@include r.buttons;
+@include r.register;
+
+.export-data-desc {
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.export-data-desc {
+  max-width: 70ch;
+  margin: 0 0 1rem;
+}

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "RV-01",
+    "params": [],
+    "connector_scoped": false
+  },
+  {
+    "id": "RV-02",
+    "params": [
+      [
+        "source_type",
+        "text"
+      ],
+      [
+        "target_type",
+        "text"
+      ],
+      [
+        "reference_field",
+        "text"
+      ]
+    ],
+    "connector_scoped": false
+  },
+  {
+    "id": "RV-03",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "allowed_states",
+        "text_list"
+      ],
+      [
+        "status_field",
+        "text"
+      ]
+    ],
+    "connector_scoped": true
+  },
+  {
+    "id": "RV-04",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "numeric_fields",
+        "text_list"
+      ]
+    ],
+    "connector_scoped": true
+  },
+  {
+    "id": "RV-05",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "accessible_field",
+        "text"
+      ]
+    ],
+    "connector_scoped": true
+  },
+  {
+    "id": "RV-06",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "attribute",
+        "text"
+      ],
+      [
+        "expected_value",
+        "text"
+      ]
+    ],
+    "connector_scoped": true
+  },
+  {
+    "id": "RV-07",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "marker_field",
+        "text"
+      ]
+    ],
+    "connector_scoped": false
+  },
+  {
+    "id": "RV-08",
+    "params": [
+      [
+        "master_type",
+        "text"
+      ],
+      [
+        "master_artifact_id",
+        "text"
+      ],
+      [
+        "master_field",
+        "text"
+      ],
+      [
+        "target_type",
+        "text"
+      ]
+    ],
+    "connector_scoped": false
+  },
+  {
+    "id": "RV-09",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "reference_fields",
+        "text_list"
+      ],
+      [
+        "accessible_field",
+        "text"
+      ]
+    ],
+    "connector_scoped": true
+  },
+  {
+    "id": "RV-10",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "status_field",
+        "text"
+      ],
+      [
+        "approved_states",
+        "text_list"
+      ]
+    ],
+    "connector_scoped": true
+  },
+  {
+    "id": "custom_field_check",
+    "params": [
+      [
+        "artifact_type",
+        "text"
+      ],
+      [
+        "field",
+        "text"
+      ],
+      [
+        "operator",
+        "text"
+      ],
+      [
+        "value",
+        "any"
+      ]
+    ],
+    "connector_scoped": true
+  }
+]

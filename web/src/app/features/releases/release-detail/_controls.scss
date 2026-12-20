@@ -1,0 +1,42 @@
+// Looks shared by the release page and its import dialog.
+
+@mixin label {
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+@mixin tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentcolor;
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+@mixin link-button {
+  flex: none;
+}
+
+@mixin icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--fs-lg);
+  cursor: pointer;
+
+  &:hover {
+    border-color: currentcolor;
+  }
+}

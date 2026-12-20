@@ -1,6 +1,5 @@
 import uuid
 
-from shared.domain.enums import SeverityType, rule_severity_to_string, severity_to_rule_severity
 from features.verification.domain.rule_names import RULE_NAMES, RULE_DEFAULT_ARTIFACT_TYPES, RULE_CONNECTOR_TYPES, RULE_CONNECTOR_TYPES_MODE
 
 
@@ -17,10 +16,6 @@ RULE_OK_EVIDENCE: dict[str, str] = {
     "RV-10": "rule_evidence.ok.RV-10",
     "custom_field_check": "rule_evidence.ok.custom_field_check",
 }
-
-
-def _map_severity_to_engine(severity: SeverityType) -> str:
-    return rule_severity_to_string(severity_to_rule_severity(severity))
 
 
 def _get_connector_types_fallback(
@@ -90,33 +85,22 @@ def _get_connector_for_rule(
     return ""
 
 
-def _recompute_verdict(rule_results: list, active_rules: list) -> str:
-    """Recompute the verdict after `_enrich_rule_results` may have downgraded some
-    rules from OK/ERROR to NO_EVALUADA (e.g. a rule with no linked artifact/connector).
-    The engine's original verdict was computed from the pre-downgrade statuses, so a
-    rule that flips to NO_EVALUADA must stop counting towards NO_VALIDA/CON_ADVERTENCIAS
-    - otherwise the verdict can end up NO_VALIDA while every visible rule is green or gray.
-    Matches rule_results to active_rules positionally (same order the engine received
-    them in _build_rules_data), since a profile can repeat the same rule template with
-    different severities.
-    """
-    has_mandatory_error = False
-    has_optional_warning = False
-    for rule_result, rule in zip(rule_results, active_rules):
-        status = rule_result.get("status")
-        severity = _map_severity_to_engine(rule.severity)
-        if status == "ERROR" and severity == "OBLIGATORIA":
-            has_mandatory_error = True
-        elif status == "ERROR" and severity == "OPCIONAL":
-            has_optional_warning = True
-        elif status == "WARNING" and severity == "OPCIONAL":
-            has_optional_warning = True
-
-    if has_mandatory_error:
-        return "NO_VALIDA"
-    if has_optional_warning:
-        return "CON_ADVERTENCIAS"
-    return "VALIDA"
+def unavailable_rule_ids(
+    active_rules: list,
+    connector_names: dict,
+    artifact_type_connector: dict[str, str],
+    connector_type_map: dict[str, str],
+) -> set[str]:
+    """Instancias de regla sin ningún conector que las alimente (el motor las deja NO_EVALUADA)."""
+    return {
+        str(rule.id)
+        for rule in active_rules
+        if str(rule.rule_template) != "RV-01"  # comprueba existencia: no necesita conector
+        and not _get_connector_for_rule(
+            str(rule.rule_template), {}, {str(rule.rule_template): rule},
+            connector_names, artifact_type_connector, connector_type_map,
+        )
+    }
 
 
 def _enrich_rule_results(
@@ -134,17 +118,11 @@ def _enrich_rule_results(
             # RV-01 checks artifact existence — no connector involved; always show dash
             rule_result["connector"] = "-"
         else:
-            connector = _get_connector_for_rule(
-                rid, rule_result, rule_lookup, connector_names, artifact_type_connector, connector_type_map
+            profile_rule = rule_lookup.get(rule_result.get("instance_id"))
+            rule_result["connector"] = _get_connector_for_rule(
+                rid, rule_result, {rid: profile_rule} if profile_rule else {},
+                connector_names, artifact_type_connector, connector_type_map,
             )
-            rule_result["connector"] = connector
-            # A rule with no linked artifact cannot be OK or ERROR: mark not evaluated
-            if (not connector
-                    and rule_result.get("status") in ("OK", "ERROR")
-                    and rid != "artifact_fetch_error"):
-                rule_result["status"] = "NO_EVALUADA"
-                rule_result["message"] = "rule_evidence.no_connector"
-                rule_result["message_params"] = None
 
         rule_result["evidence"] = rule_result.get("message", "")
         rule_result["evidence_params"] = rule_result.get("message_params")

@@ -8,11 +8,13 @@ import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { catchError, of } from 'rxjs';
 import { Project, ProjectProfile, ProjectService } from './services/project.service';
+import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
+import { ModalComponent } from '../../shared/ui/modal/modal.component';
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslatePipe],
+  imports: [ModalComponent, DataTableComponent, CommonModule, RouterModule, FormsModule, TranslatePipe],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })

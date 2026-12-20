@@ -2,9 +2,9 @@
 # Multi-stage build con cargo-chef para cache optimo de dependencias
 
 # Stage 1: Compilacion
-FROM rust:bookworm AS chef
+FROM rust:1.100-bookworm AS chef
 
-RUN cargo install cargo-chef
+RUN cargo install cargo-chef --locked --version 0.1.78
 
 WORKDIR /app
 
@@ -28,9 +28,10 @@ WORKDIR /app
 COPY --from=planner /app/recipe.json .
 RUN cargo chef cook --release --recipe-path recipe.json
 
+COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 
-RUN touch src/main.rs && cargo build --release
+RUN touch src/main.rs && cargo build --release --locked
 
 # === STAGE 4: Runtime ===
 FROM debian:bookworm-slim AS runtime
@@ -63,6 +64,6 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=3s --retries=3 \
 
 LABEL maintainer="SVAES Team"
 LABEL description="SVAES Verification Engine - Stateless artifact verification motor"
-LABEL version="1.0.0"
+LABEL version="2.0.0"
 
 ENTRYPOINT ["/app/svaes-engine"]

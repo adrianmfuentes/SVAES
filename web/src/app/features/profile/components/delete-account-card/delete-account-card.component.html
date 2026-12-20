@@ -1,0 +1,107 @@
+      <div class="card delete-account-card">
+        <h2 class="card-title">{{ 'profile_page.delete_account_title' | t }}</h2>
+        <p class="delete-account-desc">{{ 'profile_page.delete_account_desc' | t }}</p>
+        <div
+          class="form-footer"
+          style="border-top: none; padding-top: 0; margin-top: var(--spacing-md)"
+        >
+          <button
+            class="btn-danger"
+            (click)="openDeleteModal()"
+            [disabled]="deleteAccountChecking()"
+            [title]="
+              deleteAccountChecking() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''
+            "
+          >
+            {{ 'profile_page.delete_account_btn' | t }}
+          </button>
+        </div>
+      </div>
+
+<!-- DELETE ACCOUNT MODAL -->
+@if (showDeleteModal()) {
+  <app-modal [heading]="'profile_page.delete_account_modal_title' | t" (closed)="closeDeleteModal()">
+      @if (mustTransferFirst()) {
+        <p class="modal-body-text transfer-warning">
+          {{ 'profile_page.delete_account_must_transfer' | t }}
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" (click)="closeDeleteModal()">
+            {{ 'common.cancel' | t }}
+          </button>
+          <a class="btn-primary" [routerLink]="['/app/org-settings']" (click)="closeDeleteModal()">
+            {{ 'profile_page.delete_account_go_to_org_settings' | t }}
+          </a>
+        </div>
+      } @else {
+        <p class="modal-body-text" [class.transfer-warning]="deleteOrgWarning()">
+          @if (deleteOrgWarning()) {
+            {{ 'profile_page.delete_account_confirm_org_deletion' | t }}
+          } @else {
+            {{ 'profile_page.delete_account_confirm' | t }}
+          }
+        </p>
+        <form [formGroup]="deleteAccountForm" (ngSubmit)="confirmDeleteAccount()">
+          <div class="form-group">
+            <label for="delete-password"
+              >{{ 'profile_page.delete_account_password_label' | t
+              }}<span class="required-star" aria-hidden="true">*</span></label
+            >
+            <input
+              id="delete-password"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              aria-required="true"
+              placeholder="••••••••"
+            />
+            @if (
+              deleteAccountForm.get('password')?.hasError('required') &&
+              deleteAccountForm.get('password')?.touched
+            ) {
+              <div class="field-error">
+                {{ 'profile_page.delete_account_password_required' | t }}
+              </div>
+            }
+          </div>
+          @if (deleteAccountError()) {
+            <div class="modal-error error-banner error-sm">{{ deleteAccountError() }}</div>
+          }
+          @if (deleteAccountSuccess()) {
+            <div class="alert-success">{{ 'profile_page.delete_account_success' | t }}</div>
+          }
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn-ghost"
+              (click)="closeDeleteModal()"
+              [disabled]="deleteAccountDeleting()"
+              [title]="
+                deleteAccountDeleting()
+                  ? ('common.disabled_tooltip.operation_in_progress' | t)
+                  : ''
+              "
+            >
+              {{ 'common.cancel' | t }}
+            </button>
+            <button
+              type="submit"
+              class="btn-danger"
+              [disabled]="deleteAccountForm.invalid || deleteAccountDeleting()"
+              [title]="
+                deleteAccountForm.invalid
+                  ? ('common.disabled_tooltip.form_invalid' | t)
+                  : ('common.disabled_tooltip.operation_in_progress' | t)
+              "
+            >
+              {{
+                deleteAccountDeleting()
+                  ? ('profile_page.delete_account_deleting' | t)
+                  : ('profile_page.delete_account_submit' | t)
+              }}
+            </button>
+          </div>
+        </form>
+      }
+  </app-modal>
+}

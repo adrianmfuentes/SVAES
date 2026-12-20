@@ -2,7 +2,7 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 from features.verification.application.ports.i_task_service import ITaskService
-from bootstrap.dependencies import get_task_service, get_current_user, CurrentUser
+from bootstrap.dependencies import get_task_service, get_current_user, CurrentUser, require_task_access
 from shared.application.i_task_queue import TaskStatus
 from celery.result import AsyncResult
 from shared.infrastructure.queue.celery_app import celery_app
@@ -33,10 +33,11 @@ async def get_task_status(
     task_id: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     service: Annotated[ITaskService, Depends(get_task_service)],
+    owns_task: Annotated[bool, Depends(require_task_access())],
 ):
     task_status = await service.get_task_status(task_id)
     celery_result = celery_app.AsyncResult(task_id)
-    result_value = celery_result.result if celery_result.ready() else None
+    result_value = celery_result.result if owns_task and celery_result.ready() else None
 
     progress: Optional[TaskProgressInfo] = None
     if celery_result.state == 'PROGRESS' and isinstance(celery_result.info, dict):

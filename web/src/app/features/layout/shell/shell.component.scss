@@ -397,6 +397,42 @@
     display: flex;
   }
 
+  // Long names give way with an ellipsis instead of pushing the bar past the screen.
+  .topbar {
+    gap: var(--spacing-sm);
+  }
+
+  .topbar-user,
+  .org-switcher {
+    min-width: 0;
+  }
+
+  .topbar-org,
+  .topbar-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The plain label is a span: ellipsis needs a box.
+  span.topbar-org {
+    display: block;
+  }
+
+  .topbar-org-btn {
+    max-width: 100%;
+  }
+
+  .topbar-role {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .topbar-sep {
+    display: none;
+  }
+
   .content-inner {
     --pad-y: var(--spacing-md);
     --pad-x: var(--spacing-md);

@@ -48,8 +48,7 @@ web/
 │   ├── main.ts
 │   └── styles.scss               # Material indigo-pink theme + global styles
 ├── public/                        # Static assets (favicon, etc.)
-├── openapi.json                   # Cached OpenAPI 3.1 spec (generated from backend)
-├── openapi-ts.config.ts           # Config for @hey-api/openapi-ts codegen
+├── openapi.json                   # Cached OpenAPI 3.1 spec (reference)
 ├── package.json
 ├── pnpm-lock.yaml
 ├── tsconfig.json
@@ -62,13 +61,12 @@ web/
 
 | Component      | Technology              | Version      |
 | -------------- | ----------------------- | ------------ |
-| Framework      | Angular (standalone)    | 21.x         |
-| Language       | TypeScript              | 5.9          |
-| UI library     | Angular Material        | 21.x         |
+| Framework      | Angular (standalone)    | 22.x         |
+| Language       | TypeScript              | 6.0          |
+| UI library     | Angular Material        | 22.x         |
 | Package manager| pnpm                    | 10.x         |
 | Styling        | SCSS                    | —            |
 | Testing        | Vitest                  | 4.x          |
-| API codegen    | @hey-api/openapi-ts     | 0.97         |
 
 ---
 
@@ -127,27 +125,26 @@ pnpm run build
 
 Output goes to `dist/web/browser/`. Docker Compose serves this directory via nginx.
 
-### Regenerate REST client
+## Conventions
 
-If the backend OpenAPI spec changes, regenerate the typed client:
+Where new code goes:
 
-```bash
-# 1. Fetch the latest spec
-cd ../api
-$env:PYTHONPATH = "src"; uv run python -c "from main import app; import json; f=open('../web/openapi.json','w'); json.dump(app.openapi(),f,indent=2)"
+| What | Where |
+| --- | --- |
+| A page (has a route) | `features/<domain>/<page>.component.*` |
+| A card or dialog of that page, with its own data and state | `features/<domain>/components/<name>/` (or next to the page) |
+| HTTP calls | `features/<domain>/services/`; components never inject `HttpClient` |
+| Rules and calculations without Angular | `features/<domain>/domain/*.ts`, with a `.spec.ts` |
+| Services, guards, interceptors used everywhere | `core/` |
+| UI and styles used by several domains | `shared/ui/`, `shared/styles/` |
 
-# 2. Regenerate TypeScript types and SDK
-cd ../web
-pnpm exec openapi-ts
-```
+- Templates use `@if` / `@for`.
+- Dialogs use `<app-modal>` and tables `<app-data-table>` (`shared/ui/`); do not redeclare their styles. Cell styles from a page: `app-data-table td { … }`.
+- Styles shared by the pages of one feature go in a `_name.scss` partial with a `styles` mixin.
+- A child component that must not add a box to the layout sets `:host { display: contents; }`.
+- API types are written by hand next to the service that returns them.
 
-Output lands in `src/app/core/api/`.
-
-### Run tests
-
-```bash
-pnpm test
-```
+Examples to copy: `features/profile/` (page made of cards), `features/releases/release-detail/import-artifacts-dialog/` (dialog), `features/profiles/domain/` (pure logic).
 
 ---
 

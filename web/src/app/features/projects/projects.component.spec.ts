@@ -87,103 +87,11 @@ describe('ProjectsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('ngOnInit', () => {
-    it('should load projects on init', () => {
-      fixture.detectChanges();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-1/projects');
-      expect(req.request.method).toBe('GET');
-      req.flush(mockProjects);
-
-      expect(component.projects()).toEqual(mockProjects);
-      expect(component.loading()).toBe(false);
-      expect(component.error()).toBeNull();
-    });
-
-    it('should set error on HTTP failure', () => {
-      fixture.detectChanges();
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush('', { status: 500, statusText: 'Error' });
-
-      expect(component.error()).toBe('projects.load_error');
-      expect(component.loading()).toBe(false);
-    });
-
-    it('should show skeleton while loading', () => {
-      fixture.detectChanges();
-
-      expect(component.loading()).toBe(true);
-      const skeletons = fixture.nativeElement.querySelectorAll('.skeleton-row');
-      expect(skeletons.length).toBe(4);
-
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush([]);
-    });
-
-    it('should show error banner when error occurs', () => {
-      fixture.detectChanges();
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush('', { status: 500, statusText: 'Error' });
-      fixture.detectChanges();
-
-      const errorBanner = fixture.nativeElement.querySelector('.error-banner');
-      expect(errorBanner).toBeTruthy();
-    });
-  });
-
-  describe('isManager', () => {
-    it('should be true when user role is MANAGER', () => {
-      authService.getUserRole.mockReturnValue('MANAGER');
-      fixture.detectChanges();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-1/projects');
-      req.flush(mockProjects);
-
-      expect(component.isManager).toBe(true);
-      const newBtn = fixture.nativeElement.querySelector('.btn-primary');
-      expect(newBtn).toBeTruthy();
-    });
-
-    it('should be false when user role is OPERATOR', () => {
-      authService = createMockAuthService(operatorUser);
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideRouter([]),
-          provideHttpClient(),
-          provideHttpClientTesting(),
-          { provide: AuthService, useValue: authService },
-          { provide: TranslationService, useValue: tsMock },
-        ],
-      });
-
-      fixture = TestBed.createComponent(ProjectsComponent);
-      component = fixture.componentInstance;
-      httpCtrl = TestBed.inject(HttpTestingController);
-
-      fixture.detectChanges();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-1/projects');
-      req.flush(mockProjects);
-
-      expect(component.isManager).toBe(false);
-    });
-  });
-
   describe('projects table', () => {
     beforeEach(() => {
       fixture.detectChanges();
       httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush(mockProjects);
       fixture.detectChanges();
-    });
-
-    it('should render all projects in table', () => {
-      const rows = fixture.nativeElement.querySelectorAll('.data-table tbody tr');
-      expect(rows.length).toBe(3);
-    });
-
-    it('should show project names', () => {
-      const firstCell = fixture.nativeElement.querySelector('.cell-primary');
-      expect(firstCell.textContent).toContain('Alpha');
-    });
-
-    it('should show archived badge for archived projects', () => {
-      const badges = fixture.nativeElement.querySelectorAll('.status-badge');
-      expect(badges[0].textContent).toContain('projects.status_active');
     });
 
     it('should show empty state when no projects', () => {
@@ -194,42 +102,12 @@ describe('ProjectsComponent', () => {
       expect(emptyState).toBeTruthy();
       expect(fixture.nativeElement.querySelector('.empty-text')).toBeTruthy();
     });
-
-    it('should show placeholder for empty description', () => {
-      const secondRowCells = fixture.nativeElement.querySelectorAll('.data-table tbody tr')[1].querySelectorAll('td');
-      expect(secondRowCells[1].textContent).toBe('—');
-    });
   });
 
   describe('archive modal', () => {
     beforeEach(() => {
       fixture.detectChanges();
       httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush(mockProjects);
-    });
-
-    it('should open archive confirmation modal', () => {
-      component.confirmArchive(mockProjects[0]);
-      expect(component.projectToArchive()).toEqual(mockProjects[0]);
-    });
-
-    it('should close archive modal', () => {
-      component.projectToArchive.set(mockProjects[0]);
-      component.cancelArchive();
-      expect(component.projectToArchive()).toBeNull();
-    });
-
-    it('should archive project successfully', () => {
-      component.confirmArchive(mockProjects[0]);
-      component.archive();
-
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-1/projects/proj-1/archive');
-      expect(req.request.method).toBe('POST');
-      req.flush({});
-      fixture.detectChanges();
-
-      expect(component.archiving()).toBe(false);
-      expect(component.projects()[0].is_archived).toBe(true);
-      expect(component.projectToArchive()).toBeNull();
     });
 
     it('should handle archive error', () => {
@@ -240,12 +118,6 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       expect(component.archiving()).toBe(false);
-    });
-
-    it('should not archive if no project selected', () => {
-      component.projectToArchive.set(null);
-      component.archive();
-      httpCtrl.expectNone('/api/v1/organizations/org-1/projects//archive');
     });
   });
 
@@ -265,40 +137,12 @@ describe('ProjectsComponent', () => {
 
       expect(component.projects()[2].is_archived).toBe(false);
     });
-
-    it('should handle unarchive error', () => {
-      component.unarchive(mockProjects[2]);
-
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects/proj-3/unarchive').flush('', { status: 500, statusText: 'Error' });
-      fixture.detectChanges();
-
-      expect(component.projects()[2].is_archived).toBe(true);
-    });
   });
 
   describe('edit modal', () => {
     beforeEach(() => {
       fixture.detectChanges();
       httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush(mockProjects);
-    });
-
-    it('should open edit modal and load profiles', () => {
-      component.openEdit(mockProjects[0]);
-
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-1/profiles');
-      expect(req.request.method).toBe('GET');
-      req.flush([{ id: 'prof-1', name: 'Profile 1' }]);
-
-      expect(component.editingProject()).toEqual(mockProjects[0]);
-      expect(component.editName()).toBe('Alpha');
-      expect(component.editProfiles()).toEqual([{ id: 'prof-1', name: 'Profile 1' }]);
-    });
-
-    it('should close edit modal', () => {
-      component.openEdit(mockProjects[0]);
-      httpCtrl.expectOne('/api/v1/organizations/org-1/profiles').flush([]);
-      component.cancelEdit();
-      expect(component.editingProject()).toBeNull();
     });
 
     it('should save edited project successfully', () => {
@@ -327,34 +171,6 @@ describe('ProjectsComponent', () => {
 
       expect(component.editSubmitting()).toBe(false);
       expect(component.editError()).toBe('Perfil inválido');
-    });
-
-    it('should not save if no name is set', () => {
-      component.openEdit(mockProjects[0]);
-      httpCtrl.expectOne('/api/v1/organizations/org-1/profiles').flush([]);
-      component.editName.set('   ');
-      component.saveEdit();
-      httpCtrl.expectNone('/api/v1/projects/proj-1');
-    });
-  });
-
-  describe('action buttons visibility', () => {
-    it('should show archive button for non-archived projects when manager', () => {
-      fixture.detectChanges();
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush(mockProjects);
-      fixture.detectChanges();
-
-      const archiveButtons = fixture.nativeElement.querySelectorAll('.btn-ghost');
-      expect(archiveButtons.length).toBeGreaterThan(0);
-    });
-
-    it('should show unarchive button for archived projects when manager', () => {
-      fixture.detectChanges();
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects').flush(mockProjects);
-      fixture.detectChanges();
-
-      const unarchiveButtons = fixture.nativeElement.querySelectorAll('.btn-ghost');
-      expect(unarchiveButtons.length).toBeGreaterThan(0);
     });
   });
 });

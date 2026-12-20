@@ -1,30 +1,30 @@
-use actix_web::{web, HttpServer};
+use actix_web::{App, HttpServer, web};
 use std::env;
-use svaes_engine::{AppState, health_handler, verify_handler};
+use svaes_engine::{AppState, configure};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+
     let host = env::var("ENGINE_HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
-    let port = env::var("ENGINE_PORT").unwrap_or_else(|_| "8081".to_string())
-        .parse::<u16>()
+    let port = env::var("ENGINE_PORT")
+        .ok()
+        .and_then(|p| p.parse::<u16>().ok())
         .unwrap_or(8081);
     let api_key = env::var("ENGINE_API_KEY").unwrap_or_default();
 
     if api_key.is_empty() {
-        eprintln!("WARNING: ENGINE_API_KEY is not set — engine is unauthenticated");
+        return Err(std::io::Error::other("ENGINE_API_KEY is required"));
     }
 
-    println!("SVAES Engine v{} starting on http://{}:{}", env!("CARGO_PKG_VERSION"), host, port);
-
+    log::info!(
+        "SVAES Engine v{} listening on {host}:{port}",
+        env!("CARGO_PKG_VERSION")
+    );
     let state = web::Data::new(AppState { api_key });
 
-    HttpServer::new(move || {
-        actix_web::App::new()
-            .app_data(state.clone())
-            .service(health_handler)
-            .service(verify_handler)
-    })
-    .bind((host, port))?
-    .run()
-    .await
+    HttpServer::new(move || App::new().app_data(state.clone()).configure(configure))
+        .bind((host, port))?
+        .run()
+        .await
 }

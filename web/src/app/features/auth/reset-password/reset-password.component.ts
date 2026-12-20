@@ -7,11 +7,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+
 import { finalize } from 'rxjs';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { SeoService } from '../../../core/services/seo.service';
+import { AccountService } from '../services/account.service';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password');
@@ -23,24 +24,20 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 function passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
   const v: string = control.value || '';
   const valid =
-    v.length >= 8 &&
-    /[A-Z]/.test(v) &&
-    /[a-z]/.test(v) &&
-    /\d/.test(v) &&
-    /[^a-zA-Z0-9]/.test(v);
+    v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) && /[^a-zA-Z0-9]/.test(v);
   return valid ? null : { passwordStrength: true };
 }
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss'],
 })
 export class ResetPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
+  private readonly account = inject(AccountService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -75,13 +72,18 @@ export class ResetPasswordComponent implements OnInit {
 
     const { password, password_confirm } = this.form.value;
 
-    this.http
-      .post('/api/v1/auth/reset-password', {
+    this.account
+      .resetPassword({
         token: this.token,
         password,
         password_confirm,
       })
-      .pipe(finalize(() => { this.loading = false; this.cdr.detectChanges(); }))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        }),
+      )
       .subscribe({
         next: () => {
           this.done = true;

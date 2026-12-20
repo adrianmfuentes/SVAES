@@ -209,7 +209,7 @@ Cobertura total del proyecto: **70%** (configurada en `.coveragerc`, `api/pyproj
 ### Configuration
 - pytest with pytest-asyncio (`asyncio_mode = auto`)
 - `pytest.ini`: `pythonpath = api/src`, markers for `unit`, `integration`, `security`, `performance`, `e2e`
-- Coverage output: `coverage.xml` at project root (SonarCloud)
+- Coverage output: `coverage.xml` at project root (SonarQube)
 
 ---
 
@@ -222,7 +222,7 @@ Cobertura total del proyecto: **70%** (configurada en `.coveragerc`, `api/pyproj
 | `.env.example` | Template with 4 variables (weak defaults documented) |
 | `.env` | Actual dev environment (gitignored) |
 | `api/src/core/config.py` | Pydantic-settings class (72 lines) — validates all vars |
-| `sonar-project.properties` | SonarCloud: Python 3.13, sources in `api/src` |
+| `sonar-project.properties` | SonarQube: Python 3.13, sources in `api/src` |
 | `api/pyrightconfig.json` | Pyright: `extraPaths: ["src"]` |
 
 ### Docker Compose
@@ -245,7 +245,7 @@ Cobertura total del proyecto: **70%** (configurada en `.coveragerc`, `api/pyproj
 
 | Workflow | Triggers | Purpose |
 |----------|----------|---------|
-| `sonar.yml` | push/PR on main | SonarCloud quality gate |
+| `sonar.yml` | push/PR on main | SonarQube quality gate |
 | `codeql.yml` | push/PR on main, cron weekly | CodeQL security analysis (Python) |
 | `dependabot-automerge.yml` | PR from dependabot | Auto-merge patch/minor deps |
 | `deploy.yml` | manual dispatch | Deploy to production server — see [DEPLOY.md](../DEPLOY.md) |
@@ -428,11 +428,11 @@ The following concerns were identified in the audit and resolved on 2026-05-18:
 **Location:** `.github/dependabot.yml`  
 **Resolution:** Changed `/apps/api` to `/api` in both pip and Docker ecosystem entries. Updated comment from Python 3.11 to 3.12.
 
-### 10.3 SonarCloud Test Coverage Disabled in CI
+### 10.3 SonarQube Test Coverage Disabled in CI
 
 **Severity:** Low (resolved)  
 **Location:** `.github/workflows/sonar.yml`  
-**Resolution:** Uncommented the `pytest --cov` step. SonarCloud now receives coverage data from `coverage.xml`.
+**Resolution:** Uncommented the `pytest --cov` step. SonarQube now receives coverage data from `coverage.xml`.
 
 ### 10.4 pytest.ini Has Invalid pythonpath
 
