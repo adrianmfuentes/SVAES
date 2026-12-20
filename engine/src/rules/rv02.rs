@@ -168,5 +168,4 @@ mod tests {
         let params = result.message_params.unwrap();
         assert!(params["missing_refs"].as_str().unwrap().contains("T-999"));
     }
-
 }

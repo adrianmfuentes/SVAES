@@ -191,5 +191,4 @@ mod tests {
             "rule_evidence.no_evaluada.custom_field_check_misconfigured"
         );
     }
-
 }

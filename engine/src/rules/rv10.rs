@@ -132,5 +132,4 @@ mod tests {
         let result = evaluate(&artifacts, &make_rule("RV-10"));
         assert_eq!(result.status, RuleStatus::Error);
     }
-
 }
