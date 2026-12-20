@@ -20,7 +20,7 @@
         </svg>
       </button>
     </div>
-    <nav class="sidebar-nav" [attr.aria-label]="(isAdmin ? 'shell.nav_admin_label' : 'shell.nav_user_label') | t" (click)="closeSidebar()">
+    <nav class="sidebar-nav" [attr.aria-label]="(isAdmin ? 'shell.nav_admin_label' : 'shell.nav_user_label') | t">
       @for (group of navGroups; track group.id) {
         <section class="nav-group" [attr.aria-labelledby]="'nav-group-' + group.id">
           <h2 class="nav-section" [id]="'nav-group-' + group.id">{{ group.labelKey | t }}</h2>
@@ -32,6 +32,7 @@
                   [routerLink]="item.path"
                   routerLinkActive="nav-item-active"
                   ariaCurrentWhenActive="page"
+                  (click)="closeSidebar()"
                 >{{ item.labelKey | t }}</a>
               </li>
             }

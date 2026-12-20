@@ -175,6 +175,6 @@ async def seed_demo_data(settings: Settings) -> None:
 
         await session.commit()
         _log.info(
-            "Demo data seeded: org=%s, %d users (password=%s), %d projects, %d releases.",
-            DEMO_ORG_SLUG, len(users), DEMO_PASSWORD, len(projects), len(_RELEASES),
+            "Demo data seeded: org=%s, %d users, %d projects, %d releases.",
+            DEMO_ORG_SLUG, len(users), len(projects), len(_RELEASES),
         )
