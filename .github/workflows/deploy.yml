@@ -48,6 +48,7 @@ jobs:
       actions: read
       contents: read
     uses: ./.github/workflows/validate-deploy.yml
+    secrets: inherit
 
   build-and-push:
     needs: check-sonar-status
