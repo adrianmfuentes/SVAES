@@ -11,8 +11,10 @@ class IVerificationEngine(ABC):
         release: Release,
         profile: VerificationProfile,
         artifacts_data: list[Dict[str, Any]],
+        fetch_errors: list[Dict[str, Any]] | None = None,
+        unavailable_rule_ids: set[str] | None = None,
     ) -> VerificationResult:
-        pass
+        """El veredicto lo calcula solo el motor, con toda la evidencia."""
 
     @abstractmethod
     async def health_check(self) -> bool:

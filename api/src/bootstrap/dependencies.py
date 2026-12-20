@@ -12,6 +12,7 @@ from bootstrap.authorization import (
     ProjectAccess as ProjectAccess,
     require_api_key_access as require_api_key_access,
     require_connector_access as require_connector_access,
+    require_task_access as require_task_access,
     require_custom_role_access as require_custom_role_access,
     require_notification_channel_access as require_notification_channel_access,
     require_org_access as require_org_access,

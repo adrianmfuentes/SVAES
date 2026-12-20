@@ -66,7 +66,7 @@ class GetDashboardMetricsUseCase:
         )
 
     def _compute_temporal_data(self, all_results: list) -> list:
-        daily: dict = defaultdict(lambda: {"valid": 0, "with_warnings": 0, "invalid": 0})
+        daily: dict = defaultdict(lambda: {"valid": 0, "with_warnings": 0, "invalid": 0, "incomplete": 0})
         for result in all_results:
             if not result.executed_at:
                 continue
@@ -75,6 +75,8 @@ class GetDashboardMetricsUseCase:
                 daily[day]["valid"] += 1
             elif result.verdict == VerdictType.VALID_WITH_WARNINGS:
                 daily[day]["with_warnings"] += 1
+            elif result.verdict == VerdictType.INCOMPLETE:
+                daily[day]["incomplete"] += 1
             else:
                 daily[day]["invalid"] += 1
         return [

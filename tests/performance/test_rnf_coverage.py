@@ -333,11 +333,15 @@ async def test_tc_fia_rnf09_01_connector_failure_continues_verification():
         failing_connector if "GITHUB" in name.upper() else ok_connector
     )
 
-    mock_instance = MagicMock()
-    mock_instance.encrypted_credentials = b"irrelevant"
+    instances = {
+        a.connector_instance_id: MagicMock(
+            encrypted_credentials=b"irrelevant", connector_implementation=a.connector_implementation
+        )
+        for a in (failing_artifact, ok_artifact)
+    }
 
     mock_repo = AsyncMock()
-    mock_repo.get_by_id.return_value = mock_instance
+    mock_repo.get_by_id.side_effect = instances.get
 
     mock_encryptor = MagicMock()
     mock_encryptor.decrypt.return_value = "{'token': 'abc123', 'url': 'https://jira.example.com'}"

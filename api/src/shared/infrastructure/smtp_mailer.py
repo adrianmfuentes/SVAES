@@ -98,6 +98,7 @@ class EmailService:
             "VALID": ("Válida", "#2D7A4F", "#E8F5ED"),
             "VALID_WITH_WARNINGS": ("Válida con advertencias", "#8B6914", "#FDF3DC"),
             "INVALID": ("No válida", "#C0392B", "#FDECEA"),
+            "INCOMPLETE": ("Incompleta", "#5B5670", "#EEECF4"),
         }
         label, color, bg_color = verdict_labels.get(verdict, ("Desconocida", "#7A7670", "#F6F4F0"))
 

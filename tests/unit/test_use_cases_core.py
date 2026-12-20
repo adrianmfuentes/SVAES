@@ -299,7 +299,7 @@ class TestGetConnectorForRule:
 # ── 10. _enrich_rule_results ─────────────────────────────────────────────────
 
 class TestEnrichRuleResults:
-    """Unit tests for rule_results._enrich_rule_results — no-connector override."""
+    """Conector mostrado por instancia de regla y reglas sin conector."""
 
     @pytest.fixture(autouse=True)
     def _import(self):
@@ -315,40 +315,22 @@ class TestEnrichRuleResults:
             params={},
         )
 
-    def test_ok_with_no_connector_becomes_no_evaluada(self):
-        """Rule returns OK but has no connector → status overridden to NO_EVALUADA."""
+    def test_rule_without_connector_is_unavailable(self):
+        from features.verification.application.rule_results import unavailable_rule_ids
         rule = self._make_rule()
-        result_data = {
-            "rule_results": [{"rule_id": "RV-03", "status": "OK", "message": None}]
-        }
-        self.fn(result_data, {"RV-03": rule}, {}, {})
-        rr = result_data["rule_results"][0]
-        assert rr["status"] == "NO_EVALUADA"
-        assert rr["evidence"] == "rule_evidence.no_connector"
-        assert rr["connector"] == ""
+        assert unavailable_rule_ids([rule], {}, {}, {}) == {str(rule.id)}
 
-    def test_ok_with_connector_stays_ok(self):
-        """Rule returns OK and has a connector → status remains OK."""
-        from uuid import uuid4
-        cid = uuid4()
-        rule = self._make_rule(connector_instance_id=cid)
-        result_data = {
-            "rule_results": [{"rule_id": "RV-03", "status": "OK", "message": None}]
-        }
-        self.fn(result_data, {"RV-03": rule}, {cid: "Jira"}, {})
-        rr = result_data["rule_results"][0]
-        assert rr["status"] == "OK"
-        assert rr["connector"] == "Jira"
-
-    def test_error_with_no_connector_becomes_no_evaluada(self):
-        """Rule returns ERROR with no connector → status overridden to NO_EVALUADA too (no linked artifact means the rule was never actually evaluated)."""
-        rule = self._make_rule()
-        result_data = {
-            "rule_results": [{"rule_id": "RV-03", "status": "ERROR", "message": "some error"}]
-        }
-        self.fn(result_data, {"RV-03": rule}, {}, {})
-        rr = result_data["rule_results"][0]
-        assert rr["status"] == "NO_EVALUADA"
+    def test_repeated_template_uses_its_own_connector(self):
+        cid_a, cid_b = uuid4(), uuid4()
+        rule_a, rule_b = self._make_rule(cid_a), self._make_rule(cid_b)
+        result_data = {"rule_results": [
+            {"rule_id": "RV-03", "instance_id": str(r.id), "status": "OK", "message": None}
+            for r in (rule_a, rule_b)
+        ]}
+        lookup = {str(r.id): r for r in (rule_a, rule_b)}
+        self.fn(result_data, lookup, {cid_a: "Jira", cid_b: "Linear"}, {})
+        assert [r["connector"] for r in result_data["rule_results"]] == ["Jira", "Linear"]
+        assert [r["status"] for r in result_data["rule_results"]] == ["OK", "OK"]
 
     def test_rv01_always_shows_dash_and_keeps_status(self):
         """RV-01 checks artifact existence (no connector involved) → connector is always '-' and status is never overridden."""
@@ -370,60 +352,3 @@ class TestEnrichRuleResults:
         self.fn(result_data, {}, {}, {})
         rr = result_data["rule_results"][0]
         assert rr["status"] == "OK"
-
-
-# ── 11. _recompute_verdict ────────────────────────────────────────────────────
-
-class TestRecomputeVerdict:
-    """Regression guard: the verdict must be recomputed after _enrich_rule_results
-    may downgrade a rule from ERROR to NO_EVALUADA (no linked artifact/connector).
-    Otherwise the stored verdict stays NO_VALIDA from the engine's original
-    (pre-downgrade) computation even though every visible rule is OK or gray."""
-
-    @pytest.fixture(autouse=True)
-    def _import(self):
-        from features.verification.application.rule_results import _recompute_verdict
-        self.fn = _recompute_verdict
-
-    def _make_rule(self, severity):
-        from features.verification.domain.verification_rule import VerificationRule
-        return VerificationRule(
-            profile_id=uuid4(), rule_template="RV-03", params={}, severity=severity,
-        )
-
-    def test_only_ok_and_no_evaluada_is_valida_not_invalid(self):
-        """The reported bug: an OBLIGATORIA rule downgraded ERROR->NO_EVALUADA must
-        not leave the verdict as NO_VALIDA - the only real signal left is OK."""
-        from shared.domain.enums import SeverityType
-        rules = [self._make_rule(SeverityType.HIGH), self._make_rule(SeverityType.HIGH)]
-        rule_results = [
-            {"status": "OK"},
-            {"status": "NO_EVALUADA"},
-        ]
-        assert self.fn(rule_results, rules) == "VALIDA"
-
-    def test_mandatory_error_with_connector_stays_no_valida(self):
-        from shared.domain.enums import SeverityType
-        rules = [self._make_rule(SeverityType.HIGH)]
-        rule_results = [{"status": "ERROR"}]
-        assert self.fn(rule_results, rules) == "NO_VALIDA"
-
-    def test_optional_error_gives_con_advertencias(self):
-        from shared.domain.enums import SeverityType
-        rules = [self._make_rule(SeverityType.HIGH), self._make_rule(SeverityType.LOW)]
-        rule_results = [{"status": "OK"}, {"status": "ERROR"}]
-        assert self.fn(rule_results, rules) == "CON_ADVERTENCIAS"
-
-    def test_all_ok_is_valida(self):
-        from shared.domain.enums import SeverityType
-        rules = [self._make_rule(SeverityType.HIGH), self._make_rule(SeverityType.LOW)]
-        rule_results = [{"status": "OK"}, {"status": "OK"}]
-        assert self.fn(rule_results, rules) == "VALIDA"
-
-    def test_duplicate_rule_template_matched_positionally(self):
-        """Same template (RV-03) twice with different severities: the error on the
-        second (OPCIONAL) instance must not be attributed to the first (OBLIGATORIA)."""
-        from shared.domain.enums import SeverityType
-        rules = [self._make_rule(SeverityType.HIGH), self._make_rule(SeverityType.LOW)]
-        rule_results = [{"status": "OK"}, {"status": "ERROR"}]
-        assert self.fn(rule_results, rules) == "CON_ADVERTENCIAS"

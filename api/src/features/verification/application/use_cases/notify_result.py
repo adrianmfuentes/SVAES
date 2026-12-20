@@ -16,14 +16,14 @@ _wlog = logging.getLogger(__name__)
 
 def _is_drift(release: Release, saved_result: VerificationResult, triggered_by: str) -> bool:
     """Una release re-verificada automáticamente (scheduler) que pasa de un
-    veredicto positivo a NO_VALIDA sin que nadie haya tocado su configuración:
+    veredicto positivo a NO_VALIDA o INCOMPLETA sin que nadie haya tocado su configuración:
     el estado externo cambió por su cuenta entre verificaciones. Solo aplica a
     disparos `triggered_by="scheduled"`; una re-verificación manual del mismo
     tipo no es "drift", es simplemente el usuario comprobando de nuevo.
     """
     if triggered_by != "scheduled":
         return False
-    if saved_result.verdict != VerdictType.INVALID:
+    if saved_result.verdict not in (VerdictType.INVALID, VerdictType.INCOMPLETE):
         return False
     return release.previous_status in (ReleaseStatus.VALIDA, ReleaseStatus.CON_ADVERTENCIAS)
 

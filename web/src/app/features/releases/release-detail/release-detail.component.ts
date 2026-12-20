@@ -322,7 +322,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       this.verifying.set(false);
       this.showVerifyNotice.set(false);
       this.reloadData();
-      const TERMINAL = ['VALIDA', 'NO_VALIDA', 'CON_ADVERTENCIAS'];
+      const TERMINAL = ['VALIDA', 'NO_VALIDA', 'CON_ADVERTENCIAS', 'INCOMPLETA'];
       if (TERMINAL.includes(release.status)) {
         this.toast.info(this.ts.translateInstant('release_detail.verify_complete_toast'), 6000);
         this.showBrowserNotification(release);
@@ -580,7 +580,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       'verdict-banner-valid': v === 'VALID',
       'verdict-banner-warning': v === 'WITH_WARNINGS' || v === 'VALID_WITH_WARNINGS',
       'verdict-banner-invalid': v === 'INVALID',
-      'verdict-banner-unevaluated': !v || v === 'NOT_EVALUATED',
+      'verdict-banner-unevaluated': !v || v === 'NOT_EVALUATED' || v === 'INCOMPLETE',
     };
   }
 
@@ -590,7 +590,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       'verdict-badge-valid': v === 'VALID',
       'verdict-badge-warning': v === 'WITH_WARNINGS' || v === 'VALID_WITH_WARNINGS',
       'verdict-badge-invalid': v === 'INVALID',
-      'verdict-badge-unevaluated': !v || v === 'NOT_EVALUATED',
+      'verdict-badge-unevaluated': !v || v === 'NOT_EVALUATED' || v === 'INCOMPLETE',
     };
   }
 
@@ -615,6 +615,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       'status-valida': s === 'valida',
       'status-con_advertencias': s === 'con_advertencias',
       'status-no_valida': s === 'no_valida',
+      'status-incompleta': s === 'incompleta',
       'status-archivada': s === 'archivada',
     };
   }
@@ -625,7 +626,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
       'result-valid': r === 'VALID' || r === 'PASSED' || r === 'SUCCESS' || r === 'OK',
       'result-warning': r === 'WITH_WARNINGS' || r === 'WARNING' || r === 'VALID_WITH_WARNINGS',
       'result-invalid': r === 'INVALID' || r === 'FAILED' || r === 'ERROR',
-      'result-unevaluated': !r || r === 'NOT_EVALUATED' || r === 'SKIPPED' || r === 'NO_EVALUADA',
+      'result-unevaluated': !r || r === 'NOT_EVALUATED' || r === 'SKIPPED' || r === 'NO_EVALUADA' || r === 'INCOMPLETE',
     };
   }
 

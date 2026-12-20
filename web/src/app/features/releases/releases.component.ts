@@ -76,7 +76,7 @@ export class ReleasesComponent implements OnInit {
       'verdict-valid': verdict === 'VALID',
       'verdict-warning': verdict === 'WITH_WARNINGS',
       'verdict-invalid': verdict === 'INVALID',
-      'verdict-unevaluated': verdict === 'NOT_EVALUATED' || !verdict,
+      'verdict-unevaluated': verdict === 'NOT_EVALUATED' || verdict === 'INCOMPLETE' || !verdict,
     };
   }
 

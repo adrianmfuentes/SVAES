@@ -183,6 +183,14 @@ class SqlReleaseRepository(IReleaseRepository):
             await session.commit()
 
 
+    async def get_id_by_pending_task(self, task_id: str) -> Optional[uuid.UUID]:
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(
+                select(ReleaseModel.id).where(ReleaseModel.pending_task_id == task_id)
+            )
+            return result.scalar_one_or_none()
+
+
     async def delete(self, release_id: uuid.UUID) -> None:
         async with AsyncSessionLocal() as session:
             result = await session.execute(select(ReleaseModel).where(ReleaseModel.id == release_id))

@@ -15,12 +15,14 @@ class ReleaseStatus(str, Enum):
     VALIDA = "VALIDA"
     CON_ADVERTENCIAS = "CON_ADVERTENCIAS"
     NO_VALIDA = "NO_VALIDA"
+    INCOMPLETA = "INCOMPLETA"
     ARCHIVADA = "ARCHIVADA"
 
 class VerdictType(str, Enum):
     VALID = "VALID"
     VALID_WITH_WARNINGS = "VALID_WITH_WARNINGS"
     INVALID = "INVALID"
+    INCOMPLETE = "INCOMPLETE"
 
 class ConnectorStatus(str, Enum):
     ACTIVO = "ACTIVO"

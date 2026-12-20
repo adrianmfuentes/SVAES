@@ -140,6 +140,25 @@ def require_release_access():
     return dependency  # NOSONAR
 
 
+def require_task_access():
+    """Devuelve True solo si la tarea es de una release accesible para el usuario."""
+    release_check = require_release_access()
+
+    async def dependency(
+        task_id: str,
+        current_user: CurrentUser = Depends(get_current_user),
+        release_repo: SqlReleaseRepository = Depends(get_release_repository),
+        project_repo: SqlProjectRepository = Depends(get_project_repository),
+        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+    ) -> bool:
+        release_id = await release_repo.get_id_by_pending_task(task_id)
+        if release_id is None:
+            return False
+        await release_check(release_id, current_user, release_repo, project_repo, org_repo)
+        return True
+    return dependency  # NOSONAR
+
+
 def require_connector_access():
     async def dependency(
         connector_id: UUID,

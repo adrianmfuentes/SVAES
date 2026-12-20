@@ -1,4 +1,5 @@
 import ipaddress
+import socket
 from urllib.parse import urlparse
 
 from shared.domain.exceptions import ConnectorConnectionFailedError
@@ -30,6 +31,14 @@ def _is_blocked_ip(ip_str: str) -> bool:
     )
 
 
+def _resolve(hostname: str) -> list[str]:
+    """IPs del host; lista vacía si no resuelve (la petición fallará por sí sola)."""
+    try:
+        return [str(info[4][0]).split("%")[0] for info in socket.getaddrinfo(hostname, None)]
+    except (OSError, UnicodeError):
+        return []
+
+
 def assert_safe_outbound_url(url: str) -> None:
     """Bloquea peticiones salientes hacia hosts/IPs internos o esquemas no HTTP(S).
 
@@ -39,11 +48,9 @@ def assert_safe_outbound_url(url: str) -> None:
     miembro de una organización podría convertir el backend en un proxy SSRF
     apuntando a `http://169.254.169.254/...` o a `localhost`.
 
-    Deliberadamente estático (sin resolución DNS): añadir una consulta DNS en
-    cada llamada saliente introduciría latencia y un punto de fallo de red en
-    el propio chequeo de seguridad. Esto cubre el escenario de explotación
-    real (host/IP interno puesto directamente en `base_url`); no protege
-    contra DNS rebinding, que exigiría infraestructura adicional.
+    También se comprueban las IPs a las que resuelve el host (servicios de
+    Docker como `postgres` o `engine`, dominios que apuntan a redes privadas).
+    No cubre DNS rebinding entre esta comprobación y la conexión.
     """
     parsed = urlparse(url)
     if parsed.scheme not in _ALLOWED_SCHEMES:
@@ -57,5 +64,5 @@ def assert_safe_outbound_url(url: str) -> None:
     if host_lower in _BLOCKED_HOSTNAMES or host_lower.endswith(".localhost"):
         raise ConnectorConnectionFailedError(f"Host de conector no permitido: {hostname}")
 
-    if _is_blocked_ip(hostname):
+    if _is_blocked_ip(hostname) or any(_is_blocked_ip(ip) for ip in _resolve(hostname)):
         raise ConnectorConnectionFailedError(f"Host de conector no permitido: {hostname}")

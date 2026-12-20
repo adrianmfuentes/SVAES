@@ -2470,6 +2470,7 @@ class TestArtifactService:
         rel_repo.get_by_id = AsyncMock(return_value=release)
         connector = MagicMock()
         connector.connector_type = "GESTOR_TAREAS"
+        connector.connector_implementation = "JIRA"
         connector.organization_id = org_id
         conn_repo.get_by_id = AsyncMock(return_value=connector)
         artifact = MagicMock()

@@ -3204,10 +3204,13 @@ class TestTaskStatus:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_task_service
+        from bootstrap.dependencies import get_task_service, get_release_repository
         self.app = app
         self.svc = AsyncMock()
         app.dependency_overrides[get_task_service] = lambda: self.svc
+        self.releases = AsyncMock()
+        self.releases.get_id_by_pending_task.return_value = None
+        app.dependency_overrides[get_release_repository] = lambda: self.releases
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -3233,6 +3236,19 @@ class TestTaskStatus:
             data = resp.json()
             assert data["task_id"] == "test-task-123"
             assert data["status"] == "SUCCESS"
+            assert data["result"] is None  # tarea sin propietario conocido: no se expone
+
+    def test_get_task_status_of_other_organization_is_forbidden(self):
+        from fastapi.testclient import TestClient
+        from bootstrap.dependencies import get_project_repository, get_organization_repository
+        self.releases.get_id_by_pending_task.return_value = uuid4()
+        projects, orgs = AsyncMock(), AsyncMock()
+        projects.get_by_id.return_value = MagicMock(organization_id=uuid4())
+        orgs.get_by_id.return_value = MagicMock(owner_id=uuid4())
+        self.app.dependency_overrides[get_project_repository] = lambda: projects
+        self.app.dependency_overrides[get_organization_repository] = lambda: orgs
+        resp = TestClient(self.app).get("/api/v1/tasks/test-task-123", headers=self._headers())
+        assert resp.status_code == 403
 
     def test_get_task_status_server_error_500(self):
         from fastapi.testclient import TestClient
