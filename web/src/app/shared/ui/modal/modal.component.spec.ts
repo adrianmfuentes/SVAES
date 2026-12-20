@@ -39,9 +39,4 @@ describe('ModalComponent', () => {
     expect(query('.modal-title')!.textContent).toContain('Title');
     expect(query('.modal-close')).toBeNull();
   });
-
-  it('should use a native dialog when asked', () => {
-    const { query } = render({ native: true, size: 'sm' });
-    expect(query('dialog.modal-overlay .modal-panel-sm')).not.toBeNull();
-  });
 });

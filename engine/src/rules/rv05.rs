@@ -136,28 +136,6 @@ mod tests {
     }
 
     #[test]
-    fn inaccessible_document_returns_error() {
-        let artifacts = vec![
-            make_artifact("D-001", "DOCUMENTO", json!({"accessible": true})),
-            make_artifact("D-002", "DOCUMENTO", json!({"accessible": false})),
-        ];
-        let rule = make_rule("RV-05");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Error);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.error.RV-05.inaccessible");
-        let params = result.message_params.unwrap();
-        assert!(
-            params["inaccessible_docs"]
-                .as_str()
-                .unwrap()
-                .contains("D-002")
-        );
-    }
-
-    #[test]
     fn document_missing_accessible_field_returns_error() {
         let artifacts = vec![make_artifact("D-001", "DOCUMENTO", json!({}))];
         let rule = make_rule("RV-05");

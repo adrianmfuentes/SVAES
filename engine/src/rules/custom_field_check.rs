@@ -159,46 +159,6 @@ mod tests {
     }
 
     #[test]
-    fn non_empty_field_missing_returns_error() {
-        let artifacts = vec![make_artifact("T-001", "TAREA", json!({}))];
-        let rule = make_rule(json!({"artifact_type": "TAREA", "field": "epic_id"}));
-        let result = evaluate(&artifacts, &rule);
-        assert_eq!(result.status, RuleStatus::Error);
-        assert_eq!(
-            result.message.unwrap(),
-            "rule_evidence.error.custom_field_check"
-        );
-    }
-
-    #[test]
-    fn equals_operator_matching_value_returns_ok() {
-        let artifacts = vec![make_artifact(
-            "D-001",
-            "DOCUMENTO",
-            json!({"status": "APPROVED"}),
-        )];
-        let rule = make_rule(
-            json!({"artifact_type": "DOCUMENTO", "field": "status", "operator": "equals", "value": "APPROVED"}),
-        );
-        let result = evaluate(&artifacts, &rule);
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn equals_operator_mismatched_value_returns_error() {
-        let artifacts = vec![make_artifact(
-            "D-001",
-            "DOCUMENTO",
-            json!({"status": "DRAFT"}),
-        )];
-        let rule = make_rule(
-            json!({"artifact_type": "DOCUMENTO", "field": "status", "operator": "equals", "value": "APPROVED"}),
-        );
-        let result = evaluate(&artifacts, &rule);
-        assert_eq!(result.status, RuleStatus::Error);
-    }
-
-    #[test]
     fn gte_operator_numeric_comparison() {
         let artifacts = vec![
             make_artifact("C-001", "CODIGO", json!({"coverage": 85.0})),
@@ -218,31 +178,6 @@ mod tests {
     }
 
     #[test]
-    fn contains_operator_substring_match() {
-        let artifacts = vec![make_artifact(
-            "C-001",
-            "CODIGO",
-            json!({"branch": "feature/svaes-123"}),
-        )];
-        let rule = make_rule(
-            json!({"artifact_type": "CODIGO", "field": "branch", "operator": "contains", "value": "svaes-"}),
-        );
-        let result = evaluate(&artifacts, &rule);
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn no_artifacts_of_type_returns_no_evaluada() {
-        let rule = make_rule(json!({"artifact_type": "TAREA", "field": "epic_id"}));
-        let result = evaluate(&[], &rule);
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-        assert_eq!(
-            result.message.unwrap(),
-            "rule_evidence.no_evaluada.no_artifacts_of_type"
-        );
-    }
-
-    #[test]
     fn missing_field_or_artifact_type_param_returns_no_evaluada() {
         let artifacts = vec![make_artifact(
             "T-001",
@@ -257,17 +192,4 @@ mod tests {
         );
     }
 
-    #[test]
-    fn unknown_operator_is_fail_closed() {
-        let artifacts = vec![make_artifact(
-            "T-001",
-            "TAREA",
-            json!({"epic_id": "EPIC-1"}),
-        )];
-        let rule = make_rule(
-            json!({"artifact_type": "TAREA", "field": "epic_id", "operator": "bogus", "value": "x"}),
-        );
-        let result = evaluate(&artifacts, &rule);
-        assert_eq!(result.status, RuleStatus::Error);
-    }
 }

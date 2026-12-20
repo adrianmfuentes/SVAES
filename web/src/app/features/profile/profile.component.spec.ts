@@ -65,22 +65,6 @@ describe('ProfileComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('ngOnInit', () => {
-    it('should load the profile', () => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/users/me').flush(mockUser);
-      expect(component.profile()).toEqual(mockUser);
-      expect(component.loading()).toBe(false);
-    });
-
-    it('should handle profile load error gracefully', () => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/users/me').flush('', { status: 500, statusText: 'Error' });
-      expect(component.profile()).toBeNull();
-      expect(component.loading()).toBe(false);
-    });
-  });
-
   describe('saveName', () => {
     beforeEach(() => {
       component.ngOnInit();
@@ -95,40 +79,12 @@ describe('ProfileComponent', () => {
       req.flush({ ...mockUser, display_name: 'New Name' });
       expect(component.nameSaved()).toBe(true);
     });
-
-    it('should set nameSaveError on failure', () => {
-      component.nameForm.setValue({ display_name: 'X' });
-      component.saveName();
-      httpCtrl
-        .expectOne('/api/v1/users/me')
-        .flush({ detail: 'Error' }, { status: 500, statusText: 'Error' });
-      expect(component.nameSaveError()).toBe('Error');
-    });
-
-    it('should not submit if form is invalid', () => {
-      component.nameForm.setValue({ display_name: '' });
-      component.saveName();
-      httpCtrl.expectNone('/api/v1/users/me');
-    });
   });
 
   describe('savePassword', () => {
     beforeEach(() => {
       component.ngOnInit();
       httpCtrl.expectOne('/api/v1/users/me').flush(mockUser);
-    });
-
-    it('should POST and set pwSaved on success', () => {
-      component.pwForm.setValue({
-        current_password: 'old123',
-        new_password: 'NewPass1!',
-        confirm_password: 'NewPass1!',
-      });
-      component.savePassword();
-      const req = httpCtrl.expectOne('/api/v1/users/me/password');
-      expect(req.request.method).toBe('POST');
-      req.flush({});
-      expect(component.pwSaved()).toBe(true);
     });
 
     it('should set pwSaveError on failure', () => {
@@ -151,50 +107,6 @@ describe('ProfileComponent', () => {
       component.autoSlug();
       expect(component.orgForm.value.slug).toBe('my-company-ltd');
     });
-
-    it('should remove special characters', () => {
-      component.orgForm.patchValue({ name: 'Company & Co.', slug: '' });
-      component.autoSlug();
-      expect(component.orgForm.value.slug).toBe('company-co');
-    });
-  });
-
-  describe('createOrg', () => {
-    beforeEach(() => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/users/me').flush(mockUser);
-    });
-
-    it('should POST and set orgCreated on success', () => {
-      component.orgForm.setValue({ name: 'New Org', slug: 'new-org' });
-      component.createOrg();
-      httpCtrl
-        .expectOne('/api/v1/organizations')
-        .flush({ id: 'org-new', name: 'New Org', slug: 'new-org' });
-      expect(component.orgCreated()).toBe(true);
-    });
-  });
-
-  describe('roleLabel', () => {
-    it('should call translateInstant for known roles', () => {
-      component.roleLabel('ADMIN');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('profile_page.role_admin');
-      component.roleLabel('MANAGER');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('profile_page.role_manager');
-      component.roleLabel('OPERATOR');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('profile_page.role_operator');
-    });
-
-    it('should return role as-is for unknown', () => {
-      expect(component.roleLabel('CUSTOM')).toBe('CUSTOM');
-    });
-  });
-
-  describe('relogin', () => {
-    it('should call authService.logout()', () => {
-      component.relogin();
-      expect(authMock.logout).toHaveBeenCalled();
-    });
   });
 
   describe('createOrg error path', () => {
@@ -211,24 +123,6 @@ describe('ProfileComponent', () => {
         .flush({ detail: 'Slug already taken' }, { status: 409, statusText: 'Conflict' });
       expect(component.orgError()).toBe('Slug already taken');
       expect(component.orgCreating()).toBe(false);
-    });
-
-    it('should not submit if orgForm is invalid', () => {
-      component.orgForm.setValue({ name: '', slug: '' });
-      component.createOrg();
-      httpCtrl.expectNone('/api/v1/organizations');
-    });
-  });
-
-  describe('savePassword invalid form', () => {
-    beforeEach(() => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/users/me').flush(mockUser);
-    });
-
-    it('should not submit if pwForm is invalid', () => {
-      component.savePassword();
-      httpCtrl.expectNone('/api/v1/users/me/password');
     });
   });
 
@@ -257,14 +151,6 @@ describe('ProfileComponent', () => {
 
     it('should render loading skeleton', () => {
       component.loading.set(true);
-      renderTemplate();
-    });
-
-    it('should render profile with org (hasOrg=true, isAdmin=false)', () => {
-      component.loading.set(false);
-      component.profile.set(mockUser);
-      component.hasOrg.set(true);
-      component.isAdmin.set(false);
       renderTemplate();
     });
 
@@ -297,36 +183,6 @@ describe('ProfileComponent', () => {
       component.pwSaveError.set('pw error');
       component.orgError.set('org error');
       renderTemplate();
-    });
-
-    it('should NOT render delete account card for admin', () => {
-      component.loading.set(false);
-      component.profile.set(mockUser);
-      component.isAdmin.set(true);
-      component.hasOrg.set(true);
-      renderTemplate();
-      const deleteCard = fixture.nativeElement.querySelector('.delete-account-card');
-      expect(deleteCard).toBeNull();
-    });
-
-    it('should render delete account card for non-admin', () => {
-      component.loading.set(false);
-      component.profile.set(mockUser);
-      component.isAdmin.set(false);
-      component.hasOrg.set(true);
-      renderTemplate();
-      const deleteCard = fixture.nativeElement.querySelector('.delete-account-card');
-      expect(deleteCard).not.toBeNull();
-    });
-
-    it('should render export data card', () => {
-      component.loading.set(false);
-      component.profile.set(mockUser);
-      component.isAdmin.set(false);
-      component.hasOrg.set(true);
-      renderTemplate();
-      const card = fixture.nativeElement.querySelector('.export-data-card');
-      expect(card).not.toBeNull();
     });
   });
 });

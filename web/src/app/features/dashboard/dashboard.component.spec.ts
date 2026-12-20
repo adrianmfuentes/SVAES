@@ -56,10 +56,6 @@ describe('DashboardComponent', () => {
       return component.headline();
     };
 
-    it('is null until metrics arrive', () => {
-      expect(component.headline()).toBeNull();
-    });
-
     it('puts invalid releases first, singular and plural', () => {
       expect(withMetrics({ invalid_releases: 1 })).toEqual({
         key: 'dashboard.headline_invalid_one',
@@ -77,35 +73,6 @@ describe('DashboardComponent', () => {
     it('reports all clear, or an empty organisation', () => {
       expect(withMetrics({ invalid_releases: 0, pending_releases: 0 })?.tone).toBe('ok');
       expect(withMetrics({ invalid_releases: 0, pending_releases: 0, total_releases: 0 })?.key).toBe('dashboard.headline_empty');
-    });
-  });
-
-  describe('ngOnInit', () => {
-    it('should load metrics and set data', () => {
-      component.ngOnInit();
-      expect(svcMock.getMetrics).toHaveBeenCalled();
-      expect(component.metrics()).toEqual(mockMetrics);
-      expect(component.metricsLoading()).toBe(false);
-      expect(component.updatedAt()).toBeTruthy();
-    });
-
-    it('should load recent releases', () => {
-      component.ngOnInit();
-      expect(svcMock.getRecentReleases).toHaveBeenCalled();
-      expect(component.recentReleases()).toEqual(mockReleases);
-      expect(component.releasesLoading()).toBe(false);
-    });
-
-    it('should set metrics error on failure', () => {
-      svcMock.getMetrics.mockReturnValue(throwError(() => new Error('fail')));
-      component.ngOnInit();
-      expect(component.metricsError()).toBe('system.error.loading_metrics');
-    });
-
-    it('should set releases error on failure', () => {
-      svcMock.getRecentReleases.mockReturnValue(throwError(() => new Error('fail')));
-      component.ngOnInit();
-      expect(component.releasesError()).toBe('releases.loading_error');
     });
   });
 

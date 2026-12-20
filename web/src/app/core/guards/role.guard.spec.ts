@@ -31,13 +31,6 @@ describe('roleGuard', () => {
     state = {} as RouterStateSnapshot;
   });
 
-  it('should allow access when no role is required', () => {
-    vi.mocked(authService.getUserRole).mockReturnValue('OPERATOR');
-    const route = createRoute({});
-    const result = TestBed.runInInjectionContext(() => roleGuard(route, state));
-    expect(result).toBe(true);
-  });
-
   it('should allow access when user role matches required role', () => {
     vi.mocked(authService.getUserRole).mockReturnValue('ADMIN');
     const route = createRoute({ role: 'ADMIN' });

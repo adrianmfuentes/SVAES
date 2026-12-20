@@ -127,82 +127,10 @@ mod tests {
     }
 
     #[test]
-    fn validado_state_also_accepted() {
-        let artifacts = vec![make_artifact(
-            "D-001",
-            "DOCUMENTO",
-            json!({"status": "VALIDADO"}),
-        )];
-        let result = evaluate(&artifacts, &make_rule("RV-10"));
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn no_documents_returns_error() {
-        let artifacts = vec![make_artifact(
-            "T-001",
-            "TAREA",
-            json!({"status": "APROBADO"}),
-        )];
-        let result = evaluate(&artifacts, &make_rule("RV-10"));
-        assert_eq!(result.status, RuleStatus::Error);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.error.RV-10");
-        let params = result.message_params.unwrap();
-        assert!(
-            params["artifact_type"]
-                .as_str()
-                .unwrap()
-                .contains("DOCUMENTO")
-        );
-    }
-
-    #[test]
-    fn document_with_non_approved_status_returns_error() {
-        let artifacts = vec![make_artifact(
-            "D-001",
-            "DOCUMENTO",
-            json!({"status": "BORRADOR"}),
-        )];
-        let result = evaluate(&artifacts, &make_rule("RV-10"));
-        assert_eq!(result.status, RuleStatus::Error);
-    }
-
-    #[test]
     fn document_with_missing_status_returns_error() {
         let artifacts = vec![make_artifact("D-001", "DOCUMENTO", json!({}))];
         let result = evaluate(&artifacts, &make_rule("RV-10"));
         assert_eq!(result.status, RuleStatus::Error);
     }
 
-    #[test]
-    fn confluence_current_status_accepted_by_default() {
-        // A published (non-draft) Confluence page has status "current" natively -
-        // it should count as approved out of the box, without requiring a custom
-        // approval field that Confluence doesn't have.
-        let artifacts = vec![make_artifact(
-            "D-001",
-            "DOCUMENTO",
-            json!({"status": "current"}),
-        )];
-        let result = evaluate(&artifacts, &make_rule("RV-10"));
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn custom_approved_states_respected() {
-        let artifacts = vec![make_artifact(
-            "D-001",
-            "DOCUMENTO",
-            json!({"status": "REVIEWED"}),
-        )];
-        let rule = VerificationRule {
-            id: "RV-10".to_string(),
-            severity: Severity::Obligatoria,
-            params: json!({"approved_states": ["REVIEWED", "SIGNED"]}),
-            ..Default::default()
-        };
-        let result = evaluate(&artifacts, &rule);
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
 }

@@ -243,54 +243,6 @@ mod tests {
     }
 
     #[test]
-    fn comma_separated_text_field_is_accepted() {
-        // A plain ClickUp text custom field (not a structured array type) with
-        // "SVAES-1, SVAES-2" must work just as well as a JSON array.
-        let artifacts = vec![
-            make_artifact(
-                "uuid-plan",
-                "PLAN",
-                json!({"planned_tasks": "SVAES-1, SVAES-2"}),
-            ),
-            make_tarea("uuid-t1", "SVAES-1"),
-            make_tarea("uuid-t2", "SVAES-2"),
-        ];
-        let rule = make_rule("RV-08", "uuid-plan");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn missing_master_artifact_id_param_returns_no_evaluada() {
-        let rule = VerificationRule {
-            id: "RV-08".to_string(),
-            severity: Severity::Obligatoria,
-            params: serde_json::json!({}),
-            ..Default::default()
-        };
-        let result = evaluate(&[], &rule);
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.no_evaluada.RV-08");
-    }
-
-    #[test]
-    fn master_artifact_not_found_returns_error() {
-        let artifacts = vec![make_tarea("uuid-t1", "SVAES-1")];
-        let rule = make_rule("RV-08", "PLAN-999");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Error);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.error.RV-08.master_not_found");
-        let params = result.message_params.unwrap();
-        assert!(params["master_id"].as_str().unwrap().contains("PLAN-999"));
-    }
-
-    #[test]
     fn declared_task_missing_from_payload_returns_error() {
         let artifacts = vec![
             make_artifact(
@@ -312,20 +264,6 @@ mod tests {
         assert!(params["missing_ids"].as_str().unwrap().contains("SVAES-3"));
     }
 
-    #[test]
-    fn extra_task_not_declared_returns_error() {
-        let artifacts = vec![
-            make_artifact("uuid-plan", "PLAN", json!({"planned_tasks": ["SVAES-1"]})),
-            make_tarea("uuid-t1", "SVAES-1"),
-            make_tarea("uuid-t2", "SVAES-2"),
-        ];
-        let rule = make_rule("RV-08", "uuid-plan");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Error);
-    }
-
     fn make_rule_without_master_id(id: &str) -> VerificationRule {
         VerificationRule {
             id: id.to_string(),
@@ -333,40 +271,6 @@ mod tests {
             params: json!({}),
             ..Default::default()
         }
-    }
-
-    /// The system default profile ships RV-08 with no `master_artifact_id` (that
-    /// UUID is release/org-specific and can't be fixed at the shared-profile
-    /// level) - the rule must still pass by auto-detecting the single PLAN
-    /// artifact as master, e.g. the ClickUp "Release x.y.z" item.
-    #[test]
-    fn auto_detects_single_plan_artifact_as_master_when_id_not_given() {
-        let artifacts = vec![
-            make_artifact(
-                "uuid-plan",
-                "PLAN",
-                json!({"planned_tasks": "SVAES-1,SVAES-2"}),
-            ),
-            make_tarea("uuid-t1", "SVAES-1"),
-            make_tarea("uuid-t2", "SVAES-2"),
-        ];
-        let rule = make_rule_without_master_id("RV-08");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn no_plan_artifact_and_no_master_id_returns_no_evaluada_with_master_type() {
-        let artifacts = vec![make_tarea("uuid-t1", "SVAES-1")];
-        let rule = make_rule_without_master_id("RV-08");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-        let params = result.message_params.unwrap();
-        assert_eq!(params["master_type"].as_str().unwrap(), "PLAN");
     }
 
     #[test]

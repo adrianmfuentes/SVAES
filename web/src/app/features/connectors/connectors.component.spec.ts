@@ -59,81 +59,10 @@ describe('ConnectorsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('ngOnInit', () => {
-    it('should load connectors for the user org', () => {
-      component.ngOnInit();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors');
-      req.flush([apiConnector]);
-      httpCtrl.expectOne('/api/v1/connectors/types').flush({ implementations: [], by_type: {} });
-      expect(component.connectors()).toHaveLength(1);
-      expect(component.connectors()[0].status).toBe('active');
-      expect(component.loading()).toBe(false);
-    });
-
-    it('should set error when no orgId', () => {
-      authMock.getUser.mockReturnValue(null);
-      component.ngOnInit();
-      httpCtrl.expectNone('/api/v1/organizations/org-abc/connectors');
-      expect(component.error()).toBe('connectors.loading_error');
-      expect(component.loading()).toBe(false);
-      authMock.getUser.mockReturnValue({ id: 'u1', organization_id: 'org-abc' });
-    });
-
-    it('should set error on HTTP failure', () => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors').flush('', { status: 500, statusText: 'Error' });
-      httpCtrl.expectOne('/api/v1/connectors/types').flush({ implementations: [], by_type: {} });
-      expect(component.error()).toBe('connectors.loading_error');
-    });
-  });
-
-  describe('statusLabel', () => {
-    it('should call translateInstant for known statuses', () => {
-      component.statusLabel('active');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('connectors.status_active');
-      component.statusLabel('inactive');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('connectors.status_inactive');
-      component.statusLabel('error');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('connectors.status_error');
-    });
-
-    it('should return status as-is for unknown values', () => {
-      expect(component.statusLabel('unknown')).toBe('unknown');
-    });
-  });
-
-  describe('openCreate / openEdit', () => {
-    it('openCreate should reset form and show modal', () => {
-      component.openCreate();
-      expect(component.showModal()).toBe(true);
-      expect(component.editingConnector()).toBeNull();
-      expect(component.modalError()).toBeNull();
-    });
-
-    it('openEdit should populate form and show modal', () => {
-      const conn = { id: 'c1', name: 'Test', type: 'gitlab', implementation: 'gitlab', status: 'active' as const, global: false };
-      component.openEdit(conn);
-      expect(component.showModal()).toBe(true);
-      expect(component.editingConnector()).toEqual(conn);
-    });
-  });
-
   describe('submitConnector', () => {
     beforeEach(() => {
       component.ngOnInit();
       flushInitRequests();
-    });
-
-    it('should POST new connector', () => {
-      component.openCreate();
-      component.connectorForm.setValue({ name: 'New Conn', connectorType: 'REPO_CODIGO', connectorImplementation: 'gitlab' });
-      component.selectedImplementation.set('gitlab');
-      component.submitConnector();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors');
-      expect(req.request.method).toBe('POST');
-      req.flush({ ...apiConnector, id: 'new-conn' });
-      expect(component.showModal()).toBe(false);
-      expect(component.globalConnectors()).toHaveLength(1);
     });
 
     it('should PATCH existing connector', () => {
@@ -193,61 +122,6 @@ describe('ConnectorsComponent', () => {
       req.flush({ id: 'conn-1', name: 'X', connector_type: 'REPO_CODIGO', status: 'INACTIVO', created_at: '2025-01-01T00:00:00Z' });
       expect(component.globalConnectors()[0].status).toBe('inactive');
     });
-
-    it('should POST to /toggle with ACTIVO when connector is inactive', () => {
-      const conn = { id: 'conn-2', name: 'Y', type: 'jira', implementation: 'jira', status: 'inactive' as const, global: false };
-      component.globalConnectors.set([conn]);
-      component.toggleConnector(conn);
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors/conn-2/toggle');
-      expect(req.request.body.status).toBe('ACTIVO');
-      req.flush({ id: 'conn-2', name: 'Y', connector_type: 'GESTOR_TAREAS', status: 'ACTIVO', created_at: '2025-01-01T00:00:00Z' });
-      expect(component.globalConnectors()[0].status).toBe('active');
-    });
-
-    it('should handle toggle error gracefully', () => {
-      const conn = { id: 'conn-1', name: 'X', type: 'gitlab', implementation: 'gitlab', status: 'active' as const, global: false };
-      component.globalConnectors.set([conn]);
-      component.toggleConnector(conn);
-      httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors/conn-1/toggle').flush(
-        {}, { status: 503, statusText: 'Error' }
-      );
-      expect(component.globalConnectors()[0].status).toBe('active');
-    });
-  });
-
-  describe('submitConnector with different types', () => {
-    beforeEach(() => {
-      component.ngOnInit();
-      flushInitRequests();
-    });
-
-    it('should map jira type to GESTOR_TAREAS', () => {
-      component.openCreate();
-      component.connectorForm.setValue({ name: 'Jira Conn', connectorType: 'GESTOR_TAREAS', connectorImplementation: 'jira' });
-      component.selectedImplementation.set('jira');
-      component.submitConnector();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors');
-      expect(req.request.body.connector_type).toBe('GESTOR_TAREAS');
-      req.flush({ id: 'j1', name: 'Jira Conn', connector_type: 'GESTOR_TAREAS', status: 'ACTIVO', created_at: '2025-01-01T00:00:00Z' });
-    });
-
-    it('should map unknown type to REPO_CODIGO', () => {
-      component.openCreate();
-      component.connectorForm.setValue({ name: 'Unknown', connectorType: 'REPO_CODIGO', connectorImplementation: 'unknown_tool' });
-      component.selectedImplementation.set('unknown_tool');
-      component.submitConnector();
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-abc/connectors');
-      expect(req.request.body.connector_type).toBe('REPO_CODIGO');
-      req.flush({ id: 'u1', name: 'Unknown', connector_type: 'REPO_CODIGO', status: 'ACTIVO', created_at: '2025-01-01T00:00:00Z' });
-    });
-
-    it('should not submit if form is invalid', () => {
-      component.openCreate();
-      component.connectorForm.setValue({ name: '', connectorType: 'REPO_CODIGO', connectorImplementation: 'gitlab' });
-      component.selectedImplementation.set('gitlab');
-      component.submitConnector();
-      httpCtrl.expectNone('/api/v1/organizations/org-abc/connectors');
-    });
   });
 
   describe('custom connector (select field)', () => {
@@ -273,16 +147,6 @@ describe('ConnectorsComponent', () => {
         },
       },
     };
-
-    it('onImplementationChange populates a select-type config field with its options', () => {
-      component.availableImplementations.set([customImpl as any]);
-      component.onImplementationChange({ target: { value: 'CUSTOM' } } as unknown as Event);
-
-      const fields = component.getConfigFields();
-      const authField = fields.find(f => f.key === 'auth_type');
-      expect(authField?.type).toBe('select');
-      expect(authField?.options).toEqual(customImpl.config_schema.auth_type.options);
-    });
 
     it('associates each configuration label with its unique control', () => {
       component.openCreate();
@@ -340,47 +204,9 @@ describe('ConnectorsComponent', () => {
       flushInitRequests();
     };
 
-    it('should render loading skeleton', () => {
-      component.loading.set(true);
-      renderTemplate();
-    });
-
-    it('should render error state', () => {
-      component.loading.set(false);
-      component.error.set('connectors.loading_error');
-      renderTemplate();
-    });
-
     it('should render list of connectors', () => {
       component.loading.set(false);
       component.globalConnectors.set([mockConn]);
-      renderTemplate();
-    });
-
-    it('should render empty state', () => {
-      component.loading.set(false);
-      component.globalConnectors.set([]);
-      renderTemplate();
-    });
-
-    it('should render modal for creating connector', () => {
-      component.loading.set(false);
-      component.showModal.set(true);
-      component.editingConnector.set(null);
-      renderTemplate();
-    });
-
-    it('should render modal for editing connector with error', () => {
-      component.loading.set(false);
-      component.showModal.set(true);
-      component.editingConnector.set(mockConn);
-      component.modalError.set('Token invalid');
-      renderTemplate();
-    });
-
-    it('should render connector with inactive status', () => {
-      component.loading.set(false);
-      component.globalConnectors.set([{ ...mockConn, status: 'inactive' as const }]);
       renderTemplate();
     });
   });

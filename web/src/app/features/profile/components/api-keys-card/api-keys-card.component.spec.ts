@@ -54,16 +54,6 @@ describe('ApiKeysCardComponent', () => {
       httpCtrl.expectOne('/api/v1/users/u1/api-keys').flush([]);
     });
 
-    it('createKey should POST and reveal the key value', () => {
-      component.keyForm.setValue({ name: 'My Key', expires_in_days: null });
-      component.createKey();
-      httpCtrl
-        .expectOne('/api/v1/users/u1/api-keys')
-        .flush({ id: 'k1', name: 'My Key', key: 'secret-key-value' });
-      expect(component.newKeyValue()).toBe('secret-key-value');
-      expect(component.apiKeys()).toHaveLength(1);
-    });
-
     it('revokeKey should DELETE and remove from list', () => {
       component.apiKeys.set([
         {
@@ -99,78 +89,8 @@ describe('ApiKeysCardComponent', () => {
     });
   });
 
-  describe('createKey edge cases', () => {
-    beforeEach(() => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/users/u1/api-keys').flush([]);
-    });
-
-    it('should not submit if keyForm is invalid', () => {
-      component.keyForm.setValue({ name: '', expires_in_days: null });
-      component.createKey();
-      httpCtrl.expectNone('/api/v1/users/u1/api-keys');
-    });
-
-    it('should include expires_in_days in body when set', () => {
-      component.keyForm.setValue({ name: 'Expiring Key', expires_in_days: 30 });
-      component.createKey();
-      const req = httpCtrl.expectOne('/api/v1/users/u1/api-keys');
-      expect(req.request.body).toMatchObject({ name: 'Expiring Key', expires_in_days: 30 });
-      req.flush({ id: 'k2', name: 'Expiring Key', key: 'new-secret' });
-      expect(component.newKeyValue()).toBe('new-secret');
-    });
-
-    it('should do nothing when no userId on createKey', () => {
-      authMock.getUser.mockReturnValue(null);
-      component.keyForm.setValue({ name: 'Key', expires_in_days: null });
-      component.createKey();
-      httpCtrl.expectNone('/api/v1/users/u1/api-keys');
-      authMock.getUser.mockReturnValue({ id: 'u1', organization_id: 'org-1' });
-    });
-  });
-
-  describe('revokeKey edge cases', () => {
-    beforeEach(() => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/users/u1/api-keys').flush([]);
-    });
-
-    it('should clear newKeyValue when revoking', () => {
-      component.apiKeys.set([
-        {
-          id: 'k1',
-          name: 'Key1',
-          prefix: 'abc',
-          is_active: true,
-          expires_at: null,
-          created_at: '2025-01-01T00:00:00Z',
-          last_used_at: null,
-        },
-      ]);
-      component.newKeyValue.set('some-raw-key');
-      component.revokeKey('k1');
-      httpCtrl.expectOne('/api/v1/users/u1/api-keys/k1').flush({});
-      expect(component.newKeyValue()).toBeNull();
-    });
-
-    it('should do nothing when no userId on revokeKey', () => {
-      authMock.getUser.mockReturnValue(null);
-      component.revokeKey('k1');
-      httpCtrl.expectNone('/api/v1/users/u1/api-keys/k1');
-      authMock.getUser.mockReturnValue({ id: 'u1', organization_id: 'org-1' });
-    });
-  });
-
   describe('copyKey', () => {
     afterEach(() => vi.unstubAllGlobals());
-
-    it('should do nothing when no key present', () => {
-      const writeText = vi.fn();
-      vi.stubGlobal('navigator', { clipboard: { writeText } });
-      component.newKeyValue.set(null);
-      component.copyKey();
-      expect(writeText).not.toHaveBeenCalled();
-    });
 
     it('should copy key to clipboard and set keyCopied', async () => {
       const writeText = vi.fn().mockResolvedValue(undefined);

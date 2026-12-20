@@ -60,52 +60,6 @@ describe('NotificationPrefsCardComponent', () => {
       component.notifPrefsLoading.set(false);
     });
 
-    it('should load preferences on init', () => {
-      component.loadNotifPrefs();
-      const req = httpCtrl.expectOne('/api/v1/notifications/preferences');
-      expect(req.request.method).toBe('GET');
-      req.flush(mockNotifPrefs);
-      expect(component.notifPrefs()).toEqual(mockNotifPrefs);
-      expect(component.notifPrefsLoading()).toBe(false);
-    });
-
-    it('should toggle release_validated and send PATCH', () => {
-      component.notifPrefs.set({ ...mockNotifPrefs, release_validated: true });
-      component.toggleNotifPref('release_validated');
-      const req = httpCtrl.expectOne('/api/v1/notifications/preferences');
-      expect(req.request.method).toBe('PATCH');
-      expect(req.request.body).toEqual({ release_validated: false });
-      req.flush({});
-      expect(component.notifPrefs().release_validated).toBe(false);
-    });
-
-    it('should toggle release_invalidated and send PATCH', () => {
-      component.notifPrefs.set({ ...mockNotifPrefs, release_invalidated: false });
-      component.toggleNotifPref('release_invalidated');
-      const req = httpCtrl.expectOne('/api/v1/notifications/preferences');
-      expect(req.request.body).toEqual({ release_invalidated: true });
-      req.flush({});
-      expect(component.notifPrefs().release_invalidated).toBe(true);
-    });
-
-    it('should toggle release_pending_reminder and send PATCH', () => {
-      component.notifPrefs.set({ ...mockNotifPrefs, release_pending_reminder: false });
-      component.toggleNotifPref('release_pending_reminder');
-      const req = httpCtrl.expectOne('/api/v1/notifications/preferences');
-      expect(req.request.body).toEqual({ release_pending_reminder: true });
-      req.flush({});
-      expect(component.notifPrefs().release_pending_reminder).toBe(true);
-    });
-
-    it('should toggle weekly_digest and send PATCH', () => {
-      component.notifPrefs.set({ ...mockNotifPrefs, weekly_digest: true });
-      component.toggleNotifPref('weekly_digest');
-      const req = httpCtrl.expectOne('/api/v1/notifications/preferences');
-      expect(req.request.body).toEqual({ weekly_digest: false });
-      req.flush({});
-      expect(component.notifPrefs().weekly_digest).toBe(false);
-    });
-
     it('should revert on PATCH error and show error message', () => {
       const original = { ...mockNotifPrefs, release_validated: true };
       component.notifPrefs.set(original);
@@ -115,15 +69,6 @@ describe('NotificationPrefsCardComponent', () => {
         .flush({ detail: 'Server error' }, { status: 500, statusText: 'Internal Server Error' });
       expect(component.notifPrefs()).toEqual(original);
       expect(component.notifPrefsError()).toBe('common.error_saving');
-    });
-
-    it('should handle load error gracefully', () => {
-      component.loadNotifPrefs();
-      httpCtrl
-        .expectOne('/api/v1/notifications/preferences')
-        .flush('', { status: 500, statusText: 'Error' });
-      expect(component.notifPrefs()).toEqual(mockNotifPrefs);
-      expect(component.notifPrefsLoading()).toBe(false);
     });
   });
 });

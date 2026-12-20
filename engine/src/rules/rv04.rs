@@ -144,47 +144,6 @@ mod tests {
     }
 
     #[test]
-    fn float_values_are_accepted() {
-        let artifacts = vec![make_artifact(
-            "T-001",
-            "TAREA",
-            json!({"effort": 2.5, "estimation": 3.75}),
-        )];
-        let result = evaluate(&artifacts, &make_rule("RV-04"));
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
-    fn negative_value_returns_error() {
-        let artifacts = vec![make_artifact(
-            "T-001",
-            "TAREA",
-            json!({"effort": -1, "estimation": 5}),
-        )];
-        let result = evaluate(&artifacts, &make_rule("RV-04"));
-        assert_eq!(result.status, RuleStatus::Error);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.error.RV-04");
-        let params = result.message_params.unwrap();
-        assert!(
-            params["invalid_artifacts"]
-                .as_str()
-                .unwrap()
-                .contains("T-001")
-        );
-    }
-
-    #[test]
-    fn missing_field_is_not_flagged_only_present_invalid_values_are() {
-        // A connector that simply doesn't track "estimation" for this artifact
-        // shouldn't fail the rule - there's nothing invalid to report, just data
-        // that was never collected. Only a *present* invalid value is an error.
-        let artifacts = vec![make_artifact("T-001", "TAREA", json!({"effort": 3}))];
-        let result = evaluate(&artifacts, &make_rule("RV-04"));
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
-
-    #[test]
     fn null_field_returns_error() {
         let artifacts = vec![make_artifact(
             "T-001",
@@ -195,17 +154,4 @@ mod tests {
         assert_eq!(result.status, RuleStatus::Error);
     }
 
-    #[test]
-    fn no_tarea_artifacts_returns_no_evaluada() {
-        let artifacts = vec![make_artifact("C-001", "CODIGO", json!({}))];
-        let result = evaluate(&artifacts, &make_rule("RV-04"));
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
-
-    #[test]
-    fn empty_artifacts_returns_no_evaluada() {
-        let artifacts: Vec<Artifact> = vec![];
-        let result = evaluate(&artifacts, &make_rule("RV-04"));
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
 }

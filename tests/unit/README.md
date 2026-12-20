@@ -1,27 +1,32 @@
 # Unit Tests — Plan de Pruebas
 
-> **TFG terminado** (30/06/2026) · **TFM en curso** (Máster en Ingeniería Web, Universidad de Oviedo) — 1,238 unit tests across 12 files, all passing.
+> **TFG terminado** (30/06/2026) · **TFM en curso** (Máster en Ingeniería Web, Universidad de Oviedo) — 342 unit tests across 17 files.
 
 Isolated component tests. All dependencies (repos, HTTP, task queue) are mocked via `unittest.mock.AsyncMock`. No database or external services needed.
 
-Coverage target: **>= 70%** of `api/src/` (total). Domain and application layers target **>= 80%** individually.
+Coverage target: **>= 80%** of `api/src/` lines (total), keeping one test per test plan ID.
 
 ## Structure
 
 | File | Tests | Covers |
 |---|---|---|
-| `connectors/test_connectors.py` | 235 | All 20 connector implementations (credentials, network, timeouts) — CE+VL technique, IDs `TC-UNI-CON-*` |
-| `test_routers.py` | 248 | FastAPI endpoints across all routers, incl. `TC-UNI-API-*` (Base Choice on `POST /releases`) |
-| `test_services.py` | 280 | Application service layer: `AuthService`, `UserService`, `ReleaseService`, `OrganizationService`, `NotificationService`, `ManageApiKeys`, `ConnectorService`, ... |
-| `test_repositories.py` | 196 | SQLAlchemy repository implementations (release, user, notification, access request, template, connector, ...) |
-| `test_use_cases_core.py` | 46 | Credential encryption, pseudonymization, and verification verdicts |
-| `test_core.py` | 109 | Admin bootstrap, DI factories, access guards, rate limiting |
-| `test_dependencies_factories.py` | 40 | DI container: repository and service factory functions |
-| `test_middleware.py` | 12 | Rate limiting, JWT handler, password hasher |
-| `test_email.py` | 12 | Feedback, activation, verification-result, and password-reset emails |
-| `reporting/test_export_service.py` | 11 | PDF/CSV export logic |
-| `test_domain.py` | 9 | Domain enums (severity conversion) and exceptions |
-| `verification/test_celery_task_queue.py` | 8 | Celery task queue adapter |
+| `test_services.py` | 81 | Application service layer: auth, users, releases, organizations, notifications, API keys, connectors |
+| `test_routers.py` | 79 | FastAPI endpoints, incl. `TC-UNI-API-*` |
+| `test_repositories.py` | 77 | SQLAlchemy repository implementations |
+| `connectors/test_connectors.py` | 45 | Connector implementations, IDs `TC-UNI-CON-*` |
+| `test_core.py` | 24 | Admin bootstrap, DI factories, access guards, rate limiting |
+| `connectors/test_generic_connector.py` | 5 | Generic HTTP connector |
+| `notifications/test_notifications.py` | 4 | Notification channels |
+| `reporting/test_export_service.py` | 4 | PDF/CSV export |
+| `test_email.py` | 4 | Transactional emails |
+| `tests_repositories/test_artifact_repository.py` | 4 | Artifact repository |
+| `verification/test_scheduler_worker.py` | 4 | Scheduled verifications |
+| `test_middleware.py` | 3 | Rate limiting, JWT, password hasher |
+| `test_use_cases_core.py` | 3 | Encryption, pseudonymization, verdicts |
+| `verification/test_notify_result.py` | 2 | Result notifications |
+| `identity/test_access_request_transaction.py` | 1 | Access request transaction |
+| `test_seed_demo.py` | 1 | Demo data seed |
+| `verification/test_celery_task_queue.py` | 1 | Celery task queue adapter |
 
 `conftest.py` sets env vars (SQLite in-memory, test secrets), a mock async engine, and the Python path.
 
@@ -46,8 +51,8 @@ pytest tests/unit/ --cov=api/src --cov-report=term --cov-report=xml
 # Full suite with coverage
 pytest tests/unit/ tests/integration/ tests/security/ --cov=api/src --cov-report=term
 
-# Rust inline tests
-cargo test --lib
+# Rust tests
+cargo test
 ```
 
 See [tests/README.md](../README.md) for coverage exclusions and project-wide configuration.

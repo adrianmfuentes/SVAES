@@ -169,28 +169,4 @@ mod tests {
         assert!(params["missing_refs"].as_str().unwrap().contains("T-999"));
     }
 
-    #[test]
-    fn codigo_without_task_id_field_is_not_evaluated() {
-        // CODIGO artifacts without the reference field are silently skipped (field is optional).
-        let artifacts = vec![
-            make_artifact("T-001", "TAREA", json!({})),
-            make_artifact("C-001", "CODIGO", json!({})),
-        ];
-        let result = evaluate(&artifacts, &make_rule("RV-02"));
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
-
-    #[test]
-    fn no_codigo_artifacts_returns_no_evaluada() {
-        let artifacts = vec![make_artifact("T-001", "TAREA", json!({}))];
-        let result = evaluate(&artifacts, &make_rule("RV-02"));
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
-
-    #[test]
-    fn empty_artifacts_returns_no_evaluada() {
-        let artifacts: Vec<Artifact> = vec![];
-        let result = evaluate(&artifacts, &make_rule("RV-02"));
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
 }

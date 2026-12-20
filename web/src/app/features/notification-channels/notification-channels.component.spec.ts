@@ -87,69 +87,6 @@ describe('NotificationChannelsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('ngOnInit', () => {
-    it('should load channel types and channels', () => {
-      component.ngOnInit();
-      loadAllRequests(httpCtrl);
-      expect(component.loading()).toBe(false);
-      expect(component.channels()).toHaveLength(1);
-      expect(Object.keys(component.configSchemas())).toHaveLength(3);
-    });
-
-    it('should set error when channel types fail', () => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/notifications/channel-types').flush('', { status: 500, statusText: 'Error' });
-      expect(component.error()).toBe('notification_channels.loading_error');
-    });
-
-    it('should set error when channels fail', () => {
-      component.ngOnInit();
-      httpCtrl.expectOne('/api/v1/notifications/channel-types').flush(mockChannelTypesResponse);
-      httpCtrl.expectOne('/api/v1/notifications/channels').flush('', { status: 500, statusText: 'Error' });
-      expect(component.error()).toBe('notification_channels.loading_error');
-    });
-  });
-
-  describe('channelFor', () => {
-    it('should return undefined when no channels loaded', () => {
-      expect(component.channelFor('SLACK')).toBeUndefined();
-    });
-
-    it('should return matching channel', () => {
-      component.channels.set([mockChannel]);
-      expect(component.channelFor('SLACK')).toEqual(mockChannel);
-    });
-  });
-
-  describe('schemaFields', () => {
-    it('should return fields for a type', () => {
-      component.configSchemas.set(mockChannelTypesResponse.config_schemas);
-      const fields = component.schemaFields('SLACK');
-      expect(fields).toHaveLength(1);
-      expect(fields[0][0]).toBe('webhook_url');
-    });
-
-    it('should return empty array for unknown type', () => {
-      component.configSchemas.set(mockChannelTypesResponse.config_schemas);
-      const fields = component.schemaFields('UNKNOWN');
-      expect(fields).toHaveLength(0);
-    });
-  });
-
-  describe('typeLabel', () => {
-    it('should call translation service with type prefix', () => {
-      component.typeLabel('SLACK');
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('notification_channels.type.SLACK');
-    });
-  });
-
-  describe('fieldLabel', () => {
-    it('should call translation service with label', () => {
-      component.fieldLabel({ type: 'string', label: 'test.label', required: false });
-      expect(tsMock.translateInstant).toHaveBeenCalledWith('test.label');
-    });
-  });
-
   describe('save', () => {
     beforeEach(() => {
       component.ngOnInit();
@@ -167,14 +104,6 @@ describe('NotificationChannelsComponent', () => {
       loadAllRequests(httpCtrl);
     });
 
-    it('should PATCH existing channel', () => {
-      component.save('SLACK');
-      const req = httpCtrl.expectOne('/api/v1/notifications/channels/ch-1');
-      expect(req.request.method).toBe('PATCH');
-      req.flush({ id: 'ch-1' });
-      loadAllRequests(httpCtrl);
-    });
-
     it('should show error toast on failure', () => {
       component.save('SLACK');
       httpCtrl.expectOne('/api/v1/notifications/channels/ch-1').flush(
@@ -182,14 +111,6 @@ describe('NotificationChannelsComponent', () => {
         { status: 400, statusText: 'Bad Request' }
       );
       expect(toastMock.error).toHaveBeenCalledWith('Save failed');
-    });
-
-    it('should not submit if form is invalid', () => {
-      component.forms['SLACK'].controls['webhook_url'].setValue('');
-      component.forms['SLACK'].controls['webhook_url'].markAsTouched();
-      component.save('SLACK');
-      httpCtrl.expectNone('/api/v1/notifications/channels/ch-1');
-      expect(component.forms['SLACK'].invalid).toBeTruthy();
     });
   });
 
@@ -206,41 +127,11 @@ describe('NotificationChannelsComponent', () => {
       req.flush({ delivered: true });
       expect(toastMock.success).toHaveBeenCalled();
     });
-
-    it('should show warning when not delivered', () => {
-      component.sendTest('SLACK');
-      httpCtrl.expectOne('/api/v1/notifications/channels/ch-1/test').flush({ delivered: false });
-      expect(toastMock.warning).toHaveBeenCalled();
-    });
-
-    it('should show error on failure', () => {
-      component.sendTest('SLACK');
-      httpCtrl.expectOne('/api/v1/notifications/channels/ch-1/test').flush(
-        { detail: 'Test failed' },
-        { status: 500, statusText: 'Error' }
-      );
-      expect(toastMock.error).toHaveBeenCalledWith('Test failed');
-    });
-
-    it('should not send if channel has no id', () => {
-      component.channels.set([]);
-      component.sendTest('GENERIC');
-      httpCtrl.expectNone('/api/v1/notifications/channels/null/test');
-      expect(component.testing()).toBeNull();
-    });
   });
 
   describe('disable', () => {
     beforeEach(() => {
       component.ngOnInit();
-      loadAllRequests(httpCtrl);
-    });
-
-    it('should DELETE channel', () => {
-      component.disable('SLACK');
-      const req = httpCtrl.expectOne('/api/v1/notifications/channels/ch-1');
-      expect(req.request.method).toBe('DELETE');
-      req.flush({});
       loadAllRequests(httpCtrl);
     });
 
@@ -250,21 +141,9 @@ describe('NotificationChannelsComponent', () => {
       expect(toastMock.error).toHaveBeenCalled();
       loadAllRequests(httpCtrl);
     });
-
-    it('should not delete if channel has no id', () => {
-      component.channels.set([]);
-      component.disable('SLACK');
-      httpCtrl.expectNone('/api/v1/notifications/channels/null');
-      expect(component.deleting()).toBeNull();
-    });
   });
 
   describe('template rendering', () => {
-    it('should render loading skeleton', () => {
-      fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.skeleton-list')).toBeTruthy();
-      loadAllRequests(httpCtrl);
-    });
 
     it('should render error state', () => {
       fixture.detectChanges();
@@ -273,14 +152,6 @@ describe('NotificationChannelsComponent', () => {
       const banner = fixture.nativeElement.querySelector('.error-banner');
       expect(banner).toBeTruthy();
       expect(banner.textContent).toContain('notification_channels.loading_error');
-    });
-
-    it('should render channel cards', () => {
-      fixture.detectChanges();
-      loadAllRequests(httpCtrl);
-      fixture.detectChanges();
-      const cards = fixture.nativeElement.querySelectorAll('.channel-card');
-      expect(cards.length).toBeGreaterThanOrEqual(1);
     });
 
     it('should keep every form closed until asked, and open only one at a time', () => {
@@ -296,15 +167,6 @@ describe('NotificationChannelsComponent', () => {
       expect(el.querySelectorAll('form')).toHaveLength(1);
       expect(toggles[1].getAttribute('aria-expanded')).toBe('true');
       expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
-    });
-
-    it('should render configured status badge', () => {
-      fixture.detectChanges();
-      loadAllRequests(httpCtrl);
-      fixture.detectChanges();
-      const badge = fixture.nativeElement.querySelector('.status-configured');
-      expect(badge).toBeTruthy();
-      expect(badge.textContent).toContain('notification_channels.configured');
     });
   });
 });

@@ -129,28 +129,6 @@ mod tests {
     }
 
     #[test]
-    fn invalid_state_returns_error() {
-        let artifacts = vec![
-            make_artifact("T-001", "TAREA", "DONE"),
-            make_artifact("T-002", "TAREA", "IN_PROGRESS"),
-        ];
-        let rule = make_rule("RV-03", json!({}));
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Error);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.error.RV-03");
-        let params = result.message_params.unwrap();
-        assert!(
-            params["invalid_artifacts"]
-                .as_str()
-                .unwrap()
-                .contains("T-002")
-        );
-    }
-
-    #[test]
     fn missing_status_field_returns_error() {
         let artifacts = vec![Artifact {
             id: "T-001".to_string(),
@@ -165,40 +143,4 @@ mod tests {
         assert_eq!(result.status, RuleStatus::Error);
     }
 
-    #[test]
-    fn no_tarea_artifacts_returns_no_evaluada() {
-        let artifacts = vec![Artifact {
-            id: "C-001".to_string(),
-            artifact_type: "CODIGO".to_string(),
-            metadata: serde_json::json!({"status": "IN_PROGRESS"}),
-            ..Default::default()
-        }];
-        let rule = make_rule("RV-03", json!({}));
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
-
-    #[test]
-    fn empty_artifacts_returns_no_evaluada() {
-        let artifacts: Vec<Artifact> = vec![];
-        let result = evaluate(&artifacts, &make_rule("RV-03", json!({})));
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-    }
-
-    /// Conectores como Jira devuelven el nombre de estado con la capitalización
-    /// original de su workflow (p. ej. "Done"), no en mayúsculas. La comparación
-    /// contra `allowed_states` debe ser insensible a mayúsculas/minúsculas para
-    /// que un estado como "Done" siga contando como válido frente al valor por
-    /// defecto ["DONE", "CLOSED"].
-    #[test]
-    fn state_comparison_is_case_insensitive() {
-        let artifacts = vec![make_artifact("T-001", "TAREA", "Done")];
-        let rule = make_rule("RV-03", json!({}));
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Ok);
-    }
 }

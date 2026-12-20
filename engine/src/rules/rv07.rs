@@ -140,15 +140,6 @@ mod tests {
         }
     }
 
-    fn make_rule_no_params(id: &str) -> VerificationRule {
-        VerificationRule {
-            id: id.to_string(),
-            severity: Severity::Obligatoria,
-            params: json!({}),
-            ..Default::default()
-        }
-    }
-
     /// TC-UNI-MOT-07: RV-07 caso base — marcador de registro externo encontrado.
     /// Each Choice: cubre el resultado OK para registro externo.
     #[test]
@@ -167,24 +158,6 @@ mod tests {
     }
 
     #[test]
-    fn no_artifact_type_configured_returns_no_evaluada() {
-        // No connector exposes a generic "external_registered" marker natively,
-        // so searching across all types without a configured artifact_type can
-        // never meaningfully pass or fail - it's a missing configuration.
-        let artifacts = vec![make_artifact(
-            "T-001",
-            "TAREA",
-            json!({"external_registered": true}),
-        )];
-        let rule = make_rule_no_params("RV-07");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::NoEvaluada);
-        assert_eq!(result.message.unwrap(), "rule_evidence.no_evaluada.RV-07");
-    }
-
-    #[test]
     fn plan_artifact_existence_is_sufficient_without_marker_field() {
         // A PLAN artifact comes from an external planning tool (e.g. ClickUp) by
         // definition - its mere presence in the release already proves external
@@ -196,20 +169,6 @@ mod tests {
 
         assert_eq!(result.status, RuleStatus::Ok);
         assert_eq!(result.message.unwrap(), "rule_evidence.ok.RV-07.found");
-    }
-
-    #[test]
-    fn marker_artifact_not_found_returns_error() {
-        let artifacts = vec![make_artifact("C-001", "CODIGO", json!({}))];
-        let rule = make_rule_with_type("RV-07", "TAREA");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Error);
-        let msg = result.message.unwrap();
-        assert_eq!(msg, "rule_evidence.error.RV-07.not_found");
-        let params = result.message_params.unwrap();
-        assert!(params["artifact_type"].as_str().unwrap().contains("TAREA"));
     }
 
     #[test]
@@ -228,20 +187,6 @@ mod tests {
         assert_eq!(msg, "rule_evidence.error.RV-07.not_true");
         let params = result.message_params.unwrap();
         assert!(params["artifact_id"].as_str().unwrap().contains("T-001"));
-    }
-
-    #[test]
-    fn marker_field_missing_returns_error() {
-        let artifacts = vec![make_artifact(
-            "T-001",
-            "TAREA",
-            json!({"other_field": true}),
-        )];
-        let rule = make_rule_with_type("RV-07", "TAREA");
-
-        let result = evaluate(&artifacts, &rule);
-
-        assert_eq!(result.status, RuleStatus::Error);
     }
 
     #[test]

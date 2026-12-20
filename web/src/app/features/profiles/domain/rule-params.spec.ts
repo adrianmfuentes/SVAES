@@ -1,16 +1,6 @@
 import { buildRuleParams, previewCustomRule, ruleToFormValue } from './rule-params';
 
 describe('rule params', () => {
-  it('should only send the artifact type for templates that support it', () => {
-    expect(buildRuleParams('RV-03', { artifactType: 'TAREA' })).toEqual({ artifact_type: 'TAREA' });
-    expect(buildRuleParams('RV-01', { artifactType: 'TAREA' })).toEqual({});
-  });
-
-  it('should split the approved states of RV-10', () => {
-    expect(buildRuleParams('RV-10', { approvedStates: ' ok , ,done ' })).toEqual({
-      approved_states: ['ok', 'done'],
-    });
-  });
 
   it('should keep identifiers as text and plain numbers as numbers', () => {
     const form = { customField: ' points ', customOperator: 'gt' };

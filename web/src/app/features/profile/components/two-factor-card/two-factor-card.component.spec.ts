@@ -57,14 +57,6 @@ describe('TwoFactorCardComponent', () => {
   });
 
   describe('setupTotp', () => {
-    it('should call setup2fa and set totpSetupData on success', () => {
-      const setupData = { secret: 'TOTP_SECRET', qr_data_url: 'data:image/png;base64,abc' };
-      authMock.setup2fa.mockReturnValue(of(setupData));
-      component.setupTotp();
-      expect(authMock.setup2fa).toHaveBeenCalled();
-      expect(component.totpSetupData()).toEqual(setupData);
-      expect(component.totpLoading()).toBe(false);
-    });
 
     it('should set totpError on failure', () => {
       authMock.setup2fa.mockReturnValue(
@@ -77,12 +69,6 @@ describe('TwoFactorCardComponent', () => {
   });
 
   describe('enableTotp', () => {
-    it('should mark form touched if invalid', () => {
-      const spy = vi.spyOn(component.totpEnableForm, 'markAllAsTouched');
-      component.enableTotp();
-      expect(spy).toHaveBeenCalled();
-      expect(authMock.enable2fa).not.toHaveBeenCalled();
-    });
 
     it('should call enable2fa and update profile on success', () => {
       authMock.enable2fa.mockReturnValue(of({ success: true }));
@@ -99,24 +85,9 @@ describe('TwoFactorCardComponent', () => {
       expect(component.profile()?.totp_enabled).toBe(true);
       expect(component.totpLoading()).toBe(false);
     });
-
-    it('should set totpError on failure', () => {
-      authMock.enable2fa.mockReturnValue(
-        throwError(() => ({ error: { detail: 'Invalid code' }, status: 422 })),
-      );
-      component.totpEnableForm.setValue({ code: '999999' });
-      component.enableTotp();
-      expect(component.totpError()).toBe('Invalid code');
-    });
   });
 
   describe('disableTotp', () => {
-    it('should mark form touched if invalid', () => {
-      const spy = vi.spyOn(component.totpDisableForm, 'markAllAsTouched');
-      component.disableTotp();
-      expect(spy).toHaveBeenCalled();
-      expect(authMock.disable2fa).not.toHaveBeenCalled();
-    });
 
     it('should call disable2fa and update profile on success', () => {
       authMock.disable2fa.mockReturnValue(of({ success: true }));

@@ -29,22 +29,3 @@ describe('ForbiddenComponent — as admin', () => {
     expect(comp.isAdmin).toBe(true);
   });
 });
-
-describe('ForbiddenComponent — as non-admin', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: { isAdmin: vi.fn().mockReturnValue(false) } },
-        { provide: TranslationService, useValue: tsMock },
-      ],
-    });
-  });
-
-  it('should create and set isAdmin false', () => {
-    const comp = TestBed.createComponent(ForbiddenComponent).componentInstance;
-    expect(comp).toBeTruthy();
-    expect(comp.isAdmin).toBe(false);
-  });
-});

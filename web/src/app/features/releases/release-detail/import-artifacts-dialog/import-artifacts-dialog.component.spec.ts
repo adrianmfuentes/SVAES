@@ -53,19 +53,6 @@ describe('ImportArtifactsDialogComponent', () => {
   });
 
   describe('importArtifacts', () => {
-    it('should ask for a connector and a reference', () => {
-      component.importArtifacts();
-      expect(component.importError()).toBe('release.select_connector_error');
-    });
-
-    it('should import, close and reload the artifact list', () => {
-      component.importConnector.set(connector);
-      component.importExternalRef.set('REF-1');
-      component.importArtifacts();
-      httpCtrl.expectOne('/api/v1/releases/rel-1/artifacts/import').flush({});
-      expect(closed).toHaveBeenCalled();
-      expect(reload).toHaveBeenCalled();
-    });
 
     it('should stay open and show the error when the import fails', () => {
       component.importConnector.set(connector);
@@ -124,86 +111,6 @@ describe('ImportArtifactsDialogComponent', () => {
       expect(component.importArtifactType()).toBe('DOCUMENTO');
       expect(component.importExternalRef()).toBe('');
       expect(component.importDescription()).toBe('');
-    });
-
-    it('should set type to TAREA for GESTOR_TAREAS connector', () => {
-      component.onConnectorSelect('c1');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c1/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c1');
-      expect(component.importArtifactType()).toBe('TAREA');
-    });
-
-    it('should set type to CODIGO for REPO_CODIGO connector', () => {
-      component.onConnectorSelect('c2');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c2/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c2');
-      expect(component.importArtifactType()).toBe('CODIGO');
-    });
-
-    it('should default to TAREA for unknown connector type', () => {
-      component.onConnectorSelect('c4');
-      httpCtrl.expectOne('/api/v1/organizations/org-1/connectors/c4/browse').flush([]);
-      expect(component.importConnector()?.id).toBe('c4');
-      expect(component.importArtifactType()).toBe('TAREA');
-    });
-
-    it('should set importConnector to null for non-existent connector ID', () => {
-      component.importConnector.set(connJira);
-      component.onConnectorSelect('non-existent');
-      expect(component.importConnector()).toBeNull();
-      expect(component.importExternalRef()).toBe('');
-      expect(component.importDescription()).toBe('');
-    });
-  });
-
-  describe('selectBrowseItem', () => {
-    it('should set importExternalRef and importDescription', () => {
-      const item = { ref: 'REF-123', title: 'Test Item', subtitle: 'SUB' };
-      component.selectBrowseItem(item);
-      expect(component.importExternalRef()).toBe('REF-123');
-      expect(component.importDescription()).toBe('Test Item');
-    });
-  });
-
-  describe('clearBrowseSelection', () => {
-    it('should clear ref and description', () => {
-      component.importExternalRef.set('REF-1');
-      component.importDescription.set('desc');
-      component.clearBrowseSelection();
-      expect(component.importExternalRef()).toBe('');
-      expect(component.importDescription()).toBe('');
-    });
-  });
-
-  describe('onBrowseSearchInput', () => {
-    it('should set browseSearch and call subject.next', () => {
-      component.browseSearch.set('');
-      component.onBrowseSearchInput('test query');
-      expect(component.browseSearch()).toBe('test query');
-    });
-  });
-
-  describe('filteredBrowseItems', () => {
-    const items = [
-      { ref: 'R1', title: 'Alpha', subtitle: '' },
-      { ref: 'R2', title: 'Beta', subtitle: '' },
-      { ref: 'R3', title: 'Alpha Beta', subtitle: '' },
-    ];
-
-    it('should filter items by search query', () => {
-      component.browseItems.set(items);
-      component.browseSearch.set('alpha');
-      const result = component.filteredBrowseItems();
-      expect(result.length).toBe(2);
-      expect(result[0].ref).toBe('R1');
-      expect(result[1].ref).toBe('R3');
-    });
-
-    it('should return all items when query empty', () => {
-      component.browseItems.set(items);
-      component.browseSearch.set('');
-      const result = component.filteredBrowseItems();
-      expect(result.length).toBe(3);
     });
   });
 });

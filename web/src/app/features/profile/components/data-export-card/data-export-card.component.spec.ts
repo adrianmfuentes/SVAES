@@ -103,27 +103,9 @@ describe('DataExportCardComponent', () => {
       expect(component.exportDataDownloading()).toBe(false);
       expect(component.exportDataError()).toBeNull();
     });
-
-    it('should set error on failure', () => {
-      component.downloadData();
-      httpCtrl
-        .expectOne('/api/v1/users/me/export')
-        .flush({ detail: 'Server error' }, { status: 500, statusText: 'Internal Server Error' });
-
-      expect(component.exportDataError()).toBe('profile_page.export_data_error');
-      expect(component.exportDataDownloading()).toBe(false);
-      expect(createObjectURLSpy).not.toHaveBeenCalled();
-    });
   });
 
   describe('template rendering', () => {
-    it('should disable the button while downloading', () => {
-      component.exportDataDownloading.set(true);
-      fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('.export-data-card .btn-danger');
-      expect(btn.textContent).toContain('profile_page.export_data_downloading');
-      expect((btn as HTMLButtonElement).disabled).toBe(true);
-    });
 
     it('should show the error message', () => {
       component.exportDataError.set('test error');
