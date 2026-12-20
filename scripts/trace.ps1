@@ -99,7 +99,7 @@ $PLAN = @(
     @{ Id = "TC-PER-VL-01"; Level = "Rendimiento";   Section = "7.5";   Desc = "Verificacion 10 reglas -> tiempo e2e <=5s p95 (RNF-06)"; Tech = "VL"; Tool = "Locust" },
     @{ Id = "TC-PER-VL-02"; Level = "Rendimiento";   Section = "7.5";   Desc = "Motor Rust bucle -> p95 <500ms (RNF-07)";        Tech = "VL";      Tool = "Locust" },
     @{ Id = "TC-PER-VL-03"; Level = "Rendimiento";   Section = "7.5";   Desc = "50 POST /verify simultaneos -> todas 202 (RNF-06)"; Tech = "VL";    Tool = "Locust" },
-    @{ Id = "TC-PER-CE-04"; Level = "Rendimiento";   Section = "7.5";   Desc = "Suite completa -> SonarCloud cobertura >=70% (RNF-27)"; Tech = "CE"; Tool = "SonarCloud" },
+    @{ Id = "TC-PER-CE-04"; Level = "Rendimiento";   Section = "7.5";   Desc = "Suite completa -> SonarQube cobertura >=70% (RNF-27)"; Tech = "CE"; Tool = "SonarQube" },
     @{ Id = "TC-SEC-AUT-01"; Level = "Seguridad";    Section = "7.6";   Desc = "VL fuerza bruta: 5 intentos -> 403 + bloqueo 15min (RNF-14)"; Tech = "CE"; Tool = "pytest" },
     @{ Id = "TC-SEC-AUT-02"; Level = "Seguridad";    Section = "7.6";   Desc = "JWT manipulado -> 401 (OWASP A2)";               Tech = "CE";      Tool = "pytest" },
     @{ Id = "TC-SEC-INY-01"; Level = "Seguridad";    Section = "7.6";   Desc = "SQLi en nombre release -> neutralizado (OWASP A3)"; Tech = "CE";   Tool = "pytest" },

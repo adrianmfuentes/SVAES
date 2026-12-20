@@ -223,7 +223,7 @@ Custom roles with granular permissions are also supported.
 | Engine      | Rust (Actix-web + Rayon)             | Implemented |
 | Frontend    | Angular 21                           | Implemented    |
 | Containers  | Docker + Docker Compose              | Configured  |
-| CI          | GitHub Actions, SonarCloud, CodeQL   | Active      |
+| CI          | GitHub Actions, SonarQube, CodeQL   | Active      |
 | Testing     | pytest + pytest-asyncio + pytest-cov | Configured  |
 
 ---

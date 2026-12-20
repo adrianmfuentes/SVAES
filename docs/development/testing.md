@@ -65,7 +65,7 @@ Integration tests need ephemeral PostgreSQL + Redis — use the one-command scri
 | `api/src/infrastructure/` | Best effort | ~47% |
 | `engine/src/` | >= 80% | Inline tested |
 
-Coverage reports are generated in `coverage.xml` (Python) and consumed by SonarCloud via the CI pipeline.
+Coverage reports are generated in `coverage.xml` (Python) and consumed by SonarQube via the CI pipeline.
 
 ### Coverage exclusions
 
@@ -88,7 +88,7 @@ For the Rust engine: `cargo llvm-cov --ignore-filename-regex "main\.rs$"` (scrip
 
 | Workflow | Trigger | What Runs |
 |---|---|---|
-| `sonar.yml` | push/PR on main | pytest with coverage → SonarCloud Quality Gate |
+| `sonar.yml` | push/PR on main | pytest with coverage → SonarQube Quality Gate |
 | `codeql.yml` | push/PR on main, cron weekly | CodeQL security analysis (Python) |
 
 ---
