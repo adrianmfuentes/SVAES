@@ -255,6 +255,8 @@ async def get_profile(
                 for r in profile.rules
             ],
         }
+    except HTTPException:
+        raise
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception:

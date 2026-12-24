@@ -19,6 +19,8 @@ from shared.domain.enums import UserRole
 from shared.infrastructure.http.providers import (
     get_api_key_validator,
     get_authentication_users,
+    get_membership_reader,
+    get_organization_reader,
     get_token_decoder,
 )
 from typing import Optional
@@ -39,10 +41,12 @@ async def get_current_user_or_api_key(
     tokens: ITokenDecoder = Depends(get_token_decoder),
     users: IUserReader = Depends(get_authentication_users),
     api_keys: IApiKeyValidator = Depends(get_api_key_validator),
+    org_repo: IOrganizationReader = Depends(get_organization_reader),
+    membership_repo: IMembershipReader = Depends(get_membership_reader),
 ) -> CurrentUser:
     raw_key = request.headers.get(_API_KEY_HDR)
     if raw_key:
-        api_key_user = await _validate_api_key(raw_key, api_keys, users)
+        api_key_user = await _validate_api_key(raw_key, api_keys, users, org_repo, membership_repo)
         if api_key_user:
             return api_key_user
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
@@ -79,11 +83,13 @@ async def get_current_user_api_key_only(
     request: Request,
     api_keys: IApiKeyValidator = Depends(get_api_key_validator),
     users: IUserReader = Depends(get_authentication_users),
+    org_repo: IOrganizationReader = Depends(get_organization_reader),
+    membership_repo: IMembershipReader = Depends(get_membership_reader),
 ) -> "CurrentUser":
     raw_key = request.headers.get(_API_KEY_HDR)
     if not raw_key:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
-    api_key_user = await _validate_api_key(raw_key, api_keys, users)
+    api_key_user = await _validate_api_key(raw_key, api_keys, users, org_repo, membership_repo)
     if not api_key_user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
     return api_key_user
@@ -93,6 +99,8 @@ async def _validate_api_key(
     raw_key: str,
     api_keys: IApiKeyValidator,
     users: IUserReader,
+    org_repo: IOrganizationReader,
+    membership_repo: IMembershipReader,
 ) -> Optional[CurrentUser]:
     try:
         api_key = await api_keys.validate_api_key(raw_key)
@@ -104,9 +112,10 @@ async def _validate_api_key(
         role = db_user.role
         key_org = api_key.organization_id
         if role != UserRole.U3 and key_org and key_org != db_user.organization_id:
-            # PENDIENTE: aquí debía aplicarse `resolve_org_role`, pero nunca llegó a ejecutarse
-            # (faltaban imports y el NameError acababa en 401). Se mantiene el rechazo.
-            return None
+            # La key es de una organización distinta de la activa: manda el rol en esa.
+            role = await resolve_org_role(api_key.user_id, key_org, org_repo, membership_repo)
+            if role is None:
+                return None
         return CurrentUser(
             user_id=api_key.user_id,
             role=role,

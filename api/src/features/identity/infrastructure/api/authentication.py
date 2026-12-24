@@ -124,6 +124,8 @@ async def login(
             "user_id": str(result.user_id),
             "role": str(result.role),
         }
+    except HTTPException:
+        raise
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=e.message)
     except Exception as e:
@@ -149,6 +151,8 @@ async def verify_2fa(
             "user_id": str(result.user_id),
             "role": str(result.role),
         }
+    except HTTPException:
+        raise
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=e.message)
     except Exception:
@@ -315,6 +319,8 @@ async def activate_account(
             "refresh_token": str(result.tokens.refresh_token),
             "token_type": str(result.tokens.token_type),
         }
+    except HTTPException:
+        raise
     except Exception:
         _log.exception("[activate] authenticate failed for hash=%s", _hash_email(email))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)

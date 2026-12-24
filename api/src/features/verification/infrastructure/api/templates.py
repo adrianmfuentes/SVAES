@@ -75,6 +75,8 @@ async def create_template(
             project_name_template=payload.project_name_template,
         )
         return {"id": str(template.id), "name": template.name}
+    except HTTPException:
+        raise
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     except Exception:
@@ -111,6 +113,8 @@ async def list_templates(
             include_archived=include_archived,
         )
         return templates
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
@@ -180,6 +184,8 @@ async def update_template(
             is_archived=payload.is_archived,
         )
         return template
+    except HTTPException:
+        raise
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception:
