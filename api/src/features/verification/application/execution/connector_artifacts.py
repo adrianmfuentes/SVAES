@@ -7,7 +7,7 @@ from typing import Any
 
 from features.verification.application.ports.i_connector_gateway import IArtifactFetchers, IConnectorDirectory
 from shared.application.i_credential_encryptor import ICredentialEncryptor
-from features.verification.application.pseudonymizer import pseudonymize
+from features.verification.application.execution.pseudonymizer import pseudonymize
 
 
 _wlog = logging.getLogger(__name__)

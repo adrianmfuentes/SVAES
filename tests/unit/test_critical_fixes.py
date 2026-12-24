@@ -212,11 +212,11 @@ class TestWebhookPersistsArtifact:
 
 class TestReleaseWithoutProfile:
     async def test_launch_is_rejected_before_changing_status(self):
-        from features.verification.application.use_cases.verification_service import VerificationService
+        from use_case_facades import verification_use_cases
 
         releases = AsyncMock()
         releases.get_by_id = AsyncMock(return_value=_release(profile_id=None))
-        service = VerificationService(
+        service = verification_use_cases(
             releases, AsyncMock(), AsyncMock(), MagicMock(),
             credential_encryptor=MagicMock(), audit_logger=MagicMock(),
         )
@@ -225,7 +225,7 @@ class TestReleaseWithoutProfile:
         releases.update_status.assert_not_awaited()
 
     async def test_worker_restores_status_when_profile_is_gone(self):
-        from features.verification.application.use_cases.run_verification import RunVerification
+        from features.verification.application.execution.run_verification import RunVerification
 
         release = _release(
             ReleaseStatus.EN_VERIFICACION, profile_id=None, previous_status=ReleaseStatus.VALIDA

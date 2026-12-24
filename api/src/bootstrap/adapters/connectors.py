@@ -12,6 +12,7 @@ from features.projects_releases.application.ports.i_project_repository import IP
 from features.projects_releases.application.releases.create_release import CreateRelease
 from features.projects_releases.domain.artifact import Artifact
 from features.projects_releases.domain.release import Release
+from features.verification.application.execution.launch_verification import LaunchVerification
 from shared.domain.enums import ArtifactType
 
 
@@ -84,4 +85,14 @@ class WebhookArtifacts:
             artifact_type=artifact_type,
             external_ref=external_ref,
         )
+
+
+class WebhookVerifications:
+    """Puerto `IVerificationLauncher` de `connectors`."""
+
+    def __init__(self, launch: LaunchVerification) -> None:
+        self._launch = launch
+
+    async def launch_verification(self, release_id: UUID, requested_by: UUID) -> str:
+        return await self._launch.execute(release_id=release_id, requested_by=requested_by)
 

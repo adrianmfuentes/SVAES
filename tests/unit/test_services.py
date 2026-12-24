@@ -608,10 +608,10 @@ class TestConnectorService:
 class TestTemplateService:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.template_service import TemplateService
+        from use_case_facades import template_use_cases
         tmpl_repo = AsyncMock()
         prof_repo = AsyncMock()
-        return TemplateService(tmpl_repo, prof_repo, audit_logger=get_audit_logger()), tmpl_repo, prof_repo
+        return template_use_cases(tmpl_repo, prof_repo, audit_logger=get_audit_logger()), tmpl_repo, prof_repo
 
     async def test_create_success(self, svc):
         """Branch: no duplicate, profile exists → template created"""
@@ -687,9 +687,9 @@ class TestDashboardMetrics:
 class TestRulesService:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.rules_service import RulesService
+        from use_case_facades import rules_use_cases
         repo = AsyncMock()
-        return RulesService(repo), repo
+        return rules_use_cases(repo), repo
 
     async def test_reload_rules_exception_returns_failure(self, svc):
         """Branch: list_all raises → success=False"""
@@ -705,10 +705,10 @@ class TestRulesService:
 class TestManageProfile:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.manage_profile import ManageProfileUseCase
+        from use_case_facades import manage_profile_use_cases
         profile_repo = AsyncMock()
         rule_repo = AsyncMock()
-        return ManageProfileUseCase(profile_repo, rule_repo), profile_repo, rule_repo
+        return manage_profile_use_cases(profile_repo, rule_repo), profile_repo, rule_repo
 
     async def test_update_profile_set_default_unsets_existing(self, svc):
         """Branch: is_default=True, current not default → unset existing"""
@@ -747,9 +747,11 @@ class TestManageProfile:
 
     async def test_update_rule_all_fields(self, svc):
         """Branch: all optional fields provided → all updated"""
-        service, _, rule_repo = svc
+        service, profile_repo, rule_repo = svc
+        from features.verification.domain.verification_profile import VerificationProfile
         from features.verification.domain.verification_rule import VerificationRule
         from shared.domain.enums import SeverityType
+        profile_repo.get_by_id = AsyncMock(return_value=VerificationProfile(id=uuid4(), organization_id=uuid4(), name="p"))
         rule = VerificationRule(profile_id=uuid4(), rule_template="RV01", severity=SeverityType.HIGH)
         rule_repo.get_by_id = AsyncMock(return_value=rule)
         rule_repo.update = AsyncMock(return_value=rule)
@@ -853,12 +855,12 @@ class TestCustomRoleService:
 class TestVerificationService:
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.verification.application.use_cases.verification_service import VerificationService
+        from use_case_facades import verification_use_cases
         rel_repo = AsyncMock()
         ver_repo = AsyncMock()
         task_queue = AsyncMock()
         registry = MagicMock()
-        return VerificationService(rel_repo, ver_repo, task_queue, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger()), rel_repo, ver_repo, task_queue, registry
+        return verification_use_cases(rel_repo, ver_repo, task_queue, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger()), rel_repo, ver_repo, task_queue, registry
 
     async def test_launch_success_returns_task_id(self, svc):
         """Branch: valid release with artifacts → task enqueued"""
@@ -1246,10 +1248,10 @@ class TestReleaseServiceFinal:
 class TestProfileServiceWrappers:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.profile_service import ProfileService
+        from use_case_facades import profile_use_cases
         profile_repo = AsyncMock()
         rule_repo = AsyncMock()
-        return ProfileService(profile_repo, rule_repo, audit_logger=get_audit_logger(), schedule_is_valid=croniter.is_valid), profile_repo, rule_repo
+        return profile_use_cases(profile_repo, rule_repo, audit_logger=get_audit_logger(), schedule_is_valid=croniter.is_valid), profile_repo, rule_repo
 
     @pytest.fixture(autouse=True)
     def _patch_audit(self, svc):

@@ -1,16 +1,19 @@
 import logging
 from typing import Dict, Any
-from features.verification.application.ports.i_rules_service import IRulesService
+
 from features.verification.application.ports.i_verification_rule_repository import IVerificationRuleRepository
+
 
 _log = logging.getLogger(__name__)
 
 
-class RulesService(IRulesService):
+class ReloadCustomRules:
+    """Recarga las reglas personalizadas."""
+
     def __init__(self, rule_repository: IVerificationRuleRepository) -> None:
         self._repo = rule_repository
 
-    async def reload_custom_rules(self) -> Dict[str, Any]:
+    async def execute(self) -> Dict[str, Any]:
         try:
             rules = await self._repo.list_all()
             return {

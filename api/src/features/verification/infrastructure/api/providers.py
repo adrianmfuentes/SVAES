@@ -1,28 +1,24 @@
-"""Casos de uso y puertos que consumen los routers de `verification`; `bootstrap` rellena `app.state`."""
-from fastapi import Request
-
-from features.verification.application.ports.i_rules_service import IRulesService
-from features.verification.application.ports.i_verification_service import IVerificationService
-from features.verification.application.ports.i_profile_service import IProfileService
-from features.verification.application.ports.i_task_service import ITaskService
-from features.verification.application.ports.i_template_service import ITemplateService
+"""Casos de uso que consumen los routers de `verification`; `bootstrap` rellena `app.state`."""
+from shared.infrastructure.http.providers import use_case
 
 
-def get_profile_service(request: Request) -> IProfileService:
-    return request.app.state.profile_service()
-
-
-def get_task_service(request: Request) -> ITaskService:
-    return request.app.state.task_service()
-
-
-def get_template_service(request: Request) -> ITemplateService:
-    return request.app.state.template_service()
-
-
-def get_verification_service(request: Request) -> IVerificationService:
-    return request.app.state.verification_service()
-
-
-def get_rules_service(request: Request) -> IRulesService:
-    return request.app.state.rules_service()
+provide_launch_verification = use_case("launch_verification")
+provide_cancel_verification = use_case("cancel_verification")
+provide_get_task_status = use_case("get_task_status")
+provide_get_verification_result = use_case("get_verification_result")
+provide_get_verification_history = use_case("get_verification_history")
+provide_create_template = use_case("create_template")
+provide_list_templates = use_case("list_templates")
+provide_get_template = use_case("get_template")
+provide_update_template = use_case("update_template")
+provide_archive_template = use_case("archive_template")
+provide_clone_template = use_case("clone_template")
+provide_create_profile = use_case("create_profile")
+provide_update_profile = use_case("update_profile")
+provide_get_profile = use_case("get_profile")
+provide_list_profiles = use_case("list_profiles")
+provide_delete_profile = use_case("delete_profile")
+provide_add_rule = use_case("add_rule")
+provide_update_rule = use_case("update_rule")
+provide_delete_rule = use_case("delete_rule")
+provide_reload_custom_rules = use_case("reload_custom_rules")

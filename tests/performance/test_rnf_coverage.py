@@ -308,7 +308,7 @@ async def test_tc_fia_rnf09_01_connector_failure_continues_verification():
     Un conector que lanza excepción es omitido; los demás artefactos
     continúan procesándose.
     """
-    from features.verification.application.connector_artifacts import fetch_artifacts
+    from features.verification.application.execution.connector_artifacts import fetch_artifacts
 
     failing_artifact = MagicMock()
     failing_artifact.id = uuid4()
@@ -791,11 +791,11 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
         "RF-01 (Registrar usuario)": "create_user.py",
         "RF-02 (Login)": "authenticate_user.py",
         "RF-03 (Gestionar organización)": "create_organization.py",
-        "RF-04 (Lanzar verificación)": "verification_service.py",
-        "RF-05 (Consultar historial)": "verification_service.py",
+        "RF-04 (Lanzar verificación)": "launch_verification.py",
+        "RF-05 (Consultar historial)": "get_verification_history.py",
         "RF-06 (Dashboard)": "get_dashboard_metrics.py",
         "RF-07 (Conectores)": "register_connector.py",
-        "RF-08 (Perfiles)": "profile_service.py",
+        "RF-08 (Perfiles)": "create_profile.py",
         "RF-09 (API Keys)": "create_api_key.py",
     }
 

@@ -1,14 +1,11 @@
 from uuid import UUID
-from typing import Annotated, Optional, List
+from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from features.verification.application.ports.i_profile_service import IProfileService
-from features.verification.infrastructure.api.providers import get_profile_service
-from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import (
     require_permission,
-    require_role,
     require_org_access,
     require_profile_access,
     require_rule_access,
@@ -17,6 +14,24 @@ from shared.domain.enums import SeverityType, Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError
 from features.verification.domain.rule_names import RULE_CONNECTOR_TYPES, RULE_CONNECTOR_TYPES_MODE
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from features.verification.application.rules.add_rule import AddRule
+from features.verification.application.profiles.create_profile import CreateProfile
+from features.verification.application.profiles.delete_profile import DeleteProfile
+from features.verification.application.rules.delete_rule import DeleteRule
+from features.verification.application.profiles.get_profile import GetProfile
+from features.verification.application.profiles.list_profiles import ListProfiles
+from features.verification.application.profiles.update_profile import UpdateProfile
+from features.verification.application.rules.update_rule import UpdateRule
+from features.verification.infrastructure.api.providers import (
+    provide_add_rule,
+    provide_create_profile,
+    provide_delete_profile,
+    provide_delete_rule,
+    provide_get_profile,
+    provide_list_profiles,
+    provide_update_profile,
+    provide_update_rule,
+)
 
 router = APIRouter(tags=["Profiles"])
 
@@ -54,7 +69,7 @@ class RuleUpdateRequest(BaseModel):
 @handle_internal_errors
 async def list_profiles(
     current_user: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[ListProfiles, Depends(provide_list_profiles)],
     org_id: UUID,
     skip: int = 0,
     limit: int = 50,
@@ -73,7 +88,7 @@ async def list_profiles(
         - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
-    profiles = await service.list_profiles(organization_id=org_id, skip=skip, limit=limit)
+    profiles = await use_case.execute(organization_id=org_id, skip=skip, limit=limit)
     return [
         {
             "id": str(p.id),
@@ -95,7 +110,7 @@ async def create_profile(
     org_id: UUID,
     payload: ProfileCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[CreateProfile, Depends(provide_create_profile)],
 ):
     """Endpoint para crear un nuevo perfil dentro de una organización.
 
@@ -112,7 +127,7 @@ async def create_profile(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        profile = await service.create_profile(
+        profile = await use_case.execute(
             organization_id=org_id,
             name=payload.name,
             description=payload.description,
@@ -130,7 +145,7 @@ async def update_profile(
     payload: ProfileUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     _: Annotated[None, Depends(require_profile_access(write=True))],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[UpdateProfile, Depends(provide_update_profile)],
 ):
     """Endpoint para actualizar un perfil existente.
 
@@ -151,7 +166,7 @@ async def update_profile(
         schedule_kwargs = {}
         if "schedule" in payload.model_fields_set:
             schedule_kwargs["schedule"] = payload.schedule or None
-        profile = await service.update_profile(
+        profile = await use_case.execute(
             profile_id=profile_id,
             name=payload.name,
             description=payload.description,
@@ -176,7 +191,7 @@ async def delete_profile(
     profile_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     _: Annotated[None, Depends(require_profile_access(write=True))],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[DeleteProfile, Depends(provide_delete_profile)],
 ):
     """Endpoint para eliminar un perfil existente.
 
@@ -191,7 +206,7 @@ async def delete_profile(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        await service.delete_profile(profile_id, requested_by=current_user.user_id)
+        await use_case.execute(profile_id, requested_by=current_user.user_id)
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except ValidationError as e:
@@ -203,7 +218,7 @@ async def get_profile(
     profile_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     _: Annotated[None, Depends(require_profile_access())],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[GetProfile, Depends(provide_get_profile)],
 ):
     """Endpoint para obtener un perfil con sus reglas.
 
@@ -219,7 +234,7 @@ async def get_profile(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        profile = await service.get_profile(profile_id)
+        profile = await use_case.execute(profile_id)
         if not profile:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Perfil no encontrado")
         return {
@@ -257,7 +272,7 @@ async def add_rule(
     payload: RuleCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_RULES))],
     _: Annotated[None, Depends(require_profile_access(write=True))],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[AddRule, Depends(provide_add_rule)],
 ):
     """Endpoint para agregar una nueva regla a un perfil existente.
 
@@ -274,7 +289,7 @@ async def add_rule(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        rule = await service.add_rule(
+        rule = await use_case.execute(
             profile_id=profile_id,
             rule_template=payload.rule_template,
             severity=payload.severity,
@@ -300,7 +315,7 @@ async def update_rule(
     payload: RuleUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_RULES))],
     _: Annotated[None, Depends(require_rule_access())],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[UpdateRule, Depends(provide_update_rule)],
 ):
     """Endpoint para actualizar una regla existente.
 
@@ -317,7 +332,7 @@ async def update_rule(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        rule = await service.update_rule(
+        rule = await use_case.execute(
             rule_id=rule_id,
             severity=payload.severity,
             connector_instance_id=payload.connector_instance_id,
@@ -339,7 +354,7 @@ async def delete_rule(
     rule_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_RULES))],
     _: Annotated[None, Depends(require_rule_access())],
-    service: Annotated[IProfileService, Depends(get_profile_service)],
+    use_case: Annotated[DeleteRule, Depends(provide_delete_rule)],
 ):
     """Endpoint para eliminar una regla existente.
 
@@ -355,6 +370,6 @@ async def delete_rule(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        await service.delete_rule(rule_id, requested_by=current_user.user_id)
+        await use_case.execute(rule_id, requested_by=current_user.user_id)
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

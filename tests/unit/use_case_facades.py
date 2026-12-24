@@ -6,6 +6,7 @@ el código de `features/*/application/<capacidad>/<intención>.py`.
 import importlib
 import inspect
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 # grupo -> (feature, {operación: "capacidad.modulo:Clase"})
 _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
@@ -105,6 +106,50 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "add_artifact": "artifacts.add_artifact:AddArtifact",
         "remove_artifact": "artifacts.remove_artifact:RemoveArtifact",
     }),
+    "verification": ("verification", {
+        "launch_verification": "execution.launch_verification:LaunchVerification",
+        "cancel_verification": "execution.cancel_verification:CancelVerification",
+        "get_verification_result": "results.get_verification_result:GetVerificationResult",
+        "get_verification_history": "results.get_verification_history:GetVerificationHistory",
+        "fetch_artifacts_via_connectors": "execution.fetch_release_artifacts:FetchReleaseArtifacts",
+    }),
+    "profile": ("verification", {
+        "create_profile": "profiles.create_profile:CreateProfile",
+        "update_profile": "profiles.update_profile:UpdateProfile",
+        "get_profile": "profiles.get_profile:GetProfile",
+        "list_profiles": "profiles.list_profiles:ListProfiles",
+        "duplicate_profile": "profiles.duplicate_profile:DuplicateProfile",
+        "delete_profile": "profiles.delete_profile:DeleteProfile",
+        "add_rule": "rules.add_rule:AddRule",
+        "update_rule": "rules.update_rule:UpdateRule",
+        "delete_rule": "rules.delete_rule:DeleteRule",
+    }),
+    "manage_profile": ("verification", {
+        "create_profile": "profiles.create_profile:CreateProfile",
+        "update_profile": "profiles.update_profile:UpdateProfile",
+        "get_profile": "profiles.get_profile:GetProfile",
+        "list_profiles": "profiles.list_profiles:ListProfiles",
+        "duplicate_profile": "profiles.duplicate_profile:DuplicateProfile",
+        "delete_profile": "profiles.delete_profile:DeleteProfile",
+        "add_rule": "rules.add_rule:AddRule",
+        "update_rule": "rules.update_rule:UpdateRule",
+        "delete_rule": "rules.delete_rule:DeleteRule",
+        "reorder_rules": "rules.reorder_rules:ReorderRules",
+    }),
+    "template": ("verification", {
+        "create_template": "templates.create_template:CreateTemplate",
+        "list_templates": "templates.list_templates:ListTemplates",
+        "get_template": "templates.get_template:GetTemplate",
+        "update_template": "templates.update_template:UpdateTemplate",
+        "archive_template": "templates.archive_template:ArchiveTemplate",
+        "clone_template": "templates.clone_template:CloneTemplate",
+    }),
+    "task": ("verification", {
+        "get_task_status": "execution.get_task_status:GetTaskStatus",
+    }),
+    "rules": ("verification", {
+        "reload_custom_rules": "rules.reload_custom_rules:ReloadCustomRules",
+    }),
 }
 
 
@@ -176,3 +221,17 @@ release_use_cases = _facade("release", ("release_repository", "project_repositor
 artifact_use_cases = _facade(
     "artifact", ("artifact_repository", "release_repository", "connector_repository", "connector_registry"),
 )
+verification_use_cases = _facade(
+    "verification",
+    ("release_repository", "verification_repository", "task_queue", "connector_registry", "connector_repository"),
+)
+profile_use_cases = _facade("profile", ("profile_repository", "rule_repository"))
+template_use_cases = _facade("template", ("template_repository", "profile_repository"))
+rules_use_cases = _facade("rules", ("rule_repository",))
+
+
+def manage_profile_use_cases(profile_repository, rule_repository):
+    """Perfiles y reglas sin auditoría ni validación de cron reales."""
+    return _facade("manage_profile", ("profile_repository", "rule_repository"))(
+        profile_repository, rule_repository, audit_logger=MagicMock(), schedule_is_valid=lambda _: True,
+    )

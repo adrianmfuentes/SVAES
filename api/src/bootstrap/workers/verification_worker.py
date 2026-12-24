@@ -1,7 +1,7 @@
 import uuid
 from typing import Any, Dict
 
-from bootstrap.containers.verification import get_run_verification
+from bootstrap.containers.verification import build_run_verification
 from shared.infrastructure.queue.celery_app import celery_app
 from shared.infrastructure.queue.worker_loop import run_worker_coroutine
 
@@ -34,4 +34,4 @@ async def _run_verification_async(
     def report_progress(current: int, total: int, stage: str) -> None:
         _report_progress(celery_task, current, total, stage)
 
-    return await get_run_verification().execute(release_id, task_id, triggered_by, report_progress)
+    return await build_run_verification().execute(release_id, task_id, triggered_by, report_progress)

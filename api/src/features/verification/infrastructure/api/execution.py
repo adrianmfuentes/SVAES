@@ -3,13 +3,17 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from features.verification.application.ports.i_verification_service import IVerificationService
-from features.verification.infrastructure.api.providers import get_verification_service
 from shared.domain.enums import Permission, ReleaseStatus
 from shared.domain.exceptions import ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_release_access
+from features.verification.application.execution.cancel_verification import CancelVerification
+from features.verification.application.execution.launch_verification import LaunchVerification
+from features.verification.infrastructure.api.providers import (
+    provide_cancel_verification,
+    provide_launch_verification,
+)
 
 router = APIRouter(tags=["Releases"])
 
@@ -19,7 +23,7 @@ async def verify_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.EXECUTE_VERIFICATION))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IVerificationService, Depends(get_verification_service)],
+    launch_verification: Annotated[LaunchVerification, Depends(provide_launch_verification)],
 ):
     """ Lanza la verificación asíncrona.
 
@@ -37,7 +41,7 @@ async def verify_release(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        task_id = await service.launch_verification(
+        task_id = await launch_verification.execute(
             release_id=id,
             requested_by=current_user.user_id,
         )
@@ -55,7 +59,7 @@ async def cancel_verification(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.EXECUTE_VERIFICATION))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IVerificationService, Depends(get_verification_service)],
+    use_case: Annotated[CancelVerification, Depends(provide_cancel_verification)],
 ):
     """ Cancela una verificación en curso y revierte la release a su estado anterior.
 
@@ -71,7 +75,7 @@ async def cancel_verification(
         - 409 Conflict si la release no está en verificación
     """
     try:
-        cancelled = await service.cancel_verification(release_id=id)
+        cancelled = await use_case.execute(release_id=id)
         return {"cancelled": cancelled}
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))

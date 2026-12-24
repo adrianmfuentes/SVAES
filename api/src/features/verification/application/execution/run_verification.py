@@ -10,13 +10,13 @@ from features.verification.application.ports.i_verification_engine import IVerif
 from features.verification.application.ports.i_verification_outcome_store import IVerificationOutcomeStore
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import ReleaseStatus, VerdictType
-from features.verification.application.connector_artifacts import (
+from features.verification.application.execution.connector_artifacts import (
     build_artifact_type_connector_map,
     build_connector_names,
     build_connector_type_map,
     fetch_artifacts,
 )
-from features.verification.application.rule_results import _enrich_rule_results, unavailable_rule_ids
+from features.verification.application.execution.rule_results import _enrich_rule_results, unavailable_rule_ids
 from shared.application.i_clock import IClock
 
 

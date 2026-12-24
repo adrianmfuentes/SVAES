@@ -3,7 +3,7 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import UUID
 
-from features.verification.application.ports.i_verification_service import IVerificationService
+from features.verification.application.execution.launch_verification import LaunchVerification
 from features.verification.application.ports.i_profile_repository import IProfileRepository
 from features.verification.application.ports.i_release_gateway import IReleaseGateway
 from features.verification.domain.verification_profile import VerificationProfile
@@ -19,14 +19,16 @@ _SYSTEM_ACTOR = UUID(int=0)
 
 
 class CheckScheduledVerifications:
+    """Lanza las verificaciones de los perfiles cuya programación ha vencido."""
+
     def __init__(
         self, *, profiles: IProfileRepository, releases: IReleaseGateway,
-        verifications: IVerificationService, clock: IClock,
+        launch_verification: LaunchVerification, clock: IClock,
         is_due: Callable[[VerificationProfile, datetime], bool],
     ) -> None:
         self._profiles = profiles
         self._releases = releases
-        self._verifications = verifications
+        self._launch_verification = launch_verification
         self._clock = clock
         self._is_due = is_due
 
@@ -47,7 +49,7 @@ class CheckScheduledVerifications:
             releases = await self._releases.list_by_profile(profile.id, statuses=_RE_VERIFIABLE_STATUSES)
             for release in releases:
                 try:
-                    await self._verifications.launch_verification(
+                    await self._launch_verification.execute(
                         release.id, requested_by=_SYSTEM_ACTOR, triggered_by="scheduled"
                     )
                     triggered += 1

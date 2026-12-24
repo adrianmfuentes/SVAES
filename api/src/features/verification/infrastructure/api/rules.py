@@ -1,12 +1,14 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from features.verification.application.ports.i_rules_service import IRulesService
-from features.verification.infrastructure.api.providers import get_rules_service
-from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_role
 from shared.domain.enums import UserRole
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.verification.application.rules.reload_custom_rules import ReloadCustomRules
+from features.verification.infrastructure.api.providers import (
+    provide_reload_custom_rules,
+)
 
 router = APIRouter(tags=["Admin"])
 
@@ -20,7 +22,7 @@ class RulesReloadResponse(BaseModel):
 @handle_internal_errors
 async def reload_custom_rules(
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IRulesService, Depends(get_rules_service)],
+    use_case: Annotated[ReloadCustomRules, Depends(provide_reload_custom_rules)],
 ):
     """Recarga en caliente las reglas personalizadas (solo U3).
 
@@ -36,7 +38,7 @@ async def reload_custom_rules(
         - 403 Forbidden si el usuario no es U3.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    result = await service.reload_custom_rules()
+    result = await use_case.execute()
     return RulesReloadResponse(
         success=result["success"],
         rules_loaded=result.get("rules_loaded", 0),

@@ -21,18 +21,29 @@ from bootstrap.repositories import (
 from croniter import croniter
 from features.notifications.infrastructure.gateways.outbound_webhook_sender import OUTBOUND_CHANNEL_TYPES, send_outbound_notification
 from features.projects_releases.infrastructure.persistence.release_repository import SqlReleaseRepository
-from features.verification.application.ports.i_profile_service import IProfileService
-from features.verification.application.ports.i_rules_service import IRulesService
-from features.verification.application.ports.i_task_service import ITaskService
-from features.verification.application.ports.i_template_service import ITemplateService
-from features.verification.application.ports.i_verification_service import IVerificationService
-from features.verification.application.use_cases.notify_result import NotifyResult
-from features.verification.application.use_cases.profile_service import ProfileService
-from features.verification.application.use_cases.rules_service import RulesService
-from features.verification.application.use_cases.run_verification import RunVerification
-from features.verification.application.use_cases.task_service import TaskService
-from features.verification.application.use_cases.template_service import TemplateService
-from features.verification.application.use_cases.verification_service import VerificationService
+from features.verification.application.results.notify_result import NotifyResult
+from features.verification.application.execution.run_verification import RunVerification
+from features.verification.application.execution.cancel_verification import CancelVerification
+from features.verification.application.execution.fetch_release_artifacts import FetchReleaseArtifacts
+from features.verification.application.execution.get_task_status import GetTaskStatus
+from features.verification.application.execution.launch_verification import LaunchVerification
+from features.verification.application.profiles.create_profile import CreateProfile
+from features.verification.application.profiles.delete_profile import DeleteProfile
+from features.verification.application.profiles.get_profile import GetProfile
+from features.verification.application.profiles.list_profiles import ListProfiles
+from features.verification.application.profiles.update_profile import UpdateProfile
+from features.verification.application.results.get_verification_history import GetVerificationHistory
+from features.verification.application.results.get_verification_result import GetVerificationResult
+from features.verification.application.rules.add_rule import AddRule
+from features.verification.application.rules.delete_rule import DeleteRule
+from features.verification.application.rules.reload_custom_rules import ReloadCustomRules
+from features.verification.application.rules.update_rule import UpdateRule
+from features.verification.application.templates.archive_template import ArchiveTemplate
+from features.verification.application.templates.clone_template import CloneTemplate
+from features.verification.application.templates.create_template import CreateTemplate
+from features.verification.application.templates.get_template import GetTemplate
+from features.verification.application.templates.list_templates import ListTemplates
+from features.verification.application.templates.update_template import UpdateTemplate
 from features.verification.infrastructure.gateways.http_rule_engine_client import HttpRuleEngineClient
 from features.verification.infrastructure.persistence.verification_outcome_store import SqlVerificationOutcomeStore
 from shared.infrastructure.audit_db import get_audit_logger
@@ -42,44 +53,114 @@ from shared.infrastructure.smtp_mailer import email_service
 from shared.infrastructure.system_clock import SystemClock
 
 
-def get_verification_service() -> IVerificationService:
-    return VerificationService(
-        release_repository=VerifiableReleases(get_release_repository()),
-        verification_repository=get_verification_result_repository(),
-        task_queue=get_task_queue(),
-        connector_registry=get_connector_registry(),
-        connector_repository=VerificationConnectors(get_connector_repository()),
-        credential_encryptor=create_credential_encryptor(),
+def build_launch_verification() -> LaunchVerification:
+    return LaunchVerification(
+        VerifiableReleases(get_release_repository()),
+        get_task_queue(),
         audit_logger=get_audit_logger(),
     )
 
 
-def get_profile_service() -> IProfileService:
-    return ProfileService(
-        profile_repository=get_profile_repository(),
-        rule_repository=get_rule_repository(),
+def build_cancel_verification() -> CancelVerification:
+    return CancelVerification(VerifiableReleases(get_release_repository()), get_task_queue())
+
+
+def build_fetch_release_artifacts() -> FetchReleaseArtifacts:
+    return FetchReleaseArtifacts(
+        VerifiableReleases(get_release_repository()),
+        get_connector_registry(),
+        VerificationConnectors(get_connector_repository()),
+        credential_encryptor=create_credential_encryptor(),
+    )
+
+
+def build_get_task_status() -> GetTaskStatus:
+    return GetTaskStatus(get_task_queue())
+
+
+def build_get_verification_result() -> GetVerificationResult:
+    return GetVerificationResult(
+        VerifiableReleases(get_release_repository()),
+        get_verification_result_repository(),
+    )
+
+
+def build_get_verification_history() -> GetVerificationHistory:
+    return GetVerificationHistory(
+        VerifiableReleases(get_release_repository()),
+        get_verification_result_repository(),
+    )
+
+
+def build_create_template() -> CreateTemplate:
+    return CreateTemplate(
+        get_template_repository(),
+        get_profile_repository(),
+        audit_logger=get_audit_logger(),
+    )
+
+
+def build_list_templates() -> ListTemplates:
+    return ListTemplates(get_template_repository())
+
+
+def build_get_template() -> GetTemplate:
+    return GetTemplate(get_template_repository())
+
+
+def build_update_template() -> UpdateTemplate:
+    return UpdateTemplate(get_template_repository(), audit_logger=get_audit_logger())
+
+
+def build_archive_template() -> ArchiveTemplate:
+    return ArchiveTemplate(get_template_repository(), audit_logger=get_audit_logger())
+
+
+def build_clone_template() -> CloneTemplate:
+    return CloneTemplate(get_template_repository(), audit_logger=get_audit_logger())
+
+
+def build_create_profile() -> CreateProfile:
+    return CreateProfile(get_profile_repository(), audit_logger=get_audit_logger())
+
+
+def build_update_profile() -> UpdateProfile:
+    return UpdateProfile(
+        get_profile_repository(),
         audit_logger=get_audit_logger(),
         schedule_is_valid=croniter.is_valid,
     )
 
 
-def get_task_service() -> ITaskService:
-    return TaskService(
-        task_queue=get_task_queue(),
-    )
+def build_get_profile() -> GetProfile:
+    return GetProfile(get_profile_repository())
 
 
-def get_template_service() -> ITemplateService:
-    template_repo = get_template_repository()
-    profile_repo = get_profile_repository()
-    return TemplateService(
-        template_repository=template_repo,
-        profile_repository=profile_repo,
-        audit_logger=get_audit_logger(),
-    )
+def build_list_profiles() -> ListProfiles:
+    return ListProfiles(get_profile_repository())
 
 
-def get_run_verification() -> RunVerification:
+def build_delete_profile() -> DeleteProfile:
+    return DeleteProfile(get_profile_repository(), audit_logger=get_audit_logger())
+
+
+def build_add_rule() -> AddRule:
+    return AddRule(get_profile_repository(), get_rule_repository(), audit_logger=get_audit_logger())
+
+
+def build_update_rule() -> UpdateRule:
+    return UpdateRule(get_profile_repository(), get_rule_repository(), audit_logger=get_audit_logger())
+
+
+def build_delete_rule() -> DeleteRule:
+    return DeleteRule(get_profile_repository(), get_rule_repository())
+
+
+def build_reload_custom_rules() -> ReloadCustomRules:
+    return ReloadCustomRules(get_rule_repository())
+
+
+def build_run_verification() -> RunVerification:
     settings = get_settings()
     notify = NotifyResult(
         users=VerificationRecipients(get_user_repository()),
@@ -100,7 +181,3 @@ def get_run_verification() -> RunVerification:
         clock=SystemClock(),
         notify=notify.execute,
     )
-
-
-def get_rules_service() -> IRulesService:
-    return RulesService(rule_repository=get_rule_repository())

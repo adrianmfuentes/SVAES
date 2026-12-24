@@ -3,12 +3,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from features.verification.application.ports.i_verification_service import IVerificationService
-from features.verification.infrastructure.api.providers import get_verification_service
 from shared.domain.enums import Permission
 from shared.infrastructure.api_errors import handle_internal_errors
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_release_access
+from features.verification.application.results.get_verification_history import GetVerificationHistory
+from features.verification.application.results.get_verification_result import GetVerificationResult
+from features.verification.infrastructure.api.providers import (
+    provide_get_verification_history,
+    provide_get_verification_result,
+)
 
 router = APIRouter(tags=["Releases"])
 
@@ -22,7 +26,7 @@ async def get_results(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IVerificationService, Depends(get_verification_service)],
+    get_verification_history: Annotated[GetVerificationHistory, Depends(provide_get_verification_history)],
 ):
     """Obtiene el historial paginado de verificaciones de esta release.
 
@@ -38,7 +42,7 @@ async def get_results(
         - 500 Internal Server Error para cualquier error inesperado
     """
     try:
-        results = await service.get_verification_history(release_id=id)
+        results = await get_verification_history.execute(release_id=id)
         return results
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
@@ -51,7 +55,7 @@ async def get_result_detail(
     rid: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IVerificationService, Depends(get_verification_service)],
+    get_verification_result: Annotated[GetVerificationResult, Depends(provide_get_verification_result)],
 ):
     """Obtiene el informe detallado de una verificación individual.
 
@@ -68,7 +72,7 @@ async def get_result_detail(
         - 500 Internal Server Error para cualquier error inesperado
     """
     try:
-        result = await service.get_verification_result(release_id=id, result_id=rid)
+        result = await get_verification_result.execute(release_id=id, result_id=rid)
         return result
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_OR_VERIFICATION_NOT_FOUND)
@@ -81,7 +85,7 @@ async def get_verification_detail(
     verification_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IVerificationService, Depends(get_verification_service)],
+    get_verification_result: Annotated[GetVerificationResult, Depends(provide_get_verification_result)],
 ):
     """Obtiene el informe detallado de una verificación individual.
 
@@ -98,7 +102,7 @@ async def get_verification_detail(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        result = await service.get_verification_result(release_id=id, result_id=verification_id)
+        result = await get_verification_result.execute(release_id=id, result_id=verification_id)
         return result
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_OR_VERIFICATION_NOT_FOUND)

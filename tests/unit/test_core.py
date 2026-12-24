@@ -149,11 +149,9 @@ class TestServiceFactories:
     """Cover service factory functions that wire dependencies."""
 
     def test_get_template_service(self):
-        """Cover get_template_service → returns TemplateService"""
-        from bootstrap.containers.verification import get_template_service
-        from features.verification.application.use_cases.template_service import TemplateService
-        svc = get_template_service()
-        assert isinstance(svc, TemplateService)
+        """Las factorías de plantillas construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("template", "verification")
 
     def test_get_notification_service(self):
         """Las factorías de notificaciones construyen cada caso de uso."""
@@ -161,11 +159,9 @@ class TestServiceFactories:
         assert_factories("notification", "notifications")
 
     def test_get_rules_service(self):
-        """Cover get_rules_service → returns RulesService"""
-        from bootstrap.containers.verification import get_rules_service
-        from features.verification.application.use_cases.rules_service import RulesService
-        svc = get_rules_service()
-        assert isinstance(svc, RulesService)
+        """Las factorías de reglas construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("rules", "verification")
 
     def test_get_export_service(self):
         """Las factorías de exportación construyen cada caso de uso."""
@@ -173,11 +169,9 @@ class TestServiceFactories:
         assert_factories("export", "reporting")
 
     def test_get_verification_service(self):
-        """Cover get_verification_service → returns VerificationService"""
-        from bootstrap.containers.verification import get_verification_service
-        from features.verification.application.use_cases.verification_service import VerificationService
-        svc = get_verification_service()
-        assert isinstance(svc, VerificationService)
+        """Las factorías de verificación construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("verification", "verification")
 
 
 # ── access guard dependencies ─────────────────────────────────────────────
@@ -347,7 +341,7 @@ class TestPseudonymize:
 
     def test_list_of_dicts_each_processed(self):
         """Branch: input is list of dicts → each item pseudonymized"""
-        from features.verification.application.pseudonymizer import pseudonymize
+        from features.verification.application.execution.pseudonymizer import pseudonymize
         data = [{"email": "a@b.com"}, {"email": "c@d.com"}]
         result = pseudonymize(data)
         assert result[0]["email"].startswith("sha256:")

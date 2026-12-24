@@ -13,6 +13,8 @@ from features.verification.application.ports.i_verification_result_repository im
     IVerificationResultRepository,
 )
 from features.verification.domain.verification_result import VerificationResult
+from features.verification.application.results.get_verification_result import GetVerificationResult
+from features.verification.domain.verification_result import VerificationResult as StoredResult
 
 
 def _release(release: Release) -> ReportedRelease:
@@ -64,3 +66,13 @@ class ReportedResults:
 
     async def find_by_release(self, release_id: UUID) -> list[ReportedResult]:
         return [_result(r) for r in await self._results.find_by_release(release_id)]
+
+
+class VerificationResultLookup:
+    """Puerto `IVerificationResultLookup` de `reporting`."""
+
+    def __init__(self, get_result: GetVerificationResult) -> None:
+        self._get_result = get_result
+
+    async def get_verification_result(self, release_id: UUID, result_id: UUID) -> StoredResult | None:
+        return await self._get_result.execute(release_id, result_id)

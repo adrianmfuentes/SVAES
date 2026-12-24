@@ -63,7 +63,7 @@ class TestTriggerDueProfilesAsync:
 
         with patch("bootstrap.workers.scheduler_worker.SqlProfileRepository") as mock_prof_repo_cls, \
              patch("bootstrap.workers.scheduler_worker.get_release_repository") as mock_rel_repo_cls, \
-             patch("bootstrap.workers.scheduler_worker._build_verification_service") as mock_build_vs, \
+             patch("bootstrap.workers.scheduler_worker._build_launch_verification") as mock_build_vs, \
              patch("bootstrap.workers.scheduler_worker._is_due", return_value=True):
 
             mock_prof_repo = AsyncMock()
@@ -76,7 +76,7 @@ class TestTriggerDueProfilesAsync:
             mock_rel_repo_cls.return_value = mock_rel_repo
 
             mock_vs = AsyncMock()
-            mock_vs.launch_verification = AsyncMock(side_effect=RuntimeError("boom"))
+            mock_vs.execute = AsyncMock(side_effect=RuntimeError("boom"))
             mock_build_vs.return_value = mock_vs
 
             from bootstrap.workers.scheduler_worker import _trigger_due_profiles_async

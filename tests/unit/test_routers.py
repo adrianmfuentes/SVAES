@@ -255,7 +255,6 @@ class TestReleasesCoverage:
     def _setup(self):
         from main import app
         from features.projects_releases.infrastructure.api.providers import get_artifact_ref_verifier
-        from features.verification.infrastructure.api.providers import get_verification_service
         from features.reporting.infrastructure.api.providers import get_verification_result_lookup
         from shared.infrastructure.http.providers import (
             get_project_reader,
@@ -289,7 +288,7 @@ class TestReleasesCoverage:
         override_use_cases(app, "release", lambda: self.rel_svc)
         override_use_cases(app, "artifact", lambda: self.art_svc)
         app.dependency_overrides[get_artifact_ref_verifier] = lambda: self.conn_svc
-        app.dependency_overrides[get_verification_service] = lambda: self.ver_svc
+        override_use_cases(app, "verification", lambda: self.ver_svc)
         override_use_cases(app, "export", lambda: self.exp_svc)
         app.dependency_overrides[get_verification_result_lookup] = lambda: self.ver_svc
         app.dependency_overrides[get_project_reader] = lambda: self.proj_repo
@@ -1370,10 +1369,9 @@ class TestTemplatesRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.verification.infrastructure.api.providers import get_template_service
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_template_service] = lambda: self.svc
+        override_use_cases(app, "template", lambda: self.svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1407,10 +1405,9 @@ class TestProfilesRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.verification.infrastructure.api.providers import get_profile_service
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_profile_service] = lambda: self.svc
+        override_use_cases(app, "profile", lambda: self.svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1525,11 +1522,10 @@ class TestTaskStatus:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.verification.infrastructure.api.providers import get_task_service
         from shared.infrastructure.http.providers import get_release_reader
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_task_service] = lambda: self.svc
+        override_use_cases(app, "task", lambda: self.svc)
         self.releases = AsyncMock()
         self.releases.get_id_by_pending_task.return_value = None
         app.dependency_overrides[get_release_reader] = lambda: self.releases

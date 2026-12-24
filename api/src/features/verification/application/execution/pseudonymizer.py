@@ -1,5 +1,5 @@
 import hashlib
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, Set
 
 PII_FIELD_PATTERNS: Set[str] = {
     "email",

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from bootstrap.adapters.connectors import ArtifactRefVerifier, WebhookArtifacts, WebhookReleases, WebhookOrganizations, WebhookProjects
+from bootstrap.adapters.connectors import ArtifactRefVerifier, WebhookArtifacts, WebhookReleases, WebhookVerifications, WebhookOrganizations, WebhookProjects
 from bootstrap.containers.projects_releases import build_add_artifact, build_create_release
-from bootstrap.containers.verification import get_verification_service
+from bootstrap.containers.verification import build_launch_verification
 from bootstrap.repositories import get_connector_registry, get_connector_repository, get_organization_repository, get_project_repository
 from features.connectors.application.browsing.browse_connector_items import BrowseConnectorItems
 from features.connectors.application.browsing.verify_artifact_ref import VerifyArtifactRef
@@ -26,7 +26,7 @@ def build_handle_incoming_webhook() -> HandleIncomingWebhook:
         organization_repository=WebhookOrganizations(get_organization_repository()),
         release_service=WebhookReleases(build_create_release()),
         artifact_service=WebhookArtifacts(build_add_artifact()),
-        verification_service=get_verification_service(),
+        verification_service=WebhookVerifications(build_launch_verification()),
         credential_encryptor=create_credential_encryptor(),
     )
 
