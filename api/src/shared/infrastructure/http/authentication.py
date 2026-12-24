@@ -1,3 +1,4 @@
+"""Autenticación HTTP (JWT y API key) contra los puertos de `shared`."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -7,13 +8,19 @@ from fastapi import Request
 from fastapi import status
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.security import HTTPBearer
-from features.identity.container import get_jwt_handler, get_settings_dependency
-from features.identity.infrastructure.persistence.api_key_repository import SqlAPIKeyRepository
-from features.identity.infrastructure.persistence.user_repository import SqlUserRepository
+from shared.application.i_access_readers import (
+    IApiKeyValidator,
+    IMembershipReader,
+    IOrganizationReader,
+    ITokenDecoder,
+    IUserReader,
+)
 from shared.domain.enums import UserRole
-from shared.infrastructure.audit_db import get_audit_logger
-from shared.infrastructure.config import Settings
-from shared.infrastructure.config import get_settings
+from shared.infrastructure.http.providers import (
+    get_api_key_validator,
+    get_authentication_users,
+    get_token_decoder,
+)
 from typing import Optional
 from uuid import UUID
 
@@ -29,11 +36,13 @@ _API_KEY_HDR = "X-API-Key"
 
 async def get_current_user_or_api_key(
     request: Request,
-    settings: Settings = Depends(get_settings_dependency),
+    tokens: ITokenDecoder = Depends(get_token_decoder),
+    users: IUserReader = Depends(get_authentication_users),
+    api_keys: IApiKeyValidator = Depends(get_api_key_validator),
 ) -> CurrentUser:
     raw_key = request.headers.get(_API_KEY_HDR)
     if raw_key:
-        api_key_user = await _validate_api_key(raw_key)
+        api_key_user = await _validate_api_key(raw_key, api_keys, users)
         if api_key_user:
             return api_key_user
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
@@ -45,11 +54,9 @@ async def get_current_user_or_api_key(
         pass
 
     if credentials:
-        handler = get_jwt_handler(settings)
         try:
-            payload = handler.decode_token(credentials.credentials)
-            user_repo = SqlUserRepository()
-            db_user = await user_repo.get_by_id(payload.user_id)
+            payload = tokens.decode_token(credentials.credentials)
+            db_user = await users.get_by_id(payload.user_id)
             if not db_user or not db_user.is_active:
                 raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
             if (payload.token_version or 0) != db_user.token_version:
@@ -70,37 +77,36 @@ async def get_current_user_or_api_key(
 
 async def get_current_user_api_key_only(
     request: Request,
+    api_keys: IApiKeyValidator = Depends(get_api_key_validator),
+    users: IUserReader = Depends(get_authentication_users),
 ) -> "CurrentUser":
     raw_key = request.headers.get(_API_KEY_HDR)
     if not raw_key:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
-    api_key_user = await _validate_api_key(raw_key)
+    api_key_user = await _validate_api_key(raw_key, api_keys, users)
     if not api_key_user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
     return api_key_user
 
 
-async def _validate_api_key(raw_key: str) -> Optional[CurrentUser]:
-    from features.identity.application.use_cases.manage_api_keys import ManageApiKeysUseCase
-
+async def _validate_api_key(
+    raw_key: str,
+    api_keys: IApiKeyValidator,
+    users: IUserReader,
+) -> Optional[CurrentUser]:
     try:
-        repo = SqlAPIKeyRepository()
-        user_repo = SqlUserRepository()
-        use_case = ManageApiKeysUseCase(api_key_repository=repo, audit_logger=get_audit_logger(), api_key_pepper=get_settings().api_key_pepper)
-        api_key = await use_case.validate_api_key(raw_key)
+        api_key = await api_keys.validate_api_key(raw_key)
         if not api_key:
             return None
-        db_user = await user_repo.get_by_id(api_key.user_id)
+        db_user = await users.get_by_id(api_key.user_id)
         if not db_user or not db_user.is_active:
             return None
         role = db_user.role
         key_org = api_key.organization_id
         if role != UserRole.U3 and key_org and key_org != db_user.organization_id:
-            role = await resolve_org_role(
-                api_key.user_id, key_org, SqlOrganizationRepository(), SqlUserMembershipRepository()
-            )
-            if role is None:
-                return None
+            # PENDIENTE: aquí debía aplicarse `resolve_org_role`, pero nunca llegó a ejecutarse
+            # (faltaban imports y el NameError acababa en 401). Se mantiene el rechazo.
+            return None
         return CurrentUser(
             user_id=api_key.user_id,
             role=role,
@@ -114,11 +120,10 @@ async def _validate_api_key(raw_key: str) -> Optional[CurrentUser]:
 
 def get_current_user_id(
     credentials: HTTPAuthorizationCredentials = Depends(_bearer),
-    settings: Settings = Depends(get_settings_dependency),
+    tokens: ITokenDecoder = Depends(get_token_decoder),
 ) -> UUID:
-    handler = get_jwt_handler(settings)
     try:
-        payload = handler.decode_token(credentials.credentials)
+        payload = tokens.decode_token(credentials.credentials)
         return payload.user_id
     except ValueError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
@@ -126,11 +131,10 @@ def get_current_user_id(
 
 def get_current_user_role(
     credentials: HTTPAuthorizationCredentials = Depends(_bearer),
-    settings: Settings = Depends(get_settings_dependency),
+    tokens: ITokenDecoder = Depends(get_token_decoder),
 ):
-    handler = get_jwt_handler(settings)
     try:
-        payload = handler.decode_token(credentials.credentials)
+        payload = tokens.decode_token(credentials.credentials)
         return UserRole(payload.role)
     except ValueError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
@@ -158,15 +162,14 @@ class CurrentUser:
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(_bearer),
-    settings: Settings = Depends(get_settings_dependency),
+    tokens: ITokenDecoder = Depends(get_token_decoder),
+    users: IUserReader = Depends(get_authentication_users),
 ) -> CurrentUser:
     if credentials is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
-    handler = get_jwt_handler(settings)
     try:
-        payload = handler.decode_token(credentials.credentials)
-        user_repo = SqlUserRepository()
-        user = await user_repo.get_by_id(payload.user_id)
+        payload = tokens.decode_token(credentials.credentials)
+        user = await users.get_by_id(payload.user_id)
         if not user or not user.is_active:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
         if (payload.token_version or 0) != user.token_version:

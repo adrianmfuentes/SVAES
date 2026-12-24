@@ -3,7 +3,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated
 from features.notifications.application.ports.i_notification_service import INotificationService
-from bootstrap.dependencies import get_current_user, CurrentUser, require_permission, require_role, require_notification_channel_access, get_notification_service, get_user_repository
+from features.notifications.infrastructure.api.providers import get_notification_service, get_user_repository
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import (
+    require_permission,
+    require_role,
+    require_notification_channel_access,
+)
 from features.identity.application.ports.i_user_repository import IUserRepository
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError

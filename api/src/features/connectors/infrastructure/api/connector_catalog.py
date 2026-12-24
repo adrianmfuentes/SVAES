@@ -1,6 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends
-from bootstrap.dependencies import get_connector_registry, get_current_user, CurrentUser
+from features.connectors.infrastructure.api.providers import get_connector_registry
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
 
 

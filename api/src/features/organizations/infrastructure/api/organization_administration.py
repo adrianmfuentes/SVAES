@@ -3,13 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 from features.organizations.application.ports.i_organization_service import IOrganizationService
-from bootstrap.dependencies import (
-    get_organization_service,
-    CurrentUser,
-    require_permission,
-    require_org_access,
-    require_role,
-)
+from features.organizations.infrastructure.api.providers import get_organization_service
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import require_permission, require_org_access, require_role
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors

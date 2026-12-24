@@ -6,13 +6,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from features.identity.application.ports.i_user_service import IUserService
 from features.organizations.application.ports.i_organization_service import IOrganizationService
 from features.identity.application.ports.i_token_service import ITokenService
-from bootstrap.dependencies import (
+from features.identity.infrastructure.api.providers import (
     get_user_service,
     get_organization_service,
-    get_current_user,
-    CurrentUser,
     get_jwt_handler,
 )
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.audit import AuditEntry, AuditEvent, get_audit_logger
 from shared.domain.exceptions import ValidationError
 

@@ -4,7 +4,7 @@ from datetime import datetime
 from features.verification.application.ports.i_verification_rule_repository import IVerificationRuleRepository
 from features.verification.domain.verification_rule import VerificationRule
 from shared.domain.enums import SeverityType
-from features.verification.infrastructure.persistence.rule_model import VerificationRuleModel
+from shared.infrastructure.database.models.rule_model import VerificationRuleModel
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 from sqlalchemy.future import select
 

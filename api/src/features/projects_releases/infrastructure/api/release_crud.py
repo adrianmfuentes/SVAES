@@ -3,9 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated, Optional
 from features.projects_releases.application.ports.i_release_service import IReleaseService
-from bootstrap.dependencies import (
-    get_release_service,
-    CurrentUser,
+from features.projects_releases.infrastructure.api.providers import get_release_service
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import (
     ProjectAccess,
     require_permission,
     require_project_access,

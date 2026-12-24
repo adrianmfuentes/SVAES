@@ -1,7 +1,7 @@
 import uuid
 from typing import Any, Dict
 
-from features.verification.container import get_run_verification
+from bootstrap.containers.verification import get_run_verification
 from shared.infrastructure.queue.celery_app import celery_app
 from shared.infrastructure.queue.worker_loop import run_worker_coroutine
 

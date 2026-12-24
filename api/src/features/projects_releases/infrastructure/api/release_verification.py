@@ -10,13 +10,15 @@ from features.projects_releases.application.ports.i_artifact_service import IArt
 from features.connectors.application.ports.i_connector_service import IConnectorService
 from features.verification.application.ports.i_verification_service import IVerificationService
 from features.reporting.application.ports.i_export_service import IExportService
-from bootstrap.dependencies import (
+from features.projects_releases.infrastructure.api.providers import (
     get_release_service,
     get_artifact_service,
     get_connector_service,
     get_verification_service,
     get_export_service,
-    CurrentUser,
+)
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import (
     require_permission,
     require_project_access,
     require_release_access,

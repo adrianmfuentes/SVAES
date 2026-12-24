@@ -3,10 +3,11 @@ from typing import Annotated, List, Optional
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
-from bootstrap.dependencies import CurrentUser, require_role
+from features.audit.infrastructure.api.providers import get_list_audit_logs
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import require_role
 from shared.domain.enums import UserRole
 from features.audit.application.list_audit_logs import ListAuditLogs
-from features.audit.container import get_list_audit_logs
 
 router = APIRouter(tags=["Audit"])
 

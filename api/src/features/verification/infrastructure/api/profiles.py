@@ -4,7 +4,15 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from features.verification.application.ports.i_profile_service import IProfileService
-from bootstrap.dependencies import get_profile_service, get_current_user, CurrentUser, require_permission, require_role, require_org_access, require_profile_access, require_rule_access
+from features.verification.infrastructure.api.providers import get_profile_service
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import (
+    require_permission,
+    require_role,
+    require_org_access,
+    require_profile_access,
+    require_rule_access,
+)
 from shared.domain.enums import SeverityType, Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError
 from features.verification.domain.rule_names import RULE_CONNECTOR_TYPES, RULE_CONNECTOR_TYPES_MODE

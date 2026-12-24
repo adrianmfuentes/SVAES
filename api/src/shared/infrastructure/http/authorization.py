@@ -1,33 +1,46 @@
+"""Autorización HTTP (rol, permiso y pertenencia del recurso) contra los puertos de `shared`."""
 from __future__ import annotations
 
-from bootstrap.authentication import CurrentUser, get_current_user, resolve_org_role
-from bootstrap.repositories import get_api_key_repository, get_connector_repository, get_custom_role_repository, get_notification_repository, get_organization_repository, get_profile_repository, get_project_repository, get_release_repository, get_rule_repository, get_user_membership_repository
 from dataclasses import dataclass, replace
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Request
 from fastapi import status
-from features.connectors.infrastructure.persistence.connector_repository import SqlConnectorRepository
-from features.identity.infrastructure.persistence.api_key_repository import SqlAPIKeyRepository
-from features.identity.infrastructure.persistence.custom_role_repository import SqlCustomRoleRepository
-from features.identity.infrastructure.persistence.user_membership_repository import SqlUserMembershipRepository
-from features.notifications.infrastructure.persistence.notification_repository import SqlNotificationRepository
-from features.organizations.infrastructure.persistence.organization_repository import SqlOrganizationRepository
-from features.projects_releases.domain.project import Project
-from features.projects_releases.infrastructure.persistence.project_repository import SqlProjectRepository
-from features.projects_releases.infrastructure.persistence.release_repository import SqlReleaseRepository
-from features.verification.infrastructure.persistence.profile_repository import SqlProfileRepository
-from features.verification.infrastructure.persistence.rule_repository import SqlVerificationRuleRepository
+from shared.application.i_access_readers import (
+    IApiKeyReader,
+    IConnectorReader,
+    ICustomRoleReader,
+    IMembershipReader,
+    INotificationChannelReader,
+    IOrganizationReader,
+    IProfileReader,
+    IProjectReader,
+    IReleaseReader,
+    IRuleReader,
+)
 from shared.domain.enums import Permission
 from shared.domain.enums import UserRole
-from typing import Optional
+from shared.infrastructure.http.authentication import CurrentUser, get_current_user, resolve_org_role
+from shared.infrastructure.http.providers import (
+    get_api_key_reader,
+    get_connector_reader,
+    get_custom_role_reader,
+    get_membership_reader,
+    get_notification_channel_reader,
+    get_organization_reader,
+    get_profile_reader,
+    get_project_reader,
+    get_release_reader,
+    get_rule_reader,
+)
+from typing import Any, Optional
 from uuid import UUID
 
 
 @dataclass
 class ProjectAccess:
     user: CurrentUser
-    project: Optional[Project] = None
+    project: Optional[Any] = None
 
 
 async def _in_target_org(user: CurrentUser, request: Request, org_repo, membership_repo) -> CurrentUser:
@@ -54,8 +67,8 @@ def require_permission(permission: Permission):
     async def dependency(
         request: Request,
         current_user: CurrentUser = Depends(get_current_user),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
-        membership_repo: SqlUserMembershipRepository = Depends(get_user_membership_repository),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
+        membership_repo: IMembershipReader = Depends(get_membership_reader),
     ) -> CurrentUser:
         current_user = await _in_target_org(current_user, request, org_repo, membership_repo)
         if not current_user.role.has_permission(permission):
@@ -71,8 +84,8 @@ def require_org_access():
     async def dependency(
         org_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
-        membership_repo: SqlUserMembershipRepository = Depends(get_user_membership_repository),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
+        membership_repo: IMembershipReader = Depends(get_membership_reader),
     ) -> CurrentUser:
         if current_user.role != UserRole.U3 and current_user.organization_id != org_id:
             org = await org_repo.get_by_id(org_id)
@@ -93,8 +106,8 @@ def require_project_access():
     async def dependency(
         project_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        project_repo: SqlProjectRepository = Depends(get_project_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        project_repo: IProjectReader = Depends(get_project_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
         org_id: Optional[UUID] = None,
     ) -> ProjectAccess:
         project = None
@@ -147,9 +160,9 @@ def require_release_access():
     async def dependency(
         id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        release_repo: SqlReleaseRepository = Depends(get_release_repository),
-        project_repo: SqlProjectRepository = Depends(get_project_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        release_repo: IReleaseReader = Depends(get_release_reader),
+        project_repo: IProjectReader = Depends(get_project_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
             release = await release_repo.get_by_id(id)
@@ -178,9 +191,9 @@ def require_task_access():
     async def dependency(
         task_id: str,
         current_user: CurrentUser = Depends(get_current_user),
-        release_repo: SqlReleaseRepository = Depends(get_release_repository),
-        project_repo: SqlProjectRepository = Depends(get_project_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        release_repo: IReleaseReader = Depends(get_release_reader),
+        project_repo: IProjectReader = Depends(get_project_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
     ) -> bool:
         release_id = await release_repo.get_id_by_pending_task(task_id)
         if release_id is None:
@@ -194,8 +207,8 @@ def require_connector_access():
     async def dependency(
         connector_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        connector_repo: SqlConnectorRepository = Depends(get_connector_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        connector_repo: IConnectorReader = Depends(get_connector_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
         org_id: Optional[UUID] = None,
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
@@ -224,8 +237,8 @@ def require_profile_access(write: bool = False):
     async def dependency(
         profile_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        profile_repo: SqlProfileRepository = Depends(get_profile_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        profile_repo: IProfileReader = Depends(get_profile_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
     ) -> None:
         if current_user.role != UserRole.U3:
             profile = await profile_repo.get_by_id(profile_id)
@@ -259,9 +272,9 @@ def require_rule_access():
     async def dependency(
         rule_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        rule_repo: SqlVerificationRuleRepository = Depends(get_rule_repository),
-        profile_repo: SqlProfileRepository = Depends(get_profile_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        rule_repo: IRuleReader = Depends(get_rule_reader),
+        profile_repo: IProfileReader = Depends(get_profile_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
             rule = await rule_repo.get_by_id(rule_id)
@@ -294,7 +307,7 @@ def require_custom_role_access():
     async def dependency(
         role_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        role_repo: SqlCustomRoleRepository = Depends(get_custom_role_repository),
+        role_repo: ICustomRoleReader = Depends(get_custom_role_reader),
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
             role = await role_repo.get_by_id(role_id)
@@ -314,7 +327,7 @@ def require_api_key_access():
     async def dependency(
         key_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        api_key_repo: SqlAPIKeyRepository = Depends(get_api_key_repository),
+        api_key_repo: IApiKeyReader = Depends(get_api_key_reader),
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
             api_key = await api_key_repo.get_by_id(key_id)
@@ -334,8 +347,8 @@ def require_notification_channel_access():
     async def dependency(
         channel_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
-        notification_repo: SqlNotificationRepository = Depends(get_notification_repository),
-        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        notification_repo: INotificationChannelReader = Depends(get_notification_channel_reader),
+        org_repo: IOrganizationReader = Depends(get_organization_reader),
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
             channel = await notification_repo.get_channel_by_id(channel_id)

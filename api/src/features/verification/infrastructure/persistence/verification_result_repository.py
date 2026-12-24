@@ -5,7 +5,7 @@ from datetime import datetime
 from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import VerdictType
-from features.verification.infrastructure.persistence.result_model import VerificationResultModel
+from shared.infrastructure.database.models.result_model import VerificationResultModel
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 from shared.infrastructure.database.repository_session import repository_session, persist_repository_changes
 from sqlalchemy.ext.asyncio import AsyncSession

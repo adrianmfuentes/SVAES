@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from features.identity.infrastructure.gateways.password_hasher import BcryptPasswordHasher
 from features.verification.domain.rule_names import RULE_NAMES
-from features.verification.infrastructure.persistence.result_model import VerificationResultModel
+from shared.infrastructure.database.models.result_model import VerificationResultModel
 from shared.domain.enums import ReleaseStatus, UserRole, VerdictType
 from shared.infrastructure.config import Settings
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal

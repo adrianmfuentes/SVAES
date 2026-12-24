@@ -1354,7 +1354,7 @@ class TestProfileServiceWrappers:
 # A user can belong to more than one organization simultaneously, holding an
 # independent role in each (e.g. ADMIN in org A and OPERATOR in org B). These
 # tests exercise UserService/OrganizationService wired with a real
-# IUserMembershipRepository mock, which is how bootstrap.dependencies wires them in
+# IUserMembershipRepository mock, which is how bootstrap.containers wires them in
 # production. When user_membership_repository is None (legacy fixtures above),
 # behaviour falls back to the pre-multi-org single-organization semantics.
 

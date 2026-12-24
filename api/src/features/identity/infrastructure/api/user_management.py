@@ -5,14 +5,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from features.identity.application.ports.i_user_service import IUserService
 from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
-from bootstrap.dependencies import (
-    get_user_service,
-    get_user_membership_repository,
-    CurrentUser,
-    require_permission,
-    require_role,
-    require_org_access,
-)
+from features.identity.infrastructure.api.providers import get_user_service, get_user_membership_repository
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import require_permission, require_role, require_org_access
 from shared.infrastructure.smtp_mailer import email_service
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import ValidationError

@@ -2,7 +2,9 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 from features.verification.application.ports.i_task_service import ITaskService
-from bootstrap.dependencies import get_task_service, get_current_user, CurrentUser, require_task_access
+from features.verification.infrastructure.api.providers import get_task_service
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import require_task_access
 from shared.application.i_task_queue import TaskStatus
 from celery.result import AsyncResult
 from shared.infrastructure.queue.celery_app import celery_app

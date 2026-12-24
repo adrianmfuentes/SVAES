@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from bootstrap.repositories import get_custom_role_repository, get_organization_repository, get_user_membership_repository, get_user_repository
+from bootstrap.containers.organizations import transactional_organization_service
+from bootstrap.repositories import get_api_key_repository, get_custom_role_repository, get_organization_repository, get_user_membership_repository, get_user_repository
 from functools import lru_cache
 
-from fastapi import Depends
 from features.identity.application.ports.i_access_request_repository import IAccessRequestRepository
 from features.identity.application.ports.i_auth_service import IAuthService
 from features.identity.application.ports.i_custom_role_service import ICustomRoleService
@@ -13,17 +13,14 @@ from features.identity.application.use_cases.account_recovery import ActivateAcc
 from features.identity.application.use_cases.auth_service import AuthService
 from features.identity.application.use_cases.create_access_request import CreateAccessRequest
 from features.identity.application.use_cases.custom_role_service import CustomRoleService
+from features.identity.application.use_cases.manage_api_keys import ManageApiKeysUseCase
 from features.identity.application.use_cases.user_service import UserService
 from features.identity.infrastructure.gateways.jwt_handler import JwtHandler
 from features.identity.infrastructure.gateways.password_hasher import BcryptPasswordHasher
 from features.identity.infrastructure.gateways.totp import PyotpTotpService
 from features.identity.infrastructure.gateways.totp import SvgQrRenderer
 from features.identity.infrastructure.persistence.access_request_repository import SqlAccessRequestRepository
-from features.identity.infrastructure.persistence.custom_role_repository import SqlCustomRoleRepository
-from features.identity.infrastructure.persistence.user_membership_repository import SqlUserMembershipRepository
 from features.identity.infrastructure.persistence.user_repository import SqlUserRepository
-from features.organizations.container import _transactional_organization_service
-from features.organizations.infrastructure.persistence.organization_repository import SqlOrganizationRepository
 from shared.infrastructure.audit_db import get_audit_logger
 from shared.infrastructure.config import Settings
 from shared.infrastructure.config import get_settings
@@ -33,13 +30,7 @@ from shared.infrastructure.sql_unit_of_work import SqlUnitOfWork
 from shared.infrastructure.system_clock import SystemClock
 
 
-def get_settings_dependency() -> Settings:
-    return get_settings()
-
-
-def get_jwt_handler(
-    settings: Settings = Depends(get_settings_dependency),
-) -> JwtHandler:
+def get_jwt_handler(settings: Settings) -> JwtHandler:
     return _jwt_for_configuration(
         settings.jwt_secret_key, settings.jwt_algorithm, settings.jwt_expire_minutes, settings.redis_url,
     )
@@ -66,14 +57,19 @@ def get_password_hasher() -> IPasswordHasher:
     return BcryptPasswordHasher()
 
 
-def get_auth_service(
-    user_repo: SqlUserRepository = Depends(get_user_repository),
-    settings: Settings = Depends(get_settings_dependency),
-) -> IAuthService:
-    jwt_handler = get_jwt_handler(settings)
+def get_api_key_validator() -> ManageApiKeysUseCase:
+    return ManageApiKeysUseCase(
+        api_key_repository=get_api_key_repository(),
+        audit_logger=get_audit_logger(),
+        api_key_pepper=get_settings().api_key_pepper,
+    )
+
+
+def get_auth_service() -> IAuthService:
+    jwt_handler = get_jwt_handler(get_settings())
     password_hasher = get_password_hasher()
     return AuthService(
-        user_repository=user_repo,
+        user_repository=get_user_repository(),
         token_service=jwt_handler,
         password_hasher=password_hasher,
         audit_logger=get_audit_logger(),
@@ -87,7 +83,7 @@ def get_create_access_request() -> CreateAccessRequest:
     return CreateAccessRequest(
         requests=SqlAccessRequestRepository(unit_of_work.session),
         users=SqlUserRepository(unit_of_work.session),
-        organizations=_transactional_organization_service(unit_of_work),
+        organizations=transactional_organization_service(unit_of_work),
         password_hasher=get_password_hasher(),
         mailer=email_service,
         clock=SystemClock(),
@@ -95,25 +91,19 @@ def get_create_access_request() -> CreateAccessRequest:
     )
 
 
-def get_user_service(
-    user_repo: SqlUserRepository = Depends(get_user_repository),
-    org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
-    membership_repo: SqlUserMembershipRepository = Depends(get_user_membership_repository),
-) -> IUserService:
+def get_user_service() -> IUserService:
     password_hasher = get_password_hasher()
     return UserService(
-        user_repository=user_repo,
-        organization_repository=org_repo,
+        user_repository=get_user_repository(),
+        organization_repository=get_organization_repository(),
         password_hasher=password_hasher,
-        user_membership_repository=membership_repo,
+        user_membership_repository=get_user_membership_repository(),
         audit_logger=get_audit_logger(),
     )
 
 
-def get_custom_role_service(
-    role_repo: SqlCustomRoleRepository = Depends(get_custom_role_repository),
-) -> ICustomRoleService:
-    return CustomRoleService(custom_role_repository=role_repo, audit_logger=get_audit_logger())
+def get_custom_role_service() -> ICustomRoleService:
+    return CustomRoleService(custom_role_repository=get_custom_role_repository(), audit_logger=get_audit_logger())
 
 
 def get_activate_account() -> ActivateAccount:

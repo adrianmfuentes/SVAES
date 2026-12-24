@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from shared.infrastructure.config import settings
 from features.feedback.application.feedback import ListPublicFeedback, SubmitFeedback
-from features.feedback.container import get_list_public_feedback, get_submit_feedback
+from features.feedback.infrastructure.api.providers import get_list_public_feedback, get_submit_feedback
 from shared.infrastructure.api_errors import ERROR_INTERNO
 
 

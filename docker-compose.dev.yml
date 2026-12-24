@@ -149,7 +149,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: svaes-dev-celery
     restart: unless-stopped
-    command: celery -A shared.infrastructure.queue.celery_app worker --loglevel=warning
+    command: celery -A bootstrap.worker worker --loglevel=warning
     env_file:
       - .env.dev
     environment:
@@ -188,7 +188,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: svaes-dev-celery-beat
     restart: unless-stopped
-    command: celery -A shared.infrastructure.queue.celery_app beat --loglevel=warning
+    command: celery -A bootstrap.worker beat --loglevel=warning
     env_file:
       - .env.dev
     environment:

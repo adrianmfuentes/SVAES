@@ -6,14 +6,13 @@ from starlette.responses import Response
 from features.projects_releases.application.ports.i_release_service import IReleaseService
 from features.projects_releases.application.ports.i_artifact_service import IArtifactService
 from features.connectors.application.ports.i_connector_service import IConnectorService
-from bootstrap.dependencies import (
+from features.projects_releases.infrastructure.api.providers import (
     get_release_service,
     get_artifact_service,
     get_connector_service,
-    CurrentUser,
-    require_permission,
-    require_release_access,
 )
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import require_permission, require_release_access
 from shared.domain.enums import ArtifactType, Permission
 from shared.domain.exceptions import ValidationError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors

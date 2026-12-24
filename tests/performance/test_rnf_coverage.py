@@ -72,7 +72,7 @@ TARGET_HOST = os.getenv("PERF_API_BASE_URL", "http://localhost:8000")
 
 def _make_fake_current_user():
     """Return a CurrentUser with admin role for dependency override."""
-    from bootstrap.dependencies import CurrentUser
+    from shared.infrastructure.http.authentication import CurrentUser
     from shared.domain.enums import UserRole
 
     return CurrentUser(
@@ -210,7 +210,11 @@ def test_tc_per_rnf02_01_locust_web_load_20_users_class_defined():
 async def test_tc_per_rnf04_01_dashboard_1000_verifications_under_3s():
     """TC-PER-RNF04-01: /dashboard/metrics responde 200 en ≤3s con 1000 resultados (RNF-04)."""
     from main import app
-    from bootstrap.dependencies import get_current_user, get_release_repository, get_verification_result_repository
+    from features.reporting.infrastructure.api.providers import (
+        get_release_repository,
+        get_verification_result_repository,
+    )
+    from shared.infrastructure.http.authentication import get_current_user
     from shared.domain.enums import ReleaseStatus, VerdictType
     from httpx import AsyncClient, ASGITransport
 
@@ -261,7 +265,7 @@ async def test_tc_per_rnf04_01_dashboard_1000_verifications_under_3s():
 async def test_tc_per_rnf05_01_simple_api_queries_under_500ms():
     """TC-PER-RNF05-01: Consultas simples a API REST responden en <500ms (RNF-05)."""
     from main import app
-    from bootstrap.dependencies import get_current_user
+    from shared.infrastructure.http.authentication import get_current_user
     from httpx import AsyncClient, ASGITransport
 
     fake_user = _make_fake_current_user()
@@ -825,7 +829,8 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
 async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
     """TC-ORG-RNF38-01: Endpoints RGPD de exportación y borrado de datos son funcionales (RNF-38)."""
     from main import app
-    from bootstrap.dependencies import get_current_user, get_user_service
+    from features.identity.infrastructure.api.providers import get_user_service
+    from shared.infrastructure.http.authentication import get_current_user
     from httpx import AsyncClient, ASGITransport
 
     org_id = uuid4()
@@ -861,7 +866,7 @@ async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
     app.dependency_overrides[get_user_service] = lambda: mock_user_svc
 
     # Also override jwt handler to avoid Redis calls during account deletion
-    from bootstrap.dependencies import get_jwt_handler
+    from features.identity.infrastructure.api.providers import get_jwt_handler
     app.dependency_overrides[get_jwt_handler] = lambda: mock_jwt_handler
 
     try:

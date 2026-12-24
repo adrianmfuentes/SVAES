@@ -6,8 +6,8 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException
 
-from bootstrap.authentication import CurrentUser
-from bootstrap.authorization import (
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import (
     require_connector_access,
     require_permission,
     require_profile_access,

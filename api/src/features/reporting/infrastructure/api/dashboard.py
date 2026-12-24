@@ -5,7 +5,11 @@ from pydantic import BaseModel
 from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
 from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
 from features.reporting.application.use_cases.get_dashboard_metrics import GetDashboardMetricsUseCase
-from bootstrap.dependencies import get_current_user, CurrentUser, get_release_repository, get_verification_result_repository
+from features.reporting.infrastructure.api.providers import (
+    get_release_repository,
+    get_verification_result_repository,
+)
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.domain.enums import UserRole
 from shared.infrastructure.api_errors import ERROR_INTERNO
 

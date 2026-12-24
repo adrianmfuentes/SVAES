@@ -3,7 +3,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from features.identity.application.ports.i_custom_role_service import ICustomRoleService
-from bootstrap.dependencies import get_custom_role_service, get_current_user, CurrentUser, require_permission, require_custom_role_access, require_org_access
+from features.identity.infrastructure.api.providers import get_custom_role_service
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import (
+    require_permission,
+    require_custom_role_access,
+    require_org_access,
+)
 from shared.domain.enums import Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError, DuplicateEntityError
 from shared.infrastructure.api_errors import handle_internal_errors

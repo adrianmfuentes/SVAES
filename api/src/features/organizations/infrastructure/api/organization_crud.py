@@ -1,16 +1,18 @@
 from features.organizations.application.use_cases.create_organization import CreateOrganization
-from bootstrap.dependencies import get_create_organization
+from features.organizations.infrastructure.api.providers import (
+    get_create_organization,
+    get_organization_service,
+)
+from shared.infrastructure.http.authentication import (
+    get_current_user_or_api_key,
+    get_current_user_api_key_only,
+    CurrentUser,
+)
 from uuid import UUID
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from features.organizations.application.ports.i_organization_service import IOrganizationService
-from bootstrap.dependencies import (
-    get_organization_service,
-    get_current_user_or_api_key,
-    get_current_user_api_key_only,
-    CurrentUser,
-)
 from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import UserRole
 from shared.domain.exceptions import ValidationError, DuplicateEntityError

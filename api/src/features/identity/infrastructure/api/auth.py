@@ -7,13 +7,19 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from features.identity.application.ports.i_auth_service import IAuthService
 from features.identity.application.ports.i_user_service import IUserService
-from bootstrap.dependencies import get_auth_service, get_user_service, get_current_user, CurrentUser
-from bootstrap.dependencies import get_settings_dependency
+from features.identity.infrastructure.api.providers import (
+    get_auth_service,
+    get_user_service,
+    get_activate_account,
+    get_password_reset_request,
+    get_reset_password,
+)
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.providers import get_settings_dependency
 from shared.infrastructure.config import Settings
 from features.identity.application.use_cases.account_recovery import (
     AccountTokenExpired, ActivateAccount, RequestPasswordReset, ResetPassword,
 )
-from features.identity.container import get_activate_account, get_password_reset_request, get_reset_password
 from shared.infrastructure.rate_limit import rate_limit_auth
 from shared.domain.exceptions import ValidationError, DuplicateEntityError
 from shared.domain.enums import UserRole

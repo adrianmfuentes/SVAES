@@ -10,8 +10,12 @@ from features.identity.application.ports.i_access_request_repository import IAcc
 from shared.domain.enums import AccessRequestStatus, UserRole
 from features.identity.domain.access_request import AccessRequest
 from features.identity.application.use_cases.create_access_request import AccessRequestAlreadyExists, CreateAccessRequest
-from features.identity.container import get_access_request_repository
-from bootstrap.dependencies import get_current_user, CurrentUser, require_role, get_create_access_request
+from features.identity.infrastructure.api.providers import (
+    get_access_request_repository,
+    get_create_access_request,
+)
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import require_role
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
 
 router = APIRouter(tags=["Access Requests"])

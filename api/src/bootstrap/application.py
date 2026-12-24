@@ -34,9 +34,10 @@ from bootstrap.routers import (
 )
 from shared.infrastructure.config import Settings, get_settings
 from shared.infrastructure.logger import _configure_root_logger, get_logger
-from features.identity.container import close_jwt_handler, get_jwt_handler
+from bootstrap.containers.identity import close_jwt_handler, get_jwt_handler
 from bootstrap.seed import seed_admin_user, seed_system_profile
 from bootstrap.seed_demo import seed_demo_data
+from bootstrap.wiring import register_providers
 
 from shared.domain.exceptions import (
     EntityNotFoundError,
@@ -91,6 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.limiter = limiter
     app.state.api_key_limiter = api_key_limiter
+    register_providers(app)
 
 
     def _rate_limit_exceeded_handler_wrapper(request: Request, exc: Exception):

@@ -3,10 +3,9 @@ from typing import Optional, Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from features.organizations.application.ports.i_organization_service import IOrganizationService
-from bootstrap.dependencies import (
-    get_organization_service,
-    get_current_user,
-    CurrentUser,
+from features.organizations.infrastructure.api.providers import get_organization_service
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import (
     ProjectAccess,
     require_permission,
     require_project_access,

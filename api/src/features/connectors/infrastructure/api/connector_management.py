@@ -3,9 +3,9 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from features.connectors.application.ports.i_connector_service import IConnectorService
-from bootstrap.dependencies import (
-    get_connector_service,
-    CurrentUser,
+from features.connectors.infrastructure.api.providers import get_connector_service
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import (
     require_org_access,
     require_permission,
     require_connector_access,

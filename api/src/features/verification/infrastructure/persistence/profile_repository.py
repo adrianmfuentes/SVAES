@@ -7,8 +7,8 @@ from features.verification.application.ports.i_profile_repository import IProfil
 from features.verification.domain.verification_profile import VerificationProfile
 from features.verification.domain.verification_rule import VerificationRule
 from shared.domain.enums import SeverityType
-from features.verification.infrastructure.persistence.profile_model import VerificationProfileModel
-from features.verification.infrastructure.persistence.rule_model import VerificationRuleModel
+from shared.infrastructure.database.models.profile_model import VerificationProfileModel
+from shared.infrastructure.database.models.rule_model import VerificationRuleModel
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 
 

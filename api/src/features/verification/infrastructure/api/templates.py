@@ -3,7 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated, Optional
 from features.verification.application.ports.i_template_service import ITemplateService
-from bootstrap.dependencies import get_current_user, CurrentUser, require_permission, require_role, get_template_service
+from features.verification.infrastructure.api.providers import get_template_service
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import require_permission, require_role
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError
 from shared.infrastructure.api_errors import ERROR_INTERNO, ERROR_PLANTILLA_NO_ENCONTRADA, ERROR_SIN_ACCESO_PLANTILLA

@@ -7,7 +7,8 @@ from features.identity.application.ports.i_api_key_repository import IAPIKeyRepo
 from features.identity.application.use_cases.manage_api_keys import ManageApiKeysUseCase
 from shared.infrastructure.audit_db import get_audit_logger
 from shared.infrastructure.config import get_settings
-from bootstrap.dependencies import get_current_user, CurrentUser, get_api_key_repository, get_user_repository
+from features.identity.infrastructure.api.providers import get_api_key_repository, get_user_repository
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from features.identity.application.ports.i_user_repository import IUserRepository
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors

@@ -6,10 +6,6 @@ celery_app = Celery(
     "svaes",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=[
-        "features.verification.infrastructure.workers.verification_worker",
-        "features.verification.infrastructure.workers.scheduler_worker",
-    ],
 )
 
 celery_app.conf.update(

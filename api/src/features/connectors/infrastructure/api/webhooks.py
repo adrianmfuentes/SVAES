@@ -2,7 +2,7 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from features.connectors.application.use_cases.handle_incoming_webhook import HandleIncomingWebhookUseCase
-from bootstrap.dependencies import get_webhook_use_case
+from features.connectors.infrastructure.api.providers import get_webhook_use_case
 from shared.infrastructure.rate_limit import rate_limit_auth
 from shared.domain.exceptions import EntityNotFoundError, InvalidWebhookSignatureError, ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
