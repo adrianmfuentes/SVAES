@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 from features.identity.application.use_cases.delete_user_account import DeleteUserAccount
 from features.identity.application.ports.i_user_service import IUserService
 from features.identity.application.ports.i_user_repository import IUserRepository
-from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
+from features.identity.application.ports.i_organization_directory import IOrganizationDirectory
 from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
 from features.identity.application.ports.i_password_hasher import IPasswordHasher
 from features.identity.domain.user import User, UserMembership
@@ -22,7 +22,7 @@ class UserService(IUserService):
     def __init__(
         self,
         user_repository: IUserRepository,
-        organization_repository: IOrganizationRepository,
+        organization_repository: IOrganizationDirectory,
         password_hasher: IPasswordHasher,
         user_membership_repository: Optional[IUserMembershipRepository] = None,
         *,

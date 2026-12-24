@@ -3,7 +3,7 @@ import logging
 from datetime import timedelta
 from uuid import uuid4
 
-from features.organizations.application.ports.i_organization_service import IOrganizationService
+from features.identity.application.ports.i_organization_provisioner import IOrganizationProvisioner
 from features.identity.application.ports.i_access_request_repository import IAccessRequestRepository
 from features.identity.application.ports.i_password_hasher import IPasswordHasher
 from features.identity.application.ports.i_user_repository import IUserRepository
@@ -28,7 +28,7 @@ class CreateAccessRequest:
         self,
         requests: IAccessRequestRepository,
         users: IUserRepository,
-        organizations: IOrganizationService,
+        organizations: IOrganizationProvisioner,
         password_hasher: IPasswordHasher,
         mailer: IMailer,
         clock: IClock,

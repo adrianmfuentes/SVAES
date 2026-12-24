@@ -1,15 +1,10 @@
 import logging
 from typing import List, Optional, Tuple
-from uuid import UUID, uuid4
+from uuid import UUID
 from features.organizations.application.ports.i_organization_service import IOrganizationService
 from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
-from features.projects_releases.application.ports.i_project_repository import IProjectRepository
-from features.identity.application.ports.i_user_repository import IUserRepository
-from features.verification.application.ports.i_profile_repository import IProfileRepository
-from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
+from features.organizations.application.ports.i_organization_members import IOrganizationMembers, Member
 from features.organizations.domain.organization import Organization
-from features.projects_releases.domain.project import Project
-from features.identity.domain.user import User, UserMembership
 from shared.domain.enums import UserRole
 from shared.domain.exceptions import DuplicateEntityError, EntityNotFoundError, ValidationError
 from shared.application.i_audit_logger import IAuditLogger
@@ -22,18 +17,12 @@ class OrganizationService(IOrganizationService):
     def __init__(
         self,
         organization_repository: IOrganizationRepository,
-        project_repository: IProjectRepository,
-        user_repository: Optional[IUserRepository] = None,
-        profile_repository: Optional[IProfileRepository] = None,
-        user_membership_repository: Optional[IUserMembershipRepository] = None,
+        members: Optional[IOrganizationMembers] = None,
         *,
         audit_logger: IAuditLogger,
     ) -> None:
         self._org_repo = organization_repository
-        self._project_repo = project_repository
-        self._user_repo = user_repository
-        self._profile_repo = profile_repository
-        self._membership_repo = user_membership_repository
+        self._members = members
         self._audit_logger = audit_logger
 
 
@@ -48,22 +37,16 @@ class OrganizationService(IOrganizationService):
             raise DuplicateEntityError(f"Ya existe una organización con slug: {slug}")
 
         owner = None
-        if owner_id and self._user_repo:
-            owner = await self._user_repo.get_by_id(owner_id)
+        if owner_id and self._members:
+            owner = await self._members.get_by_id(owner_id)
             if owner and owner.role == UserRole.U3:
                 raise ValidationError("El administrador global no puede ser propietario de una organización.")
 
         org = Organization(name=name, slug=slug, owner_id=owner_id)
         created_org = await self._org_repo.create(org)
 
-        if owner_id and self._user_repo and owner:
-            owner.organization_id = created_org.id
-            await self._user_repo.update(owner)
-            if self._membership_repo:
-                await self._membership_repo.create(UserMembership(
-                    id=uuid4(), user_id=owner_id, organization_id=created_org.id, role=owner.role,
-                ))
-
+        if owner:
+            await self._members.join(owner_id, created_org.id)
         return created_org
 
 
@@ -78,119 +61,6 @@ class OrganizationService(IOrganizationService):
         active_only: bool = True,
     ) -> List[Organization]:
         return await self._org_repo.list_all(active_only=active_only, skip=skip, limit=limit)
-
-
-    async def create_project(
-        self,
-        organization_id: UUID,
-        name: str,
-        description: str,
-        profile_id: UUID,
-    ) -> Project:
-        org = await self._org_repo.get_by_id(organization_id)
-        if not org:
-            raise EntityNotFoundError(f"Organización no encontrada: {organization_id}")
-
-        project = Project(
-            organization_id=organization_id,
-            name=name,
-            description=description,
-            profile_id=profile_id,
-        )
-        return await self._project_repo.create(project)
-
-
-    async def list_projects(
-        self,
-        organization_id: UUID,
-        skip: int = 0,
-        limit: int = 50,
-    ) -> List[Project]:
-        return await self._project_repo.list_by_organization(organization_id, skip=skip, limit=limit)
-
-
-    async def get_project(self, project_id: UUID) -> Optional[Project]:
-        return await self._project_repo.get_by_id(project_id)
-
-
-    async def update_project(
-        self,
-        project_id: UUID,
-        name: Optional[str] = None,
-        description: Optional[str] = None,
-        profile_id: Optional[UUID] = None,
-    ) -> Project:
-        project = await self._project_repo.get_by_id(project_id)
-        if not project:
-            raise EntityNotFoundError(f"Proyecto no encontrado: {project_id}")
-
-        if profile_id is not None and self._profile_repo:
-            profile = await self._profile_repo.get_by_id(profile_id)
-            if not profile:
-                raise ValidationError("El perfil de verificación indicado no existe.")
-
-        if name is not None:
-            project.name = name
-        if description is not None:
-            project.description = description
-        if profile_id is not None:
-            project.profile_id = profile_id
-
-        updated = await self._project_repo.update(project)
-
-        self._audit_logger.log(AuditEntry(
-            event=AuditEvent.PROJECT_UPDATED,
-            user_id=project.organization_id,
-            organization_id=project.organization_id,
-            resource_type="project",
-            resource_id=project_id,
-            details={"name": updated.name},
-        ))
-        _log.info("Project updated: id=%s org=%s", project_id, project.organization_id)
-
-        return updated
-
-
-    async def archive_project(self, project_id: UUID) -> Project:
-        project = await self._project_repo.get_by_id(project_id)
-        if not project:
-            raise EntityNotFoundError(f"Proyecto no encontrado: {project_id}")
-
-        project.is_archived = True
-        updated = await self._project_repo.update(project)
-
-        self._audit_logger.log(AuditEntry(
-            event=AuditEvent.PROJECT_ARCHIVED,
-            user_id=project.organization_id,
-            organization_id=project.organization_id,
-            resource_type="project",
-            resource_id=project_id,
-            details={"name": project.name},
-        ))
-        _log.info("Project archived: id=%s org=%s", project_id, project.organization_id)
-
-        return updated
-
-
-    async def unarchive_project(self, project_id: UUID) -> Project:
-        project = await self._project_repo.get_by_id(project_id)
-        if not project:
-            raise EntityNotFoundError(f"Proyecto no encontrado: {project_id}")
-
-        project.is_archived = False
-        updated = await self._project_repo.update(project)
-
-        self._audit_logger.log(AuditEntry(
-            event=AuditEvent.PROJECT_UNARCHIVED,
-            user_id=project.organization_id,
-            organization_id=project.organization_id,
-            resource_type="project",
-            resource_id=project_id,
-            details={"name": project.name},
-        ))
-        _log.info("Project unarchived: id=%s org=%s", project_id, project.organization_id)
-
-        return updated
 
 
     async def transfer_ownership(
@@ -209,9 +79,9 @@ class OrganizationService(IOrganizationService):
         org.owner_id = new_owner_id
         updated = await self._org_repo.update(org)
 
-        if self._user_repo:
+        if self._members:
             await self._demote_previous_owner(old_owner_user, old_owner_id, organization_id)
-            await self._promote_new_owner(new_owner_user, new_owner_id, organization_id)  # type: ignore[arg-type]
+            await self._members.promote_to_manager(new_owner_id, organization_id)
 
         self._audit_logger.log(AuditEntry(
             event=AuditEvent.ORG_OWNERSHIP_TRANSFERRED,
@@ -229,76 +99,28 @@ class OrganizationService(IOrganizationService):
         self,
         new_owner_id: UUID,
         old_owner_id: Optional[UUID],
-    ) -> Tuple[Optional[User], Optional[User]]:
-        if not self._user_repo:
+    ) -> Tuple[Optional[Member], Optional[Member]]:
+        if not self._members:
             return None, None
 
-        new_owner_user = await self._user_repo.get_by_id(new_owner_id)
+        new_owner_user = await self._members.get_by_id(new_owner_id)
         if not new_owner_user:
             raise EntityNotFoundError(f"Usuario no encontrado: {new_owner_id}")
         if new_owner_user.role == UserRole.U3:
             raise ValidationError("El administrador global no puede ser propietario de una organización.")
 
-        old_owner_user = await self._user_repo.get_by_id(old_owner_id) if old_owner_id else None
+        old_owner_user = await self._members.get_by_id(old_owner_id) if old_owner_id else None
         return old_owner_user, new_owner_user
 
     async def _demote_previous_owner(
         self,
-        old_owner_user: Optional[User],
+        old_owner_user: Optional[Member],
         old_owner_id: Optional[UUID],
         organization_id: UUID,
     ) -> None:
-        if not old_owner_user or old_owner_user.role != UserRole.U4 or not self._user_repo:
+        if not old_owner_user or old_owner_user.role != UserRole.U4 or not old_owner_id:
             return
-
-        old_owner_user.role = UserRole.U2
-        await self._user_repo.update(old_owner_user)
-
-        if not self._membership_repo or not old_owner_id:
-            return
-        if await self._membership_repo.get(old_owner_id, organization_id):
-            await self._membership_repo.update_role(old_owner_id, organization_id, UserRole.U2)
-
-    async def _promote_new_owner(
-        self,
-        new_owner_user: User,
-        new_owner_id: UUID,
-        organization_id: UUID,
-    ) -> None:
-        if not self._user_repo:
-            return
-        new_owner_user.role = UserRole.U4
-        await self._user_repo.update(new_owner_user)
-
-        if not self._membership_repo:
-            return
-        if await self._membership_repo.get(new_owner_id, organization_id):
-            await self._membership_repo.update_role(new_owner_id, organization_id, UserRole.U4)
-        else:
-            await self._membership_repo.create(UserMembership(
-                id=uuid4(), user_id=new_owner_id, organization_id=organization_id, role=UserRole.U4,
-            ))
-
-    async def list_accessible_projects(
-        self,
-        user_id: UUID,
-        skip: int = 0,
-        limit: int = 50,
-    ) -> List[Project]:
-        if self._user_repo:
-            user = await self._user_repo.get_by_id(user_id)
-            if user and user.role == UserRole.U3:
-                orgs = await self._org_repo.list_all(active_only=True, skip=0, limit=1000)
-                projects: List[Project] = []
-                for org in orgs:
-                    org_projects = await self._project_repo.list_by_organization(org.id, skip=0, limit=1000)
-                    projects.extend(org_projects)
-                return projects[skip : skip + limit]
-            if user and user.organization_id:
-                return await self._project_repo.list_by_organization(
-                    user.organization_id, skip=skip, limit=limit
-                )
-        return []
+        await self._members.demote_to_operator(old_owner_id, organization_id)
 
     async def restore_organization(self, organization_id: UUID) -> Organization:
         org = await self._org_repo.get_by_id(organization_id)

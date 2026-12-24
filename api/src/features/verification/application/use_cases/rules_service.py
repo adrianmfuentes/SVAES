@@ -1,6 +1,6 @@
 import logging
 from typing import Dict, Any
-from features.admin.application.ports.i_rules_service import IRulesService
+from features.verification.application.ports.i_rules_service import IRulesService
 from features.verification.application.ports.i_verification_rule_repository import IVerificationRuleRepository
 
 _log = logging.getLogger(__name__)

@@ -5,8 +5,7 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
-from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
-from features.connectors.application.ports.i_connector_repository import IConnectorRepository
+from features.verification.application.ports.i_connector_gateway import IArtifactFetchers, IConnectorDirectory
 from shared.application.i_credential_encryptor import ICredentialEncryptor
 from features.verification.application.pseudonymizer import pseudonymize
 
@@ -15,10 +14,10 @@ _wlog = logging.getLogger(__name__)
 
 
 async def fetch_artifacts(
-    connector_repo: IConnectorRepository,
+    connector_repo: IConnectorDirectory,
     credential_encryptor: ICredentialEncryptor,
     artifacts: list,
-    connector_registry: IConnectorRegistry,
+    connector_registry: IArtifactFetchers,
     report_progress: Callable[[int, int, str], None],
     total_stages: int,
 ) -> tuple[list, list]:
@@ -78,7 +77,7 @@ async def fetch_artifacts(
 
 
 async def _add_connector_name(
-    connector_repo: IConnectorRepository,
+    connector_repo: IConnectorDirectory,
     connector_names: dict[uuid.UUID, str],
     seen: set[uuid.UUID],
     connector_instance_id: uuid.UUID,
@@ -91,7 +90,7 @@ async def _add_connector_name(
 
 
 async def build_connector_names(
-    connector_repo: IConnectorRepository, profile: Any, release_artifacts: list | None = None,
+    connector_repo: IConnectorDirectory, profile: Any, release_artifacts: list | None = None,
 ) -> dict:
     connector_names: dict[uuid.UUID, str] = {}
     seen: set[uuid.UUID] = set()
@@ -107,7 +106,7 @@ async def build_connector_names(
 
 
 async def build_artifact_type_connector_map(
-    connector_repo: IConnectorRepository, release_artifacts: list,
+    connector_repo: IConnectorDirectory, release_artifacts: list,
 ) -> dict[str, str]:
     artifact_type_to_connector: dict[str, str] = {}
     connector_cache: dict[uuid.UUID, str] = {}
@@ -127,7 +126,7 @@ async def build_artifact_type_connector_map(
 
 
 async def build_connector_type_map(
-    connector_repo: IConnectorRepository, release_artifacts: list,
+    connector_repo: IConnectorDirectory, release_artifacts: list,
 ) -> dict[str, str]:
     connector_type_to_name: dict[str, str] = {}
     connector_cache: dict[uuid.UUID, Any] = {}

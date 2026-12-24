@@ -3,13 +3,15 @@ import json
 from typing import Mapping, Optional
 from uuid import UUID
 
-from features.projects_releases.application.ports.i_artifact_service import IArtifactService
-from features.projects_releases.application.ports.i_release_service import IReleaseService
-from features.verification.application.ports.i_verification_service import IVerificationService
 from shared.application.i_credential_encryptor import ICredentialEncryptor
 from features.connectors.application.ports.i_connector_repository import IConnectorRepository
-from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
-from features.projects_releases.application.ports.i_project_repository import IProjectRepository
+from features.connectors.application.ports.i_webhook_collaborators import (
+    IArtifactImporter,
+    IReleaseCreator,
+    IVerificationLauncher,
+    IWebhookOrganizations,
+    IWebhookProjects,
+)
 from features.connectors.application.use_cases.webhook_payload_parser import (
     event_header_name,
     parse_tag_push_event,
@@ -34,11 +36,11 @@ class HandleIncomingWebhookUseCase:
     def __init__(
         self,
         connector_repository: IConnectorRepository,
-        project_repository: IProjectRepository,
-        organization_repository: IOrganizationRepository,
-        release_service: IReleaseService,
-        artifact_service: IArtifactService,
-        verification_service: IVerificationService,
+        project_repository: IWebhookProjects,
+        organization_repository: IWebhookOrganizations,
+        release_service: IReleaseCreator,
+        artifact_service: IArtifactImporter,
+        verification_service: IVerificationLauncher,
         *,
         credential_encryptor: ICredentialEncryptor,
     ) -> None:

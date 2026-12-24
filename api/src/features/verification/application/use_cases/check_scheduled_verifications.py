@@ -5,7 +5,7 @@ from uuid import UUID
 
 from features.verification.application.ports.i_verification_service import IVerificationService
 from features.verification.application.ports.i_profile_repository import IProfileRepository
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
+from features.verification.application.ports.i_release_gateway import IReleaseGateway
 from features.verification.domain.verification_profile import VerificationProfile
 from shared.domain.enums import ReleaseStatus
 from shared.domain.exceptions import ValidationError
@@ -20,7 +20,7 @@ _SYSTEM_ACTOR = UUID(int=0)
 
 class CheckScheduledVerifications:
     def __init__(
-        self, *, profiles: IProfileRepository, releases: IReleaseRepository,
+        self, *, profiles: IProfileRepository, releases: IReleaseGateway,
         verifications: IVerificationService, clock: IClock,
         is_due: Callable[[VerificationProfile, datetime], bool],
     ) -> None:

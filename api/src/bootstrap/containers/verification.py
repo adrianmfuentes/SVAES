@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+from bootstrap.adapters.verification import (
+    TeamNotifications,
+    VerifiableReleases,
+    VerificationConnectors,
+    VerificationRecipients,
+)
 from bootstrap.repositories import (
     get_connector_registry,
     get_connector_repository,
@@ -16,11 +22,13 @@ from croniter import croniter
 from features.notifications.infrastructure.gateways.outbound_webhook_sender import OUTBOUND_CHANNEL_TYPES, send_outbound_notification
 from features.projects_releases.infrastructure.persistence.release_repository import SqlReleaseRepository
 from features.verification.application.ports.i_profile_service import IProfileService
+from features.verification.application.ports.i_rules_service import IRulesService
 from features.verification.application.ports.i_task_service import ITaskService
 from features.verification.application.ports.i_template_service import ITemplateService
 from features.verification.application.ports.i_verification_service import IVerificationService
 from features.verification.application.use_cases.notify_result import NotifyResult
 from features.verification.application.use_cases.profile_service import ProfileService
+from features.verification.application.use_cases.rules_service import RulesService
 from features.verification.application.use_cases.run_verification import RunVerification
 from features.verification.application.use_cases.task_service import TaskService
 from features.verification.application.use_cases.template_service import TemplateService
@@ -36,11 +44,11 @@ from shared.infrastructure.system_clock import SystemClock
 
 def get_verification_service() -> IVerificationService:
     return VerificationService(
-        release_repository=get_release_repository(),
+        release_repository=VerifiableReleases(get_release_repository()),
         verification_repository=get_verification_result_repository(),
         task_queue=get_task_queue(),
         connector_registry=get_connector_registry(),
-        connector_repository=get_connector_repository(),
+        connector_repository=VerificationConnectors(get_connector_repository()),
         credential_encryptor=create_credential_encryptor(),
         audit_logger=get_audit_logger(),
     )
@@ -74,21 +82,25 @@ def get_template_service() -> ITemplateService:
 def get_run_verification() -> RunVerification:
     settings = get_settings()
     notify = NotifyResult(
-        users=get_user_repository(),
-        notifications=get_notification_repository(),
+        users=VerificationRecipients(get_user_repository()),
+        notifications=TeamNotifications(get_notification_repository()),
         send=send_outbound_notification,
         mailer=email_service,
         outbound_channels=OUTBOUND_CHANNEL_TYPES,
         app_base_url=settings.app_base_url,
     )
     return RunVerification(
-        releases=get_release_repository(),
-        outcomes=SqlVerificationOutcomeStore(SqlReleaseRepository),
+        releases=VerifiableReleases(get_release_repository()),
+        outcomes=SqlVerificationOutcomeStore(lambda session: VerifiableReleases(SqlReleaseRepository(session))),
         profiles=get_profile_repository(),
-        connectors=get_connector_repository(),
+        connectors=VerificationConnectors(get_connector_repository()),
         registry=get_connector_registry(),
         encryptor=create_credential_encryptor(),
         engine=HttpRuleEngineClient(settings.engine_url, settings.engine_api_key),
         clock=SystemClock(),
         notify=notify.execute,
     )
+
+
+def get_rules_service() -> IRulesService:
+    return RulesService(rule_repository=get_rule_repository())

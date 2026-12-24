@@ -2,8 +2,7 @@ from typing import Annotated, Any, List
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import BaseModel
-from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
+from features.reporting.application.ports.i_report_sources import IReleaseSource, IResultSource
 from features.reporting.application.use_cases.get_dashboard_metrics import GetDashboardMetricsUseCase
 from features.reporting.infrastructure.api.providers import (
     get_release_repository,
@@ -29,8 +28,8 @@ class DashboardMetricsResponse(BaseModel):
 @router.get("/api/v1/dashboard/metrics")
 async def get_dashboard_metrics(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    release_repo: Annotated[IReleaseRepository, Depends(get_release_repository)],
-    verification_repo: Annotated[IVerificationResultRepository, Depends(get_verification_result_repository)],
+    release_repo: Annotated[IReleaseSource, Depends(get_release_repository)],
+    verification_repo: Annotated[IResultSource, Depends(get_verification_result_repository)],
     org_id: Annotated[UUID | None, Query(description="Filter by organization ID")] = None,
 ):
     """Endpoint para obtener métricas del dashboard.

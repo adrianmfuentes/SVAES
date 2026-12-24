@@ -4,11 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from features.identity.application.ports.i_user_service import IUserService
-from features.organizations.application.ports.i_organization_service import IOrganizationService
+from features.identity.application.ports.i_organization_directory import IOrganizationDirectory
 from features.identity.application.ports.i_token_service import ITokenService
 from features.identity.infrastructure.api.providers import (
     get_user_service,
-    get_organization_service,
+    get_organization_directory,
     get_jwt_handler,
 )
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
@@ -196,7 +196,7 @@ async def export_user_data(
 async def list_my_organizations(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     service: Annotated[IUserService, Depends(get_user_service)],
-    org_service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    organizations: Annotated[IOrganizationDirectory, Depends(get_organization_directory)],
 ):
     """Lista todas las organizaciones a las que pertenece el usuario autenticado, con su rol en cada una.
 
@@ -209,7 +209,7 @@ async def list_my_organizations(
     memberships = await service.list_user_organizations(current_user.user_id)
     result = []
     for membership in memberships:
-        org = await org_service.get_organization(membership.organization_id)
+        org = await organizations.get_by_id(membership.organization_id)
         if not org:
             continue
         result.append({

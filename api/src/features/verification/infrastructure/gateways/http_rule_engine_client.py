@@ -3,7 +3,7 @@ from typing import Any
 import httpx
 
 from features.verification.application.ports.i_verification_engine import IVerificationEngine
-from features.projects_releases.domain.release import Release
+from features.verification.application.ports.i_release_gateway import VerifiableRelease
 from features.verification.domain.verification_profile import VerificationProfile
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import VerdictType, rule_severity_to_string, severity_to_rule_severity
@@ -23,7 +23,7 @@ class HttpRuleEngineClient(IVerificationEngine):
         self._api_key = api_key
 
     async def execute_verification(
-        self, release: Release, profile: VerificationProfile, artifacts_data: list[dict[str, Any]],
+        self, release: VerifiableRelease, profile: VerificationProfile, artifacts_data: list[dict[str, Any]],
         fetch_errors: list[dict[str, Any]] | None = None,
         unavailable_rule_ids: set[str] | None = None,
     ) -> VerificationResult:

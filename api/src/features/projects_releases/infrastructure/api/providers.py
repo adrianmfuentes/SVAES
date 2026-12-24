@@ -2,6 +2,8 @@
 from fastapi import Request
 
 from features.projects_releases.application.ports.i_artifact_service import IArtifactService
+from features.projects_releases.application.ports.i_connector_gateway import IArtifactRefVerifier
+from features.projects_releases.application.ports.i_project_service import IProjectService
 from features.projects_releases.application.ports.i_release_service import IReleaseService
 
 
@@ -13,13 +15,9 @@ def get_artifact_service(request: Request) -> IArtifactService:
     return request.app.state.artifact_service()
 
 
-def get_connector_service(request: Request):
-    return request.app.state.connector_service()
+def get_artifact_ref_verifier(request: Request) -> IArtifactRefVerifier:
+    return request.app.state.artifact_ref_verifier()
 
 
-def get_verification_service(request: Request):
-    return request.app.state.verification_service()
-
-
-def get_export_service(request: Request):
-    return request.app.state.export_service()
+def get_project_service(request: Request) -> IProjectService:
+    return request.app.state.project_service()

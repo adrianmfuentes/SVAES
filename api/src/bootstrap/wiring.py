@@ -7,7 +7,6 @@ from fastapi import FastAPI
 
 from bootstrap import repositories
 from bootstrap.containers import (
-    admin,
     audit,
     connectors,
     feedback,
@@ -36,6 +35,7 @@ _FACTORIES = {
     "access_request_repository": identity.get_access_request_repository,
     "activate_account": identity.get_activate_account,
     "api_key_validator": identity.get_api_key_validator,
+    "artifact_ref_verifier": connectors.get_connector_service,
     "artifact_service": projects_releases.get_artifact_service,
     "auth_service": identity.get_auth_service,
     "connector_service": connectors.get_connector_service,
@@ -47,17 +47,23 @@ _FACTORIES = {
     "list_audit_logs": audit.get_list_audit_logs,
     "list_public_feedback": feedback.get_list_public_feedback,
     "notification_service": notifications.get_notification_service,
+    "notification_user_repository": notifications.get_user_directory,
     "organization_service": organizations.get_organization_service,
+    "organization_directory": identity.get_organization_directory,
     "password_reset_request": identity.get_password_reset_request,
     "profile_service": verification.get_profile_service,
+    "project_service": projects_releases.get_project_service,
     "release_service": projects_releases.get_release_service,
+    "reporting_release_repository": reporting.get_release_source,
+    "reporting_result_repository": reporting.get_result_source,
     "reset_password": identity.get_reset_password,
-    "rules_service": admin.get_rules_service,
+    "rules_service": verification.get_rules_service,
     "submit_feedback": feedback.get_submit_feedback,
     "task_service": verification.get_task_service,
     "template_service": verification.get_template_service,
     "user_service": identity.get_user_service,
     "verification_service": verification.get_verification_service,
+    "verification_result_lookup": verification.get_verification_service,
     "webhook_use_case": connectors.get_webhook_use_case,
 }
 

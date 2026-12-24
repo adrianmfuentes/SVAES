@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from features.projects_releases.application.ports.i_release_service import IReleaseService
 from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
 from features.projects_releases.application.ports.i_project_repository import IProjectRepository
-from features.verification.application.ports.i_profile_repository import IProfileRepository
+from features.projects_releases.application.ports.i_project_directories import IProfileCatalog
 from features.projects_releases.domain.release import FROZEN_STATUSES, VERDICT_STATUSES, Release
 from features.projects_releases.domain.artifact import Artifact
 from shared.domain.enums import ReleaseStatus
@@ -20,7 +20,7 @@ class CreateReleaseUseCase(IReleaseService):
         self,
         release_repository: IReleaseRepository,
         project_repository: IProjectRepository,
-        profile_repository: IProfileRepository,
+        profile_repository: IProfileCatalog,
         *,
         audit_logger: IAuditLogger,
     ):

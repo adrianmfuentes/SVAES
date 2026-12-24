@@ -164,8 +164,8 @@ class TestServiceFactories:
 
     def test_get_rules_service(self):
         """Cover get_rules_service → returns RulesService"""
-        from bootstrap.containers.admin import get_rules_service
-        from features.admin.application.use_cases.rules_service import RulesService
+        from bootstrap.containers.verification import get_rules_service
+        from features.verification.application.use_cases.rules_service import RulesService
         svc = get_rules_service()
         assert isinstance(svc, RulesService)
 

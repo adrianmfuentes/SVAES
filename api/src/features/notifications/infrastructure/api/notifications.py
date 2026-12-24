@@ -10,7 +10,7 @@ from shared.infrastructure.http.authorization import (
     require_role,
     require_notification_channel_access,
 )
-from features.identity.application.ports.i_user_repository import IUserRepository
+from features.notifications.application.ports.i_user_directory import IUserDirectory
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
@@ -110,7 +110,7 @@ async def test_notification_channel(
 async def list_notification_channels(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     service: Annotated[INotificationService, Depends(get_notification_service)],
-    user_repo: Annotated[IUserRepository, Depends(get_user_repository)],
+    user_repo: Annotated[IUserDirectory, Depends(get_user_repository)],
 ):
     """Lista los canales de notificación disponibles y su configuración.
 
@@ -141,7 +141,7 @@ async def configure_notification_channel(
     payload: NotificationChannelConfig,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     service: Annotated[INotificationService, Depends(get_notification_service)],
-    user_repo: Annotated[IUserRepository, Depends(get_user_repository)],
+    user_repo: Annotated[IUserDirectory, Depends(get_user_repository)],
 ):
     """Configura un nuevo canal de notificación para la organización.
 

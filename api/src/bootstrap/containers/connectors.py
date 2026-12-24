@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from bootstrap.adapters.connectors import WebhookOrganizations, WebhookProjects
 from bootstrap.containers.projects_releases import get_artifact_service, get_release_service
 from bootstrap.containers.verification import get_verification_service
 from bootstrap.repositories import get_connector_registry, get_connector_repository, get_organization_repository, get_project_repository
@@ -14,8 +15,8 @@ from shared.infrastructure.fernet_encryptor import create_credential_encryptor
 def get_webhook_use_case() -> HandleIncomingWebhookUseCase:
     return HandleIncomingWebhookUseCase(
         connector_repository=get_connector_repository(),
-        project_repository=get_project_repository(),
-        organization_repository=get_organization_repository(),
+        project_repository=WebhookProjects(get_project_repository()),
+        organization_repository=WebhookOrganizations(get_organization_repository()),
         release_service=get_release_service(),
         artifact_service=get_artifact_service(),
         verification_service=get_verification_service(),

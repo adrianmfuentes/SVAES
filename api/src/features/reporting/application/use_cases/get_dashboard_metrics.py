@@ -1,8 +1,7 @@
 from collections import defaultdict
 from uuid import UUID
 from dataclasses import dataclass, field
-from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
+from features.reporting.application.ports.i_report_sources import IReleaseSource, IResultSource
 from shared.domain.enums import ReleaseStatus, VerdictType
 
 
@@ -21,8 +20,8 @@ class DashboardMetrics:
 class GetDashboardMetricsUseCase:
     def __init__(
         self,
-        release_repository: IReleaseRepository,
-        verification_repository: IVerificationResultRepository,
+        release_repository: IReleaseSource,
+        verification_repository: IResultSource,
     ) -> None:
         self._release_repo = release_repository
         self._verification_repo = verification_repository

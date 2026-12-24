@@ -2,14 +2,12 @@ import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
-from features.connectors.application.ports.i_connector_repository import IConnectorRepository
+from features.verification.application.ports.i_connector_gateway import IArtifactFetchers, IConnectorDirectory
 from shared.application.i_credential_encryptor import ICredentialEncryptor
 from features.verification.application.ports.i_profile_repository import IProfileRepository
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
+from features.verification.application.ports.i_release_gateway import IReleaseGateway, VerifiableRelease
 from features.verification.application.ports.i_verification_engine import IVerificationEngine
 from features.verification.application.ports.i_verification_outcome_store import IVerificationOutcomeStore
-from features.projects_releases.domain.release import Release
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import ReleaseStatus, VerdictType
 from features.verification.application.connector_artifacts import (
@@ -31,11 +29,11 @@ _VERDICT_TO_STATUS = {
 
 class RunVerification:
     def __init__(
-        self, *, releases: IReleaseRepository, outcomes: IVerificationOutcomeStore,
-        profiles: IProfileRepository, connectors: IConnectorRepository,
-        registry: IConnectorRegistry, encryptor: ICredentialEncryptor,
+        self, *, releases: IReleaseGateway, outcomes: IVerificationOutcomeStore,
+        profiles: IProfileRepository, connectors: IConnectorDirectory,
+        registry: IArtifactFetchers, encryptor: ICredentialEncryptor,
         engine: IVerificationEngine, clock: IClock,
-        notify: Callable[[uuid.UUID, Release, VerificationResult, str], Awaitable[None]],
+        notify: Callable[[uuid.UUID, VerifiableRelease, VerificationResult, str], Awaitable[None]],
     ) -> None:
         self._releases = releases
         self._outcomes = outcomes

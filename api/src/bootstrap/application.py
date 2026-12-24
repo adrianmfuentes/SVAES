@@ -16,7 +16,11 @@ from shared.infrastructure.api_errors import ERROR_INTERNO, InternalApiError
 from bootstrap.routers import (
     auth_router,
     organizations_router,
+    projects_router,
     releases_router,
+    execution_router,
+    results_router,
+    exports_router,
     connectors_router,
     profiles_router,
     tasks_router,
@@ -26,7 +30,7 @@ from bootstrap.routers import (
     api_keys_router,
     templates_router,
     notifications_router,
-    admin_router,
+    rules_router,
     audit_router,
     access_requests_router,
     feedback_router,
@@ -208,7 +212,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # ---------------------------------------------------------------------------
     app.include_router(auth_router)
     app.include_router(organizations_router)
+    app.include_router(projects_router)
     app.include_router(releases_router)
+    app.include_router(execution_router)
+    app.include_router(results_router)
+    app.include_router(exports_router)
     app.include_router(connectors_router)
     app.include_router(profiles_router)
     app.include_router(tasks_router)
@@ -218,7 +226,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(api_keys_router)
     app.include_router(templates_router)
     app.include_router(notifications_router)
-    app.include_router(admin_router)
+    app.include_router(rules_router)
     app.include_router(audit_router)
     app.include_router(access_requests_router)
     app.include_router(feedback_router)

@@ -24,6 +24,7 @@ from shared.infrastructure.queue.worker_loop import run_worker_coroutine
 from shared.infrastructure.queue.celery_task_queue import CeleryTaskQueue
 from features.verification.infrastructure.persistence.profile_repository import SqlProfileRepository
 from bootstrap.repositories import get_release_repository
+from bootstrap.adapters.verification import VerifiableReleases, VerificationConnectors
 from features.verification.infrastructure.persistence.verification_result_repository import SqlVerificationResultRepository
 from bootstrap.repositories import get_connector_repository
 from bootstrap.repositories import get_connector_registry
@@ -31,11 +32,11 @@ from features.verification.application.use_cases.verification_service import Ver
 
 def _build_verification_service() -> VerificationService:
     return VerificationService(
-        release_repository=get_release_repository(),
+        release_repository=VerifiableReleases(get_release_repository()),
         verification_repository=SqlVerificationResultRepository(),
         task_queue=CeleryTaskQueue(),
         connector_registry=get_connector_registry(),
-        connector_repository=get_connector_repository(),
+        connector_repository=VerificationConnectors(get_connector_repository()),
         credential_encryptor=create_credential_encryptor(),
         audit_logger=get_audit_logger(),
     )
@@ -44,7 +45,7 @@ def _build_verification_service() -> VerificationService:
 async def _trigger_due_profiles_async() -> dict:
     return await CheckScheduledVerifications(
         profiles=SqlProfileRepository(),
-        releases=get_release_repository(),
+        releases=VerifiableReleases(get_release_repository()),
         verifications=_build_verification_service(),
         clock=SystemClock(),
         is_due=_is_due,

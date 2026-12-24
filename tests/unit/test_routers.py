@@ -255,9 +255,12 @@ class TestReleasesCoverage:
         from features.projects_releases.infrastructure.api.providers import (
             get_release_service,
             get_artifact_service,
-            get_connector_service,
-            get_verification_service,
+            get_artifact_ref_verifier,
+        )
+        from features.verification.infrastructure.api.providers import get_verification_service
+        from features.reporting.infrastructure.api.providers import (
             get_export_service,
+            get_verification_result_lookup,
         )
         from shared.infrastructure.http.providers import (
             get_project_reader,
@@ -290,9 +293,10 @@ class TestReleasesCoverage:
 
         app.dependency_overrides[get_release_service] = lambda: self.rel_svc
         app.dependency_overrides[get_artifact_service] = lambda: self.art_svc
-        app.dependency_overrides[get_connector_service] = lambda: self.conn_svc
+        app.dependency_overrides[get_artifact_ref_verifier] = lambda: self.conn_svc
         app.dependency_overrides[get_verification_service] = lambda: self.ver_svc
         app.dependency_overrides[get_export_service] = lambda: self.exp_svc
+        app.dependency_overrides[get_verification_result_lookup] = lambda: self.ver_svc
         app.dependency_overrides[get_project_reader] = lambda: self.proj_repo
         app.dependency_overrides[get_organization_reader] = lambda: self.org_repo
         app.dependency_overrides[get_release_reader] = lambda: self.release_repo
@@ -434,6 +438,7 @@ class TestOrganizationsCoverage:
     def _setup(self):
         from main import app
         from features.organizations.infrastructure.api.providers import get_organization_service
+        from features.projects_releases.infrastructure.api.providers import get_project_service
         from shared.infrastructure.http.providers import get_project_reader
         self.app = app
         self.svc = AsyncMock()
@@ -445,6 +450,7 @@ class TestOrganizationsCoverage:
         self.project_repo = AsyncMock()
         self.project_repo.get_by_id = AsyncMock(return_value=_make_project(org_id=self.org_id))
         app.dependency_overrides[get_organization_service] = lambda: self.svc
+        app.dependency_overrides[get_project_service] = lambda: self.svc
         app.dependency_overrides[get_project_reader] = lambda: self.project_repo
         yield
         app.dependency_overrides.clear()
@@ -701,11 +707,11 @@ class TestAccessRequestsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_organization_service, get_user_service
+        from features.identity.infrastructure.api.providers import get_organization_directory, get_user_service
         self.app = app
         self.svc = AsyncMock()
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_organization_service] = lambda: self.svc
+        app.dependency_overrides[get_organization_directory] = lambda: self.svc
         app.dependency_overrides[get_user_service] = lambda: self.user_svc
         self.user_id = uuid4()
         self.org_id = uuid4()

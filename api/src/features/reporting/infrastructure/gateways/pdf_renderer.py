@@ -12,8 +12,7 @@ from reportlab.platypus import (
 from reportlab.lib import colors
 from reportlab.platypus.flowables import Flowable
 
-from features.projects_releases.domain.release import Release
-from features.verification.domain.verification_result import VerificationResult
+from features.reporting.application.ports.i_report_sources import ReportedRelease, ReportedResult
 from .pdf_labels import _rule_name, _t, _translate_evidence, _verdict_label
 
 _INK         = (13/255,  15/255,  18/255)
@@ -342,6 +341,6 @@ def _build_pdf(pdf_path: str, result, release, lang: str) -> None:
 
 class PdfRenderer:
     async def render(
-        self, path: str, result: VerificationResult, release: Release | None, lang: str,
+        self, path: str, result: ReportedResult, release: ReportedRelease | None, lang: str,
     ) -> None:
         await asyncio.to_thread(_build_pdf, path, result, release, lang)

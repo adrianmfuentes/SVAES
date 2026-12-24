@@ -5,11 +5,11 @@ from typing import Annotated, Optional
 from starlette.responses import Response
 from features.projects_releases.application.ports.i_release_service import IReleaseService
 from features.projects_releases.application.ports.i_artifact_service import IArtifactService
-from features.connectors.application.ports.i_connector_service import IConnectorService
+from features.projects_releases.application.ports.i_connector_gateway import IArtifactRefVerifier
 from features.projects_releases.infrastructure.api.providers import (
     get_release_service,
     get_artifact_service,
-    get_connector_service,
+    get_artifact_ref_verifier,
 )
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_release_access
@@ -57,7 +57,7 @@ async def add_artifact(
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
     _: Annotated[None, Depends(require_release_access())],
     service: Annotated[IArtifactService, Depends(get_artifact_service)],
-    connector_service: Annotated[IConnectorService, Depends(get_connector_service)],
+    connector_service: Annotated[IArtifactRefVerifier, Depends(get_artifact_ref_verifier)],
     release_service: Annotated[IReleaseService, Depends(get_release_service)],
 ):
     """Agrega un nuevo artefacto a una release específica por su ID.

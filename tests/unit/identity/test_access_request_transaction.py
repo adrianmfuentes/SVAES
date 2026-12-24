@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.ext.asyncio.engine import create_async_engine
 
+from bootstrap.adapters.organizations import OrganizationMembers
 from features.identity.application.use_cases.create_access_request import CreateAccessRequest
 from features.organizations.application.use_cases.organization_service import OrganizationService
 from shared.infrastructure.database.models import Base
@@ -38,9 +39,7 @@ async def test_access_request_commits_all_records_before_sending_email(fail_befo
             users=users,
             organizations=OrganizationService(
                 organization_repository=SqlOrganizationRepository(unit.session),
-                project_repository=Mock(),
-                user_repository=users,
-                user_membership_repository=SqlUserMembershipRepository(unit.session),
+                members=OrganizationMembers(users, SqlUserMembershipRepository(unit.session)),
                 audit_logger=Mock(),
             ),
             password_hasher=Mock(hash_password=Mock(return_value="test-hash")),

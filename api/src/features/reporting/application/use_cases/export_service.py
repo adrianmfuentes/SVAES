@@ -1,9 +1,7 @@
 import logging
 from uuid import UUID
 from features.reporting.application.ports.i_export_service import IExportService
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
-from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
-from features.projects_releases.application.ports.i_project_repository import IProjectRepository
+from features.reporting.application.ports.i_report_sources import IProjectSource, IReleaseSource, IResultSource
 from features.reporting.application.ports.i_report_renderers import ICsvExporter, IPdfRenderer
 import os
 import tempfile
@@ -15,9 +13,9 @@ class ExportService(IExportService):
 
     def __init__(
         self,
-        release_repository: IReleaseRepository,
-        verification_repository: IVerificationResultRepository,
-        project_repository: IProjectRepository,
+        release_repository: IReleaseSource,
+        verification_repository: IResultSource,
+        project_repository: IProjectSource,
         pdf_renderer: IPdfRenderer,
         csv_exporter: ICsvExporter,
     ):

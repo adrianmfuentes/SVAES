@@ -4,12 +4,10 @@ from typing import List, Optional
 from uuid import UUID
 from features.verification.application.ports.i_verification_service import IVerificationService
 from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
+from features.verification.application.ports.i_release_gateway import IReleaseGateway
 from shared.application.i_credential_encryptor import ICredentialEncryptor
-from features.connectors.application.ports.i_connector_repository import IConnectorRepository
+from features.verification.application.ports.i_connector_gateway import IArtifactFetchers, IConnectorDirectory
 from shared.application.i_task_queue import ITaskQueue
-from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
-from features.connectors.application.ports.i_connector import IConnector
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import ReleaseStatus
 from shared.domain.exceptions import ValidationError
@@ -25,11 +23,11 @@ _log = logging.getLogger(__name__)
 class VerificationService(IVerificationService):
     def __init__(
         self,
-        release_repository: IReleaseRepository,
+        release_repository: IReleaseGateway,
         verification_repository: IVerificationResultRepository,
         task_queue: ITaskQueue,
-        connector_registry: IConnectorRegistry,
-        connector_repository: Optional[IConnectorRepository] = None,
+        connector_registry: IArtifactFetchers,
+        connector_repository: Optional[IConnectorDirectory] = None,
         *,
         credential_encryptor: ICredentialEncryptor,
         audit_logger: IAuditLogger,

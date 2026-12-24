@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from bootstrap.adapters.identity import OrganizationDirectory
 from bootstrap.containers.organizations import transactional_organization_service
 from bootstrap.repositories import get_api_key_repository, get_custom_role_repository, get_organization_repository, get_user_membership_repository, get_user_repository
 from functools import lru_cache
@@ -7,6 +8,7 @@ from functools import lru_cache
 from features.identity.application.ports.i_access_request_repository import IAccessRequestRepository
 from features.identity.application.ports.i_auth_service import IAuthService
 from features.identity.application.ports.i_custom_role_service import ICustomRoleService
+from features.identity.application.ports.i_organization_directory import IOrganizationDirectory
 from features.identity.application.ports.i_password_hasher import IPasswordHasher
 from features.identity.application.ports.i_user_service import IUserService
 from features.identity.application.use_cases.account_recovery import ActivateAccount, RequestPasswordReset, ResetPassword
@@ -95,7 +97,7 @@ def get_user_service() -> IUserService:
     password_hasher = get_password_hasher()
     return UserService(
         user_repository=get_user_repository(),
-        organization_repository=get_organization_repository(),
+        organization_repository=get_organization_directory(),
         password_hasher=password_hasher,
         user_membership_repository=get_user_membership_repository(),
         audit_logger=get_audit_logger(),
@@ -120,3 +122,7 @@ def get_reset_password() -> ResetPassword:
 
 def get_access_request_repository() -> IAccessRequestRepository:
     return SqlAccessRequestRepository()
+
+
+def get_organization_directory() -> IOrganizationDirectory:
+    return OrganizationDirectory(get_organization_repository())

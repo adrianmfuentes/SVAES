@@ -1,8 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from features.admin.application.ports.i_rules_service import IRulesService
-from features.admin.infrastructure.api.providers import get_rules_service
+from features.verification.application.ports.i_rules_service import IRulesService
+from features.verification.infrastructure.api.providers import get_rules_service
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.authorization import require_role
 from shared.domain.enums import UserRole

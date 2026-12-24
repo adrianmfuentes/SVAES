@@ -2,10 +2,12 @@ import logging
 import uuid
 from collections.abc import Set
 
-from features.notifications.application.ports.i_notification_repository import INotificationRepository
-from features.notifications.application.ports.i_notification_sender import INotificationSender
-from features.identity.application.ports.i_user_repository import IUserRepository
-from features.projects_releases.domain.release import Release
+from features.verification.application.ports.i_notification_gateway import (
+    IRecipientDirectory,
+    ITeamChannelSender,
+    ITeamNotifications,
+)
+from features.verification.application.ports.i_release_gateway import VerifiableRelease
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import ReleaseStatus, VerdictType
 from shared.application.i_mailer import IMailer
@@ -14,7 +16,7 @@ from shared.application.i_mailer import IMailer
 _wlog = logging.getLogger(__name__)
 
 
-def _is_drift(release: Release, saved_result: VerificationResult, triggered_by: str) -> bool:
+def _is_drift(release: VerifiableRelease, saved_result: VerificationResult, triggered_by: str) -> bool:
     """Una release re-verificada automáticamente (scheduler) que pasa de un
     veredicto positivo a NO_VALIDA o INCOMPLETA sin que nadie haya tocado su configuración:
     el estado externo cambió por su cuenta entre verificaciones. Solo aplica a
@@ -30,8 +32,8 @@ def _is_drift(release: Release, saved_result: VerificationResult, triggered_by: 
 
 class NotifyResult:
     def __init__(
-        self, *, users: IUserRepository, notifications: INotificationRepository,
-        send: INotificationSender, mailer: IMailer, outbound_channels: Set[str], app_base_url: str,
+        self, *, users: IRecipientDirectory, notifications: ITeamNotifications,
+        send: ITeamChannelSender, mailer: IMailer, outbound_channels: Set[str], app_base_url: str,
     ) -> None:
         self._users = users
         self._notifications = notifications
@@ -40,7 +42,7 @@ class NotifyResult:
         self._outbound_channels = outbound_channels
         self._app_base_url = app_base_url
 
-    async def _dispatch_org_channels(self, release: Release, event_type: str, verdict_value: str, release_id: uuid.UUID) -> None:
+    async def _dispatch_org_channels(self, release: VerifiableRelease, event_type: str, verdict_value: str, release_id: uuid.UUID) -> None:
         """Empuja `event_type` a los canales salientes (Slack/MS Teams/genérico) de la
         organización, reutilizando el patrón declarativo de GenericHttpConnector pero
         en dirección de salida. Independiente de las preferencias por-usuario: es un
@@ -70,7 +72,7 @@ class NotifyResult:
 
 
     async def execute(
-        self, release_id: uuid.UUID, release: Release, saved_result: VerificationResult, triggered_by: str,
+        self, release_id: uuid.UUID, release: VerifiableRelease, saved_result: VerificationResult, triggered_by: str,
     ) -> None:
         verdict_value = saved_result.verdict.value
         drift = _is_drift(release, saved_result, triggered_by)

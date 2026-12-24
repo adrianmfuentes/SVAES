@@ -5,6 +5,7 @@ from features.identity.application.ports.i_access_request_repository import IAcc
 from features.identity.application.ports.i_api_key_repository import IAPIKeyRepository
 from features.identity.application.ports.i_auth_service import IAuthService
 from features.identity.application.ports.i_custom_role_service import ICustomRoleService
+from features.identity.application.ports.i_organization_directory import IOrganizationDirectory
 from features.identity.application.ports.i_token_service import ITokenService
 from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
 from features.identity.application.ports.i_user_repository import IUserRepository
@@ -59,8 +60,8 @@ def get_user_membership_repository(request: Request) -> IUserMembershipRepositor
     return request.app.state.user_membership_repository()
 
 
-def get_organization_service(request: Request):
-    return request.app.state.organization_service()
+def get_organization_directory(request: Request) -> IOrganizationDirectory:
+    return request.app.state.organization_directory()
 
 
 def get_jwt_handler(

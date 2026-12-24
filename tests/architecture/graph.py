@@ -68,3 +68,31 @@ def find_cycle(graph: dict[str, set[str]]) -> list[str] | None:
         if cycle:
             return cycle
     return None
+
+
+def collapse(graph: dict[str, set[str]], depth: int) -> dict[str, set[str]]:
+    """Grafo de paquetes: cada módulo se reduce a sus primeros `depth` nombres."""
+    def package(module: str) -> str:
+        return ".".join(module.split(".")[:depth])
+
+    packages: dict[str, set[str]] = {}
+    for module, targets in graph.items():
+        source = package(module)
+        packages.setdefault(source, set()).update(
+            package(target) for target in targets if package(target) != source
+        )
+    return packages
+
+
+def cross_feature_imports(graph: dict[str, set[str]]) -> list[str]:
+    """Importaciones `features.X -> features.Y`, con el módulo que las introduce."""
+    def feature(module: str) -> str | None:
+        parts = module.split(".")
+        return parts[1] if parts[0] == "features" and len(parts) > 1 else None
+
+    return sorted(
+        f"{module} -> {target}"
+        for module, targets in graph.items()
+        for target in targets
+        if feature(module) and feature(target) and feature(module) != feature(target)
+    )

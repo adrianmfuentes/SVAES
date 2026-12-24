@@ -7,7 +7,7 @@ from features.identity.application.ports.i_password_hasher import IPasswordHashe
 from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
 from features.identity.application.ports.i_user_repository import IUserRepository
 from features.identity.domain.user import User
-from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
+from features.identity.application.ports.i_organization_directory import IOrganizationDirectory
 from shared.application.i_audit_logger import IAuditLogger
 from shared.domain.audit import AuditEntry, AuditEvent
 from shared.domain.enums import UserRole
@@ -19,7 +19,7 @@ _log = logging.getLogger(__name__)
 
 class DeleteUserAccount:
     def __init__(
-        self, *, users: IUserRepository, organizations: IOrganizationRepository,
+        self, *, users: IUserRepository, organizations: IOrganizationDirectory,
         memberships: IUserMembershipRepository | None, passwords: IPasswordHasher, audit: IAuditLogger,
     ) -> None:
         self._user_repo = users

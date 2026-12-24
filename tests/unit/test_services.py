@@ -382,23 +382,32 @@ class TestOrganizationService:
     @pytest.fixture
     def svc(self):
         from features.organizations.application.use_cases.organization_service import OrganizationService
+        from bootstrap.adapters.organizations import OrganizationMembers
         org_repo = AsyncMock()
         proj_repo = AsyncMock()
         user_repo = AsyncMock()
-        return OrganizationService(org_repo, proj_repo, user_repo, audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
+        return OrganizationService(org_repo, OrganizationMembers(user_repo), audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
 
-    async def test_create_project_success(self, svc):
+    @pytest.fixture
+    def projects(self):
+        from features.projects_releases.application.use_cases.project_service import ProjectService
+        org_repo = AsyncMock()
+        proj_repo = AsyncMock()
+        user_repo = AsyncMock()
+        return ProjectService(proj_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
+
+    async def test_create_project_success(self, projects):
         """Branch: org found → project created"""
-        service, org_repo, proj_repo, _ = svc
+        service, org_repo, proj_repo, _ = projects
         org_repo.get_by_id = AsyncMock(return_value=MagicMock())
         project = MagicMock()
         proj_repo.create = AsyncMock(return_value=project)
         result = await service.create_project(uuid4(), "name", "desc", uuid4())
         assert result == project
 
-    async def test_archive_project_success(self, svc):
+    async def test_archive_project_success(self, projects):
         """Branch: project found → is_archived=True"""
-        service, _, proj_repo, _ = svc
+        service, _, proj_repo, _ = projects
         project = MagicMock()
         project.organization_id = uuid4()
         project.name = "test"
@@ -409,9 +418,9 @@ class TestOrganizationService:
 
     async def test_update_project_with_valid_profile_success(self):
         """Branch: profile_id provided and exists → profile_id updated"""
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from features.projects_releases.application.use_cases.project_service import ProjectService
         org_repo, proj_repo, user_repo, profile_repo = AsyncMock(), AsyncMock(), AsyncMock(), AsyncMock()
-        service = OrganizationService(org_repo, proj_repo, user_repo, profile_repo, audit_logger=get_audit_logger())
+        service = ProjectService(proj_repo, org_repo, user_repo, profile_repo, audit_logger=get_audit_logger())
         project = MagicMock()
         project.organization_id = uuid4()
         proj_repo.get_by_id = AsyncMock(return_value=project)
@@ -678,7 +687,7 @@ class TestDashboardMetrics:
 class TestRulesService:
     @pytest.fixture
     def svc(self):
-        from features.admin.application.use_cases.rules_service import RulesService
+        from features.verification.application.use_cases.rules_service import RulesService
         repo = AsyncMock()
         return RulesService(repo), repo
 
@@ -941,11 +950,11 @@ class TestArtifactService:
 class TestOrganizationServiceGaps:
     @pytest.fixture
     def svc(self):
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from features.projects_releases.application.use_cases.project_service import ProjectService
         org_repo = AsyncMock()
         project_repo = AsyncMock()
         user_repo = AsyncMock()
-        return OrganizationService(org_repo, project_repo, user_repo, audit_logger=get_audit_logger()), org_repo, project_repo, user_repo
+        return ProjectService(project_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, project_repo, user_repo
 
     async def test_list_accessible_projects(self, svc):
         """Branch: U3 admin sees projects from all orgs aggregated"""
@@ -1532,15 +1541,14 @@ class TestOrganizationServiceMultiOrg:
     @pytest.fixture
     def svc(self):
         from features.organizations.application.use_cases.organization_service import OrganizationService
+        from bootstrap.adapters.organizations import OrganizationMembers
         org_repo = AsyncMock()
         project_repo = AsyncMock()
         user_repo = AsyncMock()
         membership_repo = AsyncMock()
         service = OrganizationService(
             organization_repository=org_repo,
-            project_repository=project_repo,
-            user_repository=user_repo,
-            user_membership_repository=membership_repo,
+            members=OrganizationMembers(user_repo, membership_repo),
             audit_logger=get_audit_logger(),
         )
         return service, org_repo, project_repo, user_repo, membership_repo

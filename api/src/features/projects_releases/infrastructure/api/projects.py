@@ -2,8 +2,8 @@ from uuid import UUID
 from typing import Optional, Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.organizations.application.ports.i_organization_service import IOrganizationService
-from features.organizations.infrastructure.api.providers import get_organization_service
+from features.projects_releases.application.ports.i_project_service import IProjectService
+from features.projects_releases.infrastructure.api.providers import get_project_service
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.authorization import (
     ProjectAccess,
@@ -37,7 +37,7 @@ class ProjectUpdateRequest(BaseModel):
 async def get_project_by_id(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
 ):
     try:
         project = await service.get_project(project_id=project_id)
@@ -64,7 +64,7 @@ async def get_project_by_id(
 @handle_internal_errors
 async def list_accessible_projects(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
     page: int = 1,
     size: int = 50,
     skip: int = 0,
@@ -104,7 +104,7 @@ async def list_org_projects(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
     skip: int = 0,
     limit: int = 50,
 ):
@@ -129,7 +129,7 @@ async def get_project(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
 ):
     try:
         project = await service.get_project(project_id=project_id)
@@ -159,7 +159,7 @@ async def create_project(
     payload: ProjectCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.CREATE_PROJECT))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
 ):
     """Endpoint para crear un nuevo proyecto dentro de una organización.
 
@@ -197,7 +197,7 @@ async def update_project(
     payload: ProjectUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
 ):
     """Endpoint para actualizar los datos editables de un proyecto (nombre, descripción y perfil de verificación).
 
@@ -243,7 +243,7 @@ async def archive_project(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
 ):
     """Endpoint para archivar un proyecto.
 
@@ -278,7 +278,7 @@ async def unarchive_project(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    service: Annotated[IProjectService, Depends(get_project_service)],
 ):
     """Endpoint para desarchivar un proyecto.
 

@@ -3,8 +3,7 @@ from uuid import UUID
 from features.projects_releases.application.ports.i_artifact_service import IArtifactService
 from features.projects_releases.application.ports.i_artifact_repository import IArtifactRepository
 from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
-from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
-from features.connectors.application.ports.i_connector_repository import IConnectorRepository
+from features.projects_releases.application.ports.i_connector_gateway import IConnectorDirectory, IConnectorTypes
 from features.projects_releases.domain.artifact import Artifact
 from features.projects_releases.domain.release import FROZEN_STATUSES, VERDICT_STATUSES, Release
 from shared.domain.enums import ArtifactType, ConnectorType, ReleaseStatus
@@ -24,7 +23,7 @@ _ARTIFACT_TYPE_TO_CONNECTOR_TYPE = {
 
 
 def _connector_implementation_matches_type(
-    registry: IConnectorRegistry, implementation: str, expected_type: str,
+    registry: IConnectorTypes, implementation: str, expected_type: str,
 ) -> bool:
     try:
         impl = registry.get_by_implementation(implementation)
@@ -38,8 +37,8 @@ class ArtifactService(IArtifactService):
         self,
         artifact_repository: IArtifactRepository,
         release_repository: IReleaseRepository,
-        connector_repository: IConnectorRepository,
-        connector_registry: IConnectorRegistry,
+        connector_repository: IConnectorDirectory,
+        connector_registry: IConnectorTypes,
     ):
         self._artifact_repo = artifact_repository
         self._release_repo = release_repository
