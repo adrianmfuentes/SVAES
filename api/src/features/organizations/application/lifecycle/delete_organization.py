@@ -2,7 +2,6 @@ import logging
 from uuid import UUID
 
 from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
-from features.organizations.domain.organization import Organization
 from shared.domain.exceptions import EntityNotFoundError
 
 

@@ -17,6 +17,44 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "delete_organization": "lifecycle.delete_organization:DeleteOrganization",
         "transfer_ownership": "ownership.transfer_ownership:TransferOwnership",
     }),
+    "auth": ("identity", {
+        "authenticate": "authentication.authenticate_user:AuthenticateUser",
+        "verify_totp": "authentication.verify_totp_login:VerifyTotpLogin",
+        "setup_totp": "account.setup_totp:SetupTotp",
+        "enable_totp": "account.enable_totp:EnableTotp",
+        "disable_totp": "account.disable_totp:DisableTotp",
+        "refresh_access_token": "authentication.refresh_access_token:RefreshAccessToken",
+        "logout": "authentication.logout_user:LogoutUser",
+    }),
+    "user": ("identity", {
+        "get_user_by_id": "account.get_account:GetAccount",
+        "update_profile": "account.update_display_name:UpdateDisplayName",
+        "change_password": "account.change_password:ChangePassword",
+        "delete_user_account": "account.delete_user_account:DeleteUserAccount",
+        "list_user_organizations": "account.list_user_organizations:ListUserOrganizations",
+        "switch_active_organization": "account.switch_active_organization:SwitchActiveOrganization",
+        "list_organization_users": "users.list_organization_users:ListOrganizationUsers",
+        "invite_user": "users.invite_user:InviteUser",
+        "update_user_role": "users.update_user_role:UpdateUserRole",
+        "remove_user_from_organization": "users.remove_user_from_organization:RemoveUserFromOrganization",
+        "create_user": "users.create_user:CreateUser",
+        "activate_user": "users.activate_user:ActivateUser",
+        "deactivate_user": "users.deactivate_user:DeactivateUser",
+        "update_global_role": "users.update_global_role:UpdateGlobalRole",
+        "list_all_users": "users.list_all_users:ListAllUsers",
+    }),
+    "custom_role": ("identity", {
+        "create_role": "roles.create_role:CreateRole",
+        "list_roles": "roles.list_roles:ListRoles",
+        "update_role": "roles.update_role:UpdateRole",
+        "delete_role": "roles.delete_role:DeleteRole",
+    }),
+    "api_key": ("identity", {
+        "create_api_key": "api_keys.create_api_key:CreateApiKey",
+        "list_api_keys": "api_keys.list_api_keys:ListApiKeys",
+        "revoke_api_key": "api_keys.revoke_api_key:RevokeApiKey",
+        "validate_api_key": "api_keys.validate_api_key:ValidateApiKey",
+    }),
 }
 
 
@@ -57,3 +95,11 @@ def override_use_cases(app, group: str, factory) -> None:
 organization_use_cases = _facade(
     "organization", ("organization_repository", "members"),
 )
+auth_use_cases = _facade(
+    "auth", ("user_repository", "token_service", "password_hasher"),
+)
+user_use_cases = _facade(
+    "user", ("user_repository", "organization_repository", "password_hasher", "user_membership_repository"),
+)
+custom_role_use_cases = _facade("custom_role", ("custom_role_repository",))
+api_key_use_cases = _facade("api_key", ("api_key_repository",))

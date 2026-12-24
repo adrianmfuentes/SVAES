@@ -39,7 +39,7 @@ def _user(role: UserRole, organization_id=None) -> User:
 # ── C1: solo un administrador global otorga o toca el rol ADMIN ──────────────
 
 def _user_service(*users: User):
-    from features.identity.application.use_cases.user_service import UserService
+    from use_case_facades import user_use_cases
 
     by_id = {u.id: u for u in users}
     user_repo = AsyncMock()
@@ -53,7 +53,7 @@ def _user_service(*users: User):
     org_repo.get_by_id = AsyncMock(return_value=MagicMock(owner_id=uuid4()))
     hasher = MagicMock()
     hasher.hash_password.return_value = "h"
-    return UserService(user_repo, org_repo, hasher, audit_logger=MagicMock()), user_repo
+    return user_use_cases(user_repo, org_repo, hasher, audit_logger=MagicMock()), user_repo
 
 
 class TestAdminRoleEscalation:

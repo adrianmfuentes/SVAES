@@ -5,25 +5,38 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from features.identity.application.ports.i_auth_service import IAuthService
-from features.identity.application.ports.i_user_service import IUserService
-from features.identity.infrastructure.api.providers import (
-    get_auth_service,
-    get_user_service,
-    get_activate_account,
-    get_password_reset_request,
-    get_reset_password,
-)
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.providers import get_settings_dependency
 from shared.infrastructure.config import Settings
-from features.identity.application.use_cases.account_recovery import (
-    AccountTokenExpired, ActivateAccount, RequestPasswordReset, ResetPassword,
-)
+from features.identity.application.account.errors import AccountTokenExpired
+from features.identity.application.account.activate_account import ActivateAccount
+from features.identity.application.account.request_password_reset import RequestPasswordReset
+from features.identity.application.account.reset_password import ResetPassword
 from shared.infrastructure.rate_limit import rate_limit_auth
 from shared.domain.exceptions import ValidationError, DuplicateEntityError
 from shared.domain.enums import UserRole
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from features.identity.application.authentication.authenticate_user import AuthenticateUser
+from features.identity.application.users.create_user import CreateUser
+from features.identity.application.account.disable_totp import DisableTotp
+from features.identity.application.account.enable_totp import EnableTotp
+from features.identity.application.authentication.logout_user import LogoutUser
+from features.identity.application.authentication.refresh_access_token import RefreshAccessToken
+from features.identity.application.account.setup_totp import SetupTotp
+from features.identity.application.authentication.verify_totp_login import VerifyTotpLogin
+from features.identity.infrastructure.api.providers import (
+    provide_activate_account,
+    provide_request_password_reset,
+    provide_reset_password,
+    provide_authenticate_user,
+    provide_create_user,
+    provide_disable_totp,
+    provide_enable_totp,
+    provide_logout_user,
+    provide_refresh_access_token,
+    provide_setup_totp,
+    provide_verify_totp_login,
+)
 
 _PASSWORD_UPPER_MSG = "La contraseña debe contener al menos una letra mayúscula" # NOSONAR
 _PASSWORD_LOWER_MSG = "La contraseña debe contener al menos una letra minúscula" # NOSONAR
@@ -93,10 +106,10 @@ class TotpCodeRequest(BaseModel):
 async def login(
     request: Request,
     payload: LoginRequest,
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    authenticate_user: Annotated[AuthenticateUser, Depends(provide_authenticate_user)],
 ):
     try:
-        result = await service.authenticate(
+        result = await authenticate_user.execute(
             email=payload.email,
             password=payload.password,
         )
@@ -123,10 +136,10 @@ async def login(
 async def verify_2fa(
     request: Request,
     payload: TotpVerifyRequest,
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    verify_totp_login: Annotated[VerifyTotpLogin, Depends(provide_verify_totp_login)],
 ):
     try:
-        result = await service.verify_totp(payload.totp_token, payload.code)
+        result = await verify_totp_login.execute(payload.totp_token, payload.code)
         if result.tokens is None:
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
         return {
@@ -146,10 +159,10 @@ async def verify_2fa(
 @router.get("/api/v1/auth/2fa/setup")
 async def setup_2fa(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    setup_totp: Annotated[SetupTotp, Depends(provide_setup_totp)],
 ):
     try:
-        result = await service.setup_totp(current_user.user_id)
+        result = await setup_totp.execute(current_user.user_id)
         return {
             "totp_uri": result.totp_uri,
             "secret": result.secret,
@@ -166,10 +179,10 @@ async def setup_2fa(
 async def enable_2fa(
     payload: TotpCodeRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    enable_totp: Annotated[EnableTotp, Depends(provide_enable_totp)],
 ):
     try:
-        await service.enable_totp(current_user.user_id, payload.code)
+        await enable_totp.execute(current_user.user_id, payload.code)
         return {"message": "2FA activado correctamente"}
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
@@ -182,10 +195,10 @@ async def enable_2fa(
 async def disable_2fa(
     payload: TotpCodeRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    disable_totp: Annotated[DisableTotp, Depends(provide_disable_totp)],
 ):
     try:
-        await service.disable_totp(current_user.user_id, payload.code)
+        await disable_totp.execute(current_user.user_id, payload.code)
         return {"message": "2FA desactivado correctamente"}
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
@@ -199,7 +212,7 @@ async def disable_2fa(
 async def register(
     request: Request,
     payload: RegisterRequest,
-    user_service: Annotated[IUserService, Depends(get_user_service)],
+    create_user: Annotated[CreateUser, Depends(provide_create_user)],
     settings: Annotated[Settings, Depends(get_settings_dependency)],
 ):
     # Sin verificación de email, cualquiera podría registrar el correo de otro y
@@ -208,7 +221,7 @@ async def register(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El registro público está deshabilitado")
     now = datetime.now(timezone.utc)
     try:
-        user = await user_service.create_user(
+        user = await create_user.execute(
             email=payload.email,
             display_name=payload.display_name,
             password=payload.password,
@@ -237,10 +250,10 @@ async def register(
 async def refresh(
     request: Request,
     payload: RefreshRequest,
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    refresh_access_token: Annotated[RefreshAccessToken, Depends(provide_refresh_access_token)],
 ):
     try:
-        tokens = await service.refresh_access_token(payload.refresh_token)
+        tokens = await refresh_access_token.execute(payload.refresh_token)
         if not tokens:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token inválido o expirado")
         return {
@@ -283,8 +296,8 @@ class ActivateRequest(BaseModel):
 @router.post("/api/v1/auth/activate")
 async def activate_account(
     payload: ActivateRequest,
-    use_case: Annotated[ActivateAccount, Depends(get_activate_account)],
-    auth_service: Annotated[IAuthService, Depends(get_auth_service)],
+    use_case: Annotated[ActivateAccount, Depends(provide_activate_account)],
+    authenticate_user: Annotated[AuthenticateUser, Depends(provide_authenticate_user)],
 ):
     try:
         email = await use_case.execute(payload.activation_token, payload.password)
@@ -294,7 +307,7 @@ async def activate_account(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     try:
-        result = await auth_service.authenticate(email, payload.password)
+        result = await authenticate_user.execute(email, payload.password)
         if result.tokens is None:
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
         return {
@@ -343,7 +356,7 @@ class ResetPasswordRequest(BaseModel):
 async def forgot_password(
     request: Request,
     payload: ForgotPasswordRequest,
-    use_case: Annotated[RequestPasswordReset, Depends(get_password_reset_request)],
+    use_case: Annotated[RequestPasswordReset, Depends(provide_request_password_reset)],
 ):
     await use_case.execute(payload.email)
     return {"message": "Si el correo est? registrado, recibir?s un enlace para restablecer tu contrase?a."}
@@ -352,7 +365,7 @@ async def forgot_password(
 @router.post("/api/v1/auth/reset-password")
 async def reset_password(
     payload: ResetPasswordRequest,
-    use_case: Annotated[ResetPassword, Depends(get_reset_password)],
+    use_case: Annotated[ResetPassword, Depends(provide_reset_password)],
 ):
     try:
         await use_case.execute(payload.token, payload.password)
@@ -368,7 +381,7 @@ async def reset_password(
 async def logout(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IAuthService, Depends(get_auth_service)],
+    logout_user: Annotated[LogoutUser, Depends(provide_logout_user)],
 ):
-    await service.logout(current_user.user_id, credentials.credentials)
+    await logout_user.execute(current_user.user_id, credentials.credentials)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -18,15 +18,22 @@ _log = logging.getLogger(__name__)
 
 
 class DeleteUserAccount:
+    """Elimina la cuenta propia y las organizaciones que queden vacías."""
+
     def __init__(
-        self, *, users: IUserRepository, organizations: IOrganizationDirectory,
-        memberships: IUserMembershipRepository | None, passwords: IPasswordHasher, audit: IAuditLogger,
+        self,
+        user_repository: IUserRepository,
+        organization_repository: IOrganizationDirectory,
+        password_hasher: IPasswordHasher,
+        user_membership_repository: IUserMembershipRepository | None = None,
+        *,
+        audit_logger: IAuditLogger,
     ) -> None:
-        self._user_repo = users
-        self._org_repo = organizations
-        self._membership_repo = memberships
-        self._password_hasher = passwords
-        self._audit_logger = audit
+        self._user_repo = user_repository
+        self._org_repo = organization_repository
+        self._membership_repo = user_membership_repository
+        self._password_hasher = password_hasher
+        self._audit_logger = audit_logger
 
     async def execute(self, user_id: UUID, requested_by: UUID, password: str) -> None:
         user = await self._user_repo.get_by_id(user_id)

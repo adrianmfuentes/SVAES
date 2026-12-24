@@ -9,12 +9,12 @@ _log = logging.getLogger(__name__)
 from features.identity.application.ports.i_access_request_repository import IAccessRequestRepository
 from shared.domain.enums import AccessRequestStatus, UserRole
 from features.identity.domain.access_request import AccessRequest
-from features.identity.application.use_cases.create_access_request import AccessRequestAlreadyExists, CreateAccessRequest
+from features.identity.application.access_requests.create_access_request import AccessRequestAlreadyExists, CreateAccessRequest
 from features.identity.infrastructure.api.providers import (
     get_access_request_repository,
-    get_create_access_request,
+    provide_create_access_request,
 )
-from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_role
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
 
@@ -52,7 +52,7 @@ def _to_response(ar: AccessRequest) -> dict:
 @router.post("/api/v1/access-requests", status_code=status.HTTP_201_CREATED)
 async def create_access_request(
     payload: CreateAccessRequestPayload,
-    use_case: Annotated[CreateAccessRequest, Depends(get_create_access_request)],
+    use_case: Annotated[CreateAccessRequest, Depends(provide_create_access_request)],
 ):
     try:
         created = await use_case.execute(

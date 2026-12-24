@@ -101,9 +101,9 @@ class TestAuthService:
 
     @pytest.fixture
     def svc(self, repos):
-        from features.identity.application.use_cases.auth_service import AuthService
+        from use_case_facades import auth_use_cases
         user_repo, token_svc, pw_hasher = repos
-        return AuthService(user_repo, token_svc, pw_hasher, audit_logger=get_audit_logger(), totp_service=PyotpTotpService(), qr_renderer=SvgQrRenderer()), user_repo, token_svc, pw_hasher
+        return auth_use_cases(user_repo, token_svc, pw_hasher, audit_logger=get_audit_logger(), totp_service=PyotpTotpService(), qr_renderer=SvgQrRenderer()), user_repo, token_svc, pw_hasher
 
     async def test_authenticate_max_attempts_exceeded_locks_account(self, svc):
         """Branch: failed_login_attempts >= MAX_LOGIN_ATTEMPTS → lockout + ValidationError"""
@@ -242,11 +242,11 @@ class TestAuthService:
 class TestUserService:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.user_service import UserService
+        from use_case_facades import user_use_cases
         user_repo = AsyncMock()
         org_repo = AsyncMock()
         pw_hasher = MagicMock()
-        return UserService(user_repo, org_repo, pw_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, pw_hasher
+        return user_use_cases(user_repo, org_repo, pw_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, pw_hasher
 
     async def test_update_profile_updates_display_name(self, svc):
         """Branch: display_name is not None → update"""
@@ -528,9 +528,9 @@ class TestNotificationService:
 class TestManageApiKeys:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.manage_api_keys import ManageApiKeysUseCase
+        from use_case_facades import api_key_use_cases
         repo = AsyncMock()
-        return ManageApiKeysUseCase(repo, audit_logger=get_audit_logger(), api_key_pepper=settings.api_key_pepper), repo
+        return api_key_use_cases(repo, audit_logger=get_audit_logger(), api_key_pepper=settings.api_key_pepper), repo
 
     async def test_validate_key_valid_updates_last_used(self, svc):
         """Branch: active, not expired → update last_used_at"""
@@ -820,9 +820,9 @@ class TestLogger:
 class TestCustomRoleService:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.custom_role_service import CustomRoleService
+        from use_case_facades import custom_role_use_cases
         repo = AsyncMock()
-        return CustomRoleService(repo, audit_logger=get_audit_logger()), repo
+        return custom_role_use_cases(repo, audit_logger=get_audit_logger()), repo
 
     async def test_create_success(self, svc):
         """Branch: no duplicate, has permissions → role created"""
@@ -1205,12 +1205,12 @@ class TestConnectorServiceBrowse:
 class TestUserServiceMoreGaps:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.user_service import UserService
+        from use_case_facades import user_use_cases
         user_repo = AsyncMock()
         org_repo = AsyncMock()
         from features.identity.infrastructure.gateways.password_hasher import BcryptPasswordHasher
         password_hasher = BcryptPasswordHasher()
-        return UserService(user_repo, org_repo, password_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, password_hasher
+        return user_use_cases(user_repo, org_repo, password_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, password_hasher
 
     async def test_update_global_role_success(self, svc):
         """Branch: update_global_role found updates role"""
@@ -1370,12 +1370,12 @@ class TestProfileServiceWrappers:
 class TestUserServiceMultiOrg:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.user_service import UserService
+        from use_case_facades import user_use_cases
         user_repo = AsyncMock()
         org_repo = AsyncMock()
         pw_hasher = MagicMock()
         membership_repo = AsyncMock()
-        service = UserService(user_repo, org_repo, pw_hasher, user_membership_repository=membership_repo, audit_logger=get_audit_logger())
+        service = user_use_cases(user_repo, org_repo, pw_hasher, user_membership_repository=membership_repo, audit_logger=get_audit_logger())
         return service, user_repo, org_repo, pw_hasher, membership_repo
 
     async def test_invite_existing_active_user_to_second_org_adds_membership(self, svc):

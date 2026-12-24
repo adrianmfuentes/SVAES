@@ -29,6 +29,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from use_case_facades import override_use_cases
 
 # ---------------------------------------------------------------------------
 # sys.path: expose api/src so domain/application/infrastructure are importable
@@ -787,15 +788,15 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
 
     # Key functional requirements → expected use case files
     rf_to_uc_map = {
-        "RF-01 (Registrar usuario)": "auth_service.py",
-        "RF-02 (Login)": "auth_service.py",
+        "RF-01 (Registrar usuario)": "create_user.py",
+        "RF-02 (Login)": "authenticate_user.py",
         "RF-03 (Gestionar organización)": "create_organization.py",
         "RF-04 (Lanzar verificación)": "verification_service.py",
         "RF-05 (Consultar historial)": "verification_service.py",
         "RF-06 (Dashboard)": "get_dashboard_metrics.py",
         "RF-07 (Conectores)": "connector_service.py",
         "RF-08 (Perfiles)": "profile_service.py",
-        "RF-09 (API Keys)": "manage_api_keys.py",
+        "RF-09 (API Keys)": "create_api_key.py",
     }
 
     all_uc_files = {f.name for d in use_cases_dirs for f in d.rglob("*.py")}
@@ -829,7 +830,6 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
 async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
     """TC-ORG-RNF38-01: Endpoints RGPD de exportación y borrado de datos son funcionales (RNF-38)."""
     from main import app
-    from features.identity.infrastructure.api.providers import get_user_service
     from shared.infrastructure.http.authentication import get_current_user
     from httpx import AsyncClient, ASGITransport
 
@@ -863,7 +863,7 @@ async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
 
     app.router.lifespan_context = _noop_lifespan
     app.dependency_overrides[get_current_user] = lambda: fake_user
-    app.dependency_overrides[get_user_service] = lambda: mock_user_svc
+    override_use_cases(app, "user", lambda: mock_user_svc)
 
     # Also override jwt handler to avoid Redis calls during account deletion
     from features.identity.infrastructure.api.providers import get_jwt_handler

@@ -24,6 +24,8 @@ class AccessRequestAlreadyExists(DuplicateEntityError):
 
 
 class CreateAccessRequest:
+    """Da de alta usuario, organización y solicitud en una transacción."""
+
     def __init__(
         self,
         requests: IAccessRequestRepository,

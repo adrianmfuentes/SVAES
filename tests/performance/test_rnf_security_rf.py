@@ -273,16 +273,19 @@ class TestApiKeyStorage:
         )
 
     def test_tc_sec_rnf16_01_manage_api_keys_hashes_before_store(self):
-        """manage_api_keys.py aplica hashing antes de persistir la clave."""
-        manage_keys_path = _API_SRC / "features" / "identity" / "application" / "use_cases" / "manage_api_keys.py"
-        assert manage_keys_path.exists(), f"manage_api_keys.py not found at {manage_keys_path}"
+        """La emisión de claves API aplica hashing antes de persistir la clave."""
+        api_keys_dir = _API_SRC / "features" / "identity" / "application" / "api_keys"
+        paths = [api_keys_dir / "create_api_key.py", api_keys_dir / "key_hash.py"]
+        for path in paths:
+            assert path.exists(), f"{path.name} not found at {path}"
+        assert "hash_api_key(" in paths[0].read_text(encoding="utf-8"), "La clave debe persistirse como hash (RNF-16)"
 
-        source = manage_keys_path.read_text(encoding="utf-8")
+        source = "".join(path.read_text(encoding="utf-8") for path in paths)
 
         hash_indicators = ["hash", "hashpw", "hashlib", "hmac", "digest", "bcrypt", "pepper"]
         found = [h for h in hash_indicators if h.lower() in source.lower()]
         assert len(found) >= 1, (
-            f"manage_api_keys.py does not appear to hash API keys before storing. "
+            f"create_api_key.py does not appear to hash API keys before storing. "
             f"Expected one of {hash_indicators} (RNF-16)."
         )
 

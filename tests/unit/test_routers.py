@@ -16,6 +16,8 @@ import pytest
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
+
+from use_case_facades import api_key_use_cases, override_use_cases
 from use_case_facades import override_use_cases
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
@@ -572,12 +574,11 @@ class TestAuthCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_auth_service, get_user_service
         self.app = app
         self.auth_svc = AsyncMock()
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_auth_service] = lambda: self.auth_svc
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "auth", lambda: self.auth_svc)
+        override_use_cases(app, "user", lambda: self.user_svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -682,12 +683,11 @@ class TestAuthRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_auth_service, get_user_service
         self.app = app
         self.auth_svc = AsyncMock()
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_auth_service] = lambda: self.auth_svc
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "auth", lambda: self.auth_svc)
+        override_use_cases(app, "user", lambda: self.user_svc)
         yield
         app.dependency_overrides.clear()
 
@@ -706,12 +706,12 @@ class TestAccessRequestsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_organization_directory, get_user_service
+        from features.identity.infrastructure.api.providers import get_organization_directory
         self.app = app
         self.svc = AsyncMock()
         self.user_svc = AsyncMock()
         app.dependency_overrides[get_organization_directory] = lambda: self.svc
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "user", lambda: self.user_svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -993,11 +993,11 @@ class TestUsersCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_user_service, get_jwt_handler
+        from features.identity.infrastructure.api.providers import get_jwt_handler
         self.app = app
         self.svc = AsyncMock()
         self.token_svc = MagicMock()
-        app.dependency_overrides[get_user_service] = lambda: self.svc
+        override_use_cases(app, "user", lambda: self.svc)
         app.dependency_overrides[get_jwt_handler] = lambda: self.token_svc
         self.user_id = uuid4()
         self.org_id = uuid4()
@@ -1111,10 +1111,9 @@ class TestUsersRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_user_service
         self.app = app
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "user", lambda: self.user_svc)
 
         self.user_id = uuid4()
         self.org_id = uuid4()
@@ -1210,13 +1209,15 @@ class TestApiKeysRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_api_key_repository, get_user_repository
+        from features.identity.infrastructure.api.providers import get_user_repository
         self.app = app
         self.api_key_repo = AsyncMock()
         self.user_repo = AsyncMock()
         self.api_key_repo.list_by_user = AsyncMock(return_value=[])
-        app.dependency_overrides[get_api_key_repository] = lambda: self.api_key_repo
         app.dependency_overrides[get_user_repository] = lambda: self.user_repo
+        override_use_cases(app, "api_key", lambda: api_key_use_cases(
+            self.api_key_repo, audit_logger=MagicMock(), api_key_pepper="test-api-key-pepper",
+        ))
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1486,10 +1487,9 @@ class TestCustomRolesRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.identity.infrastructure.api.providers import get_custom_role_service
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_custom_role_service] = lambda: self.svc
+        override_use_cases(app, "custom_role", lambda: self.svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield

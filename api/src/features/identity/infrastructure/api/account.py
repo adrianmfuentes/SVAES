@@ -3,17 +3,27 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from features.identity.application.ports.i_user_service import IUserService
 from features.identity.application.ports.i_organization_directory import IOrganizationDirectory
-from features.identity.application.ports.i_token_service import ITokenService
-from features.identity.infrastructure.api.providers import (
-    get_user_service,
-    get_organization_directory,
-    get_jwt_handler,
-)
+from features.identity.application.ports.i_token_issuer import ITokenIssuer
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.audit import AuditEntry, AuditEvent, get_audit_logger
 from shared.domain.exceptions import ValidationError
+from features.identity.application.account.change_password import ChangePassword
+from features.identity.application.account.delete_user_account import DeleteUserAccount
+from features.identity.application.account.get_account import GetAccount
+from features.identity.application.account.list_user_organizations import ListUserOrganizations
+from features.identity.application.account.switch_active_organization import SwitchActiveOrganization
+from features.identity.application.account.update_display_name import UpdateDisplayName
+from features.identity.infrastructure.api.providers import (
+    get_jwt_handler,
+    get_organization_directory,
+    provide_change_password,
+    provide_delete_user_account,
+    provide_get_account,
+    provide_list_user_organizations,
+    provide_switch_active_organization,
+    provide_update_display_name,
+)
 
 
 router = APIRouter(tags=["Users"])
@@ -50,7 +60,7 @@ class SwitchOrganizationRequest(BaseModel):
 @router.get("/api/v1/users/me")
 async def get_current_user_profile(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    get_account: Annotated[GetAccount, Depends(provide_get_account)],
 ):
     """Obtiene el perfil del usuario autenticado actualmente.
 
@@ -63,7 +73,7 @@ async def get_current_user_profile(
         - 401 Unauthorized si el token es inválido.
         - 500 Internal Server Error para cualquier otro error inesperado.
     """
-    user = await service.get_user_by_id(current_user.user_id)
+    user = await get_account.execute(current_user.user_id)
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     return {
@@ -80,7 +90,7 @@ async def get_current_user_profile(
 async def update_current_user_profile(
     payload: UserUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    update_display_name: Annotated[UpdateDisplayName, Depends(provide_update_display_name)],
 ):
     """Actualiza el perfil del usuario autenticado (display_name).
 
@@ -95,7 +105,7 @@ async def update_current_user_profile(
         - 401 Unauthorized si el token es inválido.
         - 500 Internal Server Error para cualquier otro error inesperado.
     """
-    user = await service.update_profile(
+    user = await update_display_name.execute(
         user_id=current_user.user_id,
         display_name=payload.display_name,
     )
@@ -111,7 +121,7 @@ async def update_current_user_profile(
 async def change_password(
     payload: PasswordChangeRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    use_case: Annotated[ChangePassword, Depends(provide_change_password)],
 ):
     """Cambia la contraseña del usuario autenticado.
 
@@ -126,7 +136,7 @@ async def change_password(
         - 401 Unauthorized si el token es inválido.
         - 500 Internal Server Error para cualquier otro error inesperado.
     """
-    success = await service.change_password(
+    success = await use_case.execute(
         user_id=current_user.user_id,
         current_password=payload.current_password,
         new_password=payload.new_password,
@@ -141,11 +151,11 @@ async def delete_user_account(
     body: DeleteAccountRequest,
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
-    token_service: Annotated[ITokenService, Depends(get_jwt_handler)],
+    use_case: Annotated[DeleteUserAccount, Depends(provide_delete_user_account)],
+    token_service: Annotated[ITokenIssuer, Depends(get_jwt_handler)],
 ):
     try:
-        await service.delete_user_account(
+        await use_case.execute(
             user_id=current_user.user_id,
             requested_by=current_user.user_id,
             password=body.password,
@@ -158,10 +168,10 @@ async def delete_user_account(
 @router.get("/api/v1/users/me/export")
 async def export_user_data(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    get_account: Annotated[GetAccount, Depends(provide_get_account)],
 ):
     """GDPR Art.20 — Export all personal data for the authenticated user."""
-    user = await service.get_user_by_id(current_user.user_id)
+    user = await get_account.execute(current_user.user_id)
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
 
@@ -195,7 +205,7 @@ async def export_user_data(
 @router.get("/api/v1/users/me/organizations")
 async def list_my_organizations(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    list_user_organizations: Annotated[ListUserOrganizations, Depends(provide_list_user_organizations)],
     organizations: Annotated[IOrganizationDirectory, Depends(get_organization_directory)],
 ):
     """Lista todas las organizaciones a las que pertenece el usuario autenticado, con su rol en cada una.
@@ -206,7 +216,7 @@ async def list_my_organizations(
     Retorna:
         - Lista de organizaciones con id, name, slug, role y si es la organización activa.
     """
-    memberships = await service.list_user_organizations(current_user.user_id)
+    memberships = await list_user_organizations.execute(current_user.user_id)
     result = []
     for membership in memberships:
         org = await organizations.get_by_id(membership.organization_id)
@@ -226,8 +236,8 @@ async def list_my_organizations(
 async def switch_organization(
     payload: SwitchOrganizationRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IUserService, Depends(get_user_service)],
-    jwt_handler: Annotated[ITokenService, Depends(get_jwt_handler)],
+    switch_active_organization: Annotated[SwitchActiveOrganization, Depends(provide_switch_active_organization)],
+    jwt_handler: Annotated[ITokenIssuer, Depends(get_jwt_handler)],
 ):
     """Cambia la organización activa del usuario autenticado y reemite los tokens JWT.
 
@@ -241,7 +251,7 @@ async def switch_organization(
         - 400 Bad Request si el usuario no pertenece a la organización solicitada.
     """
     try:
-        user = await service.switch_active_organization(
+        user = await switch_active_organization.execute(
             user_id=current_user.user_id,
             organization_id=payload.organization_id,
         )

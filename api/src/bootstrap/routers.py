@@ -3,7 +3,7 @@ Este archivo define los routers para la API.
 Aquí se importan los routers de las diferentes versiones de la API y se exportan para su uso en la aplicación principal.
 """
 from features.projects_releases.infrastructure.api.releases import router as releases_router
-from features.identity.infrastructure.api.auth import router as auth_router
+from features.identity.infrastructure.api.authentication import router as auth_router
 from features.verification.infrastructure.api.execution import router as execution_router
 from features.verification.infrastructure.api.results import router as results_router
 from features.reporting.infrastructure.api.exports import router as exports_router
@@ -13,7 +13,7 @@ from features.connectors.infrastructure.api.connectors import router as connecto
 from features.verification.infrastructure.api.profiles import router as profiles_router
 from features.verification.infrastructure.api.tasks import router as tasks_router
 from features.identity.infrastructure.api.users import router as users_router
-from features.identity.infrastructure.api.custom_roles import router as custom_roles_router
+from features.identity.infrastructure.api.roles import router as custom_roles_router
 from features.reporting.infrastructure.api.dashboard import router as dashboard_router
 from features.identity.infrastructure.api.api_keys import router as api_keys_router
 from features.verification.infrastructure.api.templates import router as templates_router

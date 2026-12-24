@@ -2,17 +2,25 @@ from typing import Annotated, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.identity.application.ports.i_custom_role_service import ICustomRoleService
-from features.identity.infrastructure.api.providers import get_custom_role_service
-from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import (
     require_permission,
     require_custom_role_access,
     require_org_access,
 )
 from shared.domain.enums import Permission
-from shared.domain.exceptions import EntityNotFoundError, ValidationError, DuplicateEntityError
+from shared.domain.exceptions import EntityNotFoundError, DuplicateEntityError
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.identity.application.roles.create_role import CreateRole
+from features.identity.application.roles.delete_role import DeleteRole
+from features.identity.application.roles.list_roles import ListRoles
+from features.identity.application.roles.update_role import UpdateRole
+from features.identity.infrastructure.api.providers import (
+    provide_create_role,
+    provide_delete_role,
+    provide_list_roles,
+    provide_update_role,
+)
 
 router = APIRouter(tags=["Custom Roles"])
 
@@ -37,7 +45,7 @@ async def list_custom_roles(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[ICustomRoleService, Depends(get_custom_role_service)],
+    list_roles: Annotated[ListRoles, Depends(provide_list_roles)],
 ):
     """Lista los roles personalizados de una organización.
 
@@ -51,7 +59,7 @@ async def list_custom_roles(
         - 403 Forbidden si el usuario no tiene acceso.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    roles = await service.list_roles(organization_id=org_id)
+    roles = await list_roles.execute(organization_id=org_id)
     return [
         {
             "id": str(r.id),
@@ -70,7 +78,7 @@ async def create_custom_role(
     payload: CustomRoleCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[ICustomRoleService, Depends(get_custom_role_service)],
+    create_role: Annotated[CreateRole, Depends(provide_create_role)],
 ):
     """Crea un rol personalizado dentro de una organización.
 
@@ -90,7 +98,7 @@ async def create_custom_role(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        role = await service.create_role(
+        role = await create_role.execute(
             organization_id=org_id,
             name=payload.name,
             permissions=[Permission(p) for p in payload.permissions],
@@ -114,7 +122,7 @@ async def update_custom_role(
     payload: CustomRoleUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[None, Depends(require_custom_role_access())],
-    service: Annotated[ICustomRoleService, Depends(get_custom_role_service)],
+    update_role: Annotated[UpdateRole, Depends(provide_update_role)],
 ):
     """Actualiza un rol personalizado existente.
 
@@ -131,7 +139,7 @@ async def update_custom_role(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        role = await service.update_role(
+        role = await update_role.execute(
             role_id=role_id,
             name=payload.name,
             permissions=[Permission(p) for p in payload.permissions] if payload.permissions else None,
@@ -157,7 +165,7 @@ async def delete_custom_role(
     role_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[None, Depends(require_custom_role_access())],
-    service: Annotated[ICustomRoleService, Depends(get_custom_role_service)],
+    delete_role: Annotated[DeleteRole, Depends(provide_delete_role)],
 ):
     """Elimina un rol personalizado.
 
@@ -176,6 +184,6 @@ async def delete_custom_role(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        await service.delete_role(role_id=role_id, requested_by=current_user.user_id)
+        await delete_role.execute(role_id=role_id, requested_by=current_user.user_id)
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

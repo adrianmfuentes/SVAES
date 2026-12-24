@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Optional, Dict, Any
+from typing import Optional
 from uuid import UUID
 
 from shared.domain.enums import UserRole
@@ -17,7 +17,7 @@ class TokenPayload:
     token_version: Optional[int] = None
 
 
-class ITokenService(ABC):
+class ITokenIssuer(ABC):
     @abstractmethod
     def create_access_token(
         self,

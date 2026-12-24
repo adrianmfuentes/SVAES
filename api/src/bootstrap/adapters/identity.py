@@ -3,6 +3,8 @@ from uuid import UUID
 
 from features.identity.application.ports.i_organization_directory import OrganizationSummary
 from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
+from features.identity.application.api_keys.validate_api_key import ValidateApiKey
+from features.identity.domain.api_key import APIKey
 
 
 class OrganizationDirectory:
@@ -17,3 +19,13 @@ class OrganizationDirectory:
 
     async def delete(self, organization_id: UUID) -> None:
         await self._organizations.delete(organization_id)
+
+
+class ApiKeyValidator:
+    """Puerto `IApiKeyValidator` de `shared` sobre el caso de uso de `identity`."""
+
+    def __init__(self, validate: ValidateApiKey) -> None:
+        self._validate = validate
+
+    async def validate_api_key(self, raw_key: str) -> APIKey | None:
+        return await self._validate.execute(raw_key)

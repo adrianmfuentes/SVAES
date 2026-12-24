@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.ext.asyncio.engine import create_async_engine
 
 from bootstrap.adapters.organizations import OrganizationMembers, OrganizationProvisioner
-from features.identity.application.use_cases.create_access_request import CreateAccessRequest
+from features.identity.application.access_requests.create_access_request import CreateAccessRequest
 from features.organizations.application.lifecycle.provision_organization import ProvisionOrganization
 from shared.infrastructure.database.models import Base
 from shared.infrastructure.database.models.access_request_model import AccessRequestModel
