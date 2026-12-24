@@ -129,6 +129,9 @@ async def list_global_releases(
     service: Annotated[IReleaseService, Depends(get_release_service)],
 ):
     org_id = None if current_user.role == UserRole.U3 else current_user.organization_id
+    # None significa "todas las organizaciones": solo válido para el administrador global.
+    if org_id is None and current_user.role != UserRole.U3:
+        return []
     releases = await service.list_org_releases(organization_id=org_id)
     return [
         {
@@ -235,7 +238,10 @@ async def archive_release(
         - 404 Not Found si la release no se encuentra
         - 500 Internal Server Error para cualquier otro error inesperado
     """
-    await service.update_status(release_id=id, status=ReleaseStatus.ARCHIVADA)
+    try:
+        await service.update_status(release_id=id, status=ReleaseStatus.ARCHIVADA)
+    except ValidationError as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     return {"message": "Release archivada con éxito"}
 
 

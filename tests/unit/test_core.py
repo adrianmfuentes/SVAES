@@ -300,13 +300,13 @@ class TestRateLimitMiddleware:
     """Verify rate_limit limiter instantiation and configuration."""
 
     def test_limiter_is_instantiated(self):
-        """Branch: rate_limit limiter is a Limiter instance with get_ipaddr"""
+        """Branch: rate_limit limiter is a Limiter instance with client_ip"""
         from slowapi import Limiter
-        from slowapi.util import get_ipaddr
+        from shared.infrastructure.rate_limit import client_ip
         from shared.infrastructure.rate_limit import limiter
 
         assert isinstance(limiter, Limiter)
-        assert limiter._key_func is get_ipaddr  # type: ignore[attr-defined]
+        assert limiter._key_func is client_ip  # type: ignore[attr-defined]
 
 # ── rate limit functions ──────────────────────────────────────────────────
 

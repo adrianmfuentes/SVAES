@@ -10,7 +10,7 @@ class User:
     email: str
     hashed_password: str
     display_name: str
-    role: UserRole
+    role: UserRole  # rol efectivo; ver _get_role/_set_role
     is_active: bool = True
     failed_login_attempts: int = 0
     locked_until: Optional[datetime] = None
@@ -37,6 +37,24 @@ class User:
         # user's active organization); this must replace it, not append, or
         # switching/reassigning the active org silently keeps the old value.
         self.organization_ids = [] if value is None else [value]
+
+
+def _get_role(user: User) -> UserRole:
+    return UserRole.U3 if user.is_platform_admin else user.org_role
+
+
+def _set_role(user: User, value: UserRole) -> None:
+    if value == UserRole.U3:
+        user.is_platform_admin = True
+    else:
+        user.org_role = value
+
+
+# ADMIN es un permiso de plataforma, independiente del rol en la organización activa:
+# asignar un rol de organización nunca lo quita. Revocarlo exige is_platform_admin = False.
+User.is_platform_admin = False
+User.org_role = UserRole.U2
+User.role = property(_get_role, _set_role)  # pyright: ignore[reportAttributeAccessIssue]
 
 
 @dataclass

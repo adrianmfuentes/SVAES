@@ -5,4 +5,7 @@ from shared.domain.enums import ReleaseStatus
 
 
 class IVerificationOutcomeStore(Protocol):
-    async def save(self, result: VerificationResult, status: ReleaseStatus) -> VerificationResult: ...
+    async def save(
+        self, result: VerificationResult, status: ReleaseStatus, task_id: str
+    ) -> VerificationResult | None:
+        """Devuelve None, sin guardar nada, si la release ya no espera esta verificación."""

@@ -40,6 +40,7 @@ class ActivateAccount:
         user.is_active = True
         user.activation_token = None
         user.activation_token_expiry = None
+        user.token_version += 1
         await self._users.update(user)
         return user.email
 

@@ -6,7 +6,7 @@ from features.projects_releases.application.ports.i_release_service import IRele
 from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
 from features.projects_releases.application.ports.i_project_repository import IProjectRepository
 from features.verification.application.ports.i_profile_repository import IProfileRepository
-from features.projects_releases.domain.release import Release
+from features.projects_releases.domain.release import FROZEN_STATUSES, VERDICT_STATUSES, Release
 from features.projects_releases.domain.artifact import Artifact
 from shared.domain.enums import ReleaseStatus
 from shared.domain.exceptions import ValidationError
@@ -97,9 +97,13 @@ class CreateReleaseUseCase(IReleaseService):
         release = await self.release_repository.get_by_id(release_id)
         if not release:
             raise ValidationError("No se encontró el release para actualizar.")
+        if release.status in FROZEN_STATUSES:
+            raise ValidationError("No se puede modificar una release en verificación o archivada.")
         if version is not None:
             if not self._is_valid_semver(version):
                 raise ValidationError("La versión debe cumplir SemVer 2.0.0")
+            if version != str(release.version) and release.status in VERDICT_STATUSES:
+                release.status = ReleaseStatus.PENDIENTE
             release.version = version
         if name is not None:
             release.name = name
@@ -116,55 +120,15 @@ class CreateReleaseUseCase(IReleaseService):
         return release
 
     async def update_status(self, release_id: UUID, status: ReleaseStatus) -> Release:
+        current = await self.release_repository.get_by_id(release_id)
+        if current and current.status == ReleaseStatus.EN_VERIFICACION:
+            raise ValidationError("Cancela la verificación en curso antes de cambiar el estado.")
         release = await self.release_repository.update_status(release_id, status)
         if not release:
             raise ValidationError("No se encontró el release para actualizar su estado.")
         return release
     
     
-    async def add_artifact(
-        self,
-        release_id: UUID,
-        connector_instance_id: UUID,
-        connector_implementation: str,
-        artifact_type: str,
-        external_ref: str,
-        metadata: Optional[dict] = None,
-    ) -> Artifact:
-        release = await self.release_repository.get_by_id(release_id)
-        if not release:
-            raise ValidationError("No se encontró el release para agregar el artifact.")
-        
-        artifact = Artifact(
-            id=uuid4(),
-            release_id=release_id,
-            connector_instance_id=connector_instance_id,
-            connector_implementation=connector_implementation,
-            artifact_type=artifact_type,
-            external_ref=external_ref,
-            metadata=metadata or {}
-        )
-        
-        release.artifacts.append(artifact)
-        await self.release_repository.update(release)
-        return artifact
-    
-
-    async def remove_artifact(self, artifact_id: UUID) -> None:
-        artifact = await self.release_repository.get_artifact_by_id(artifact_id)
-        if not artifact:
-            raise ValidationError("No se encontró el artifact para eliminar.")
-        
-        release_id = artifact["release_id"] if isinstance(artifact, dict) else artifact.release_id
-        release = await self.release_repository.get_by_id(release_id)
-        if not release:
-            raise ValidationError("No se encontró el release asociado al artifact.")
-        
-        release.artifacts = [a for a in release.artifacts if a.id != artifact_id]
-        await self.release_repository.update(release)
-        await self.release_repository.delete_artifact(artifact_id)
-    
-
     async def list_artifacts(self, release_id: UUID, skip: int = 0, limit: int = 100) -> list[Artifact]:
         release = await self.release_repository.get_by_id(release_id)
         if not release:

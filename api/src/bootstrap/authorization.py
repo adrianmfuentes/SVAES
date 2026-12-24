@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from bootstrap.authentication import CurrentUser, get_current_user
+from bootstrap.authentication import CurrentUser, get_current_user, resolve_org_role
 from bootstrap.repositories import get_api_key_repository, get_connector_repository, get_custom_role_repository, get_notification_repository, get_organization_repository, get_profile_repository, get_project_repository, get_release_repository, get_rule_repository, get_user_membership_repository
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fastapi import Depends
 from fastapi import HTTPException
+from fastapi import Request
 from fastapi import status
 from features.connectors.infrastructure.persistence.connector_repository import SqlConnectorRepository
 from features.identity.infrastructure.persistence.api_key_repository import SqlAPIKeyRepository
@@ -29,10 +30,34 @@ class ProjectAccess:
     project: Optional[Project] = None
 
 
+async def _in_target_org(user: CurrentUser, request: Request, org_repo, membership_repo) -> CurrentUser:
+    """El rol es por organización: en rutas /organizations/{org_id}/... manda el de esa organización."""
+    raw = request.path_params.get("org_id")
+    if user.role == UserRole.U3 or raw is None:
+        return user
+    try:
+        org_id = UUID(str(raw))
+    except ValueError:
+        return user  # la validación de la ruta responde 422
+    if org_id == user.organization_id:
+        return user
+    role = await resolve_org_role(user.user_id, org_id, org_repo, membership_repo)
+    if role is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes acceso a esta organización",
+        )
+    return replace(user, role=role)
+
+
 def require_permission(permission: Permission):
-    def dependency(
+    async def dependency(
+        request: Request,
         current_user: CurrentUser = Depends(get_current_user),
+        org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        membership_repo: SqlUserMembershipRepository = Depends(get_user_membership_repository),
     ) -> CurrentUser:
+        current_user = await _in_target_org(current_user, request, org_repo, membership_repo)
         if not current_user.role.has_permission(permission):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -70,6 +95,7 @@ def require_project_access():
         current_user: CurrentUser = Depends(get_current_user),
         project_repo: SqlProjectRepository = Depends(get_project_repository),
         org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        org_id: Optional[UUID] = None,
     ) -> ProjectAccess:
         project = None
         if current_user.role != UserRole.U3:
@@ -77,6 +103,11 @@ def require_project_access():
             if not project:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proyecto no encontrado")
 
+            if org_id is not None and project.organization_id != org_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="El proyecto no pertenece a esta organización",
+                )
             if project.organization_id != current_user.organization_id:
                 org = await org_repo.get_by_id(project.organization_id)
                 if not (org and org.owner_id == current_user.user_id):
@@ -165,13 +196,20 @@ def require_connector_access():
         current_user: CurrentUser = Depends(get_current_user),
         connector_repo: SqlConnectorRepository = Depends(get_connector_repository),
         org_repo: SqlOrganizationRepository = Depends(get_organization_repository),
+        org_id: Optional[UUID] = None,
     ) -> CurrentUser:
         if current_user.role != UserRole.U3:
             connector = await connector_repo.get_by_id(connector_id)
             if not connector:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conector no encontrado")
 
-            if connector.organization_id != current_user.organization_id:
+            if org_id is not None:
+                if connector.organization_id != org_id:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="No tienes acceso a este conector",
+                    )
+            elif connector.organization_id != current_user.organization_id:
                 org = await org_repo.get_by_id(connector.organization_id)
                 if not (org and org.owner_id == current_user.user_id):
                     raise HTTPException(
@@ -182,7 +220,7 @@ def require_connector_access():
     return dependency  # NOSONAR
 
 
-def require_profile_access():
+def require_profile_access(write: bool = False):
     async def dependency(
         profile_id: UUID,
         current_user: CurrentUser = Depends(get_current_user),
@@ -195,6 +233,11 @@ def require_profile_access():
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Perfil no encontrado")
 
             if profile.is_system:
+                if write:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Solo un administrador puede modificar un perfil del sistema",
+                    )
                 return
 
             if profile.organization_id != current_user.organization_id:
@@ -226,6 +269,11 @@ def require_rule_access():
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Regla no encontrada")
 
             profile = await profile_repo.get_by_id(rule.profile_id)
+            if profile and profile.is_system:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Solo un administrador puede modificar un perfil del sistema",
+                )
             if profile and profile.organization_id != current_user.organization_id:
                 if profile.organization_id is None:
                     raise HTTPException(

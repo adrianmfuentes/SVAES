@@ -14,9 +14,12 @@ class SqlVerificationOutcomeStore:
     def __init__(self, release_repository: Callable[[AsyncSession], IReleaseRepository]) -> None:
         self._release_repository = release_repository
 
-    async def save(self, result: VerificationResult, status: ReleaseStatus) -> VerificationResult:
+    async def save(
+        self, result: VerificationResult, status: ReleaseStatus, task_id: str
+    ) -> VerificationResult | None:
         session = AsyncSessionLocal()
         async with SqlUnitOfWork(session).transaction():
-            saved = await SqlVerificationResultRepository(session).save(result)
-            await self._release_repository(session).update_status(result.release_id, status)
-        return saved
+            releases = self._release_repository(session)
+            if not await releases.complete_verification(result.release_id, task_id, status):
+                return None
+            return await SqlVerificationResultRepository(session).save(result)

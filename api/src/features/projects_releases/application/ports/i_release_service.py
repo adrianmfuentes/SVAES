@@ -47,22 +47,6 @@ class IReleaseService(ABC):
         pass
 
     @abstractmethod
-    async def add_artifact(
-        self,
-        release_id: UUID,
-        connector_instance_id: UUID,
-        connector_implementation: str,
-        artifact_type: str,
-        external_ref: str,
-        metadata: Optional[dict] = None,
-    ) -> Artifact:
-        pass
-
-    @abstractmethod
-    async def remove_artifact(self, artifact_id: UUID) -> None:
-        pass
-
-    @abstractmethod
     async def list_artifacts(
         self, release_id: UUID, skip: int = 0, limit: int = 100
     ) -> List[Artifact]:

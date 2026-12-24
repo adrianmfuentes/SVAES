@@ -121,7 +121,7 @@ async def update_profile(
     profile_id: UUID,
     payload: ProfileUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
-    _: Annotated[None, Depends(require_profile_access())],
+    _: Annotated[None, Depends(require_profile_access(write=True))],
     service: Annotated[IProfileService, Depends(get_profile_service)],
 ):
     """Endpoint para actualizar un perfil existente.
@@ -167,7 +167,7 @@ async def update_profile(
 async def delete_profile(
     profile_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
-    _: Annotated[None, Depends(require_profile_access())],
+    _: Annotated[None, Depends(require_profile_access(write=True))],
     service: Annotated[IProfileService, Depends(get_profile_service)],
 ):
     """Endpoint para eliminar un perfil existente.
@@ -248,7 +248,7 @@ async def add_rule(
     profile_id: UUID,
     payload: RuleCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_RULES))],
-    _: Annotated[None, Depends(require_profile_access())],
+    _: Annotated[None, Depends(require_profile_access(write=True))],
     service: Annotated[IProfileService, Depends(get_profile_service)],
 ):
     """Endpoint para agregar una nueva regla a un perfil existente.

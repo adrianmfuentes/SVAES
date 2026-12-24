@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # API Key pepper (salt for hashing)
     api_key_pepper: str
 
+    # Alta pública en /auth/register. Cerrada: las cuentas entran por invitación o solicitud de acceso.
+    allow_public_registration: bool = False
+
     # Encryption — None triggers ephemeral key generation (see validator below)
     encryption_key: str | None = None
 

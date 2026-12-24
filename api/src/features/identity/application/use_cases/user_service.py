@@ -76,11 +76,13 @@ class UserService(IUserService):
         for membership in memberships:
             member = await self._user_repo.get_by_id(membership.user_id)
             if member:
+                member.is_platform_admin = False  # el listado muestra el rol en esta organización
                 member.role = membership.role
                 users.append(member)
         return users
 
     async def invite_user(self, organization_id: UUID, email: str, role: UserRole, requested_by: UUID) -> User:
+        self._ensure_organization_role(role)
         org = await self._org_repo.get_by_id(organization_id)
         if not org:
             raise EntityNotFoundError(f"Organización no encontrada: {organization_id}")
@@ -110,6 +112,11 @@ class UserService(IUserService):
         _log.info("User invited: by=%s org=%s role=%s", requested_by, organization_id, role.value)
 
         return created
+
+    @staticmethod
+    def _ensure_organization_role(role: UserRole) -> None:
+        if role == UserRole.U3:
+            raise ValidationError("El rol ADMIN es de plataforma y no se asigna desde una organización")
 
     async def _invite_existing_user(
         self,
@@ -194,6 +201,8 @@ class UserService(IUserService):
 
         if org.owner_id == user_id:
             raise ValidationError("No se puede cambiar el rol del Owner de la organización")
+
+        self._ensure_organization_role(new_role)
 
         if self._membership_repo:
             await self._membership_repo.update_role(user_id, organization_id, new_role)
@@ -329,7 +338,11 @@ class UserService(IUserService):
             raise EntityNotFoundError(f"Usuario no encontrado: {user_id}")
 
         old_role = user.role
-        user.role = new_role
+        user.is_platform_admin = new_role == UserRole.U3
+        if new_role != UserRole.U3:
+            user.role = new_role
+        if old_role != new_role:
+            user.token_version += 1  # invalida los tokens emitidos con el rol anterior
         updated = await self._user_repo.update(user)
 
         self._audit_logger.log(AuditEntry(

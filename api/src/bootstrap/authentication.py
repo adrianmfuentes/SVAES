@@ -94,6 +94,13 @@ async def _validate_api_key(raw_key: str) -> Optional[CurrentUser]:
         if not db_user or not db_user.is_active:
             return None
         role = db_user.role
+        key_org = api_key.organization_id
+        if role != UserRole.U3 and key_org and key_org != db_user.organization_id:
+            role = await resolve_org_role(
+                api_key.user_id, key_org, SqlOrganizationRepository(), SqlUserMembershipRepository()
+            )
+            if role is None:
+                return None
         return CurrentUser(
             user_id=api_key.user_id,
             role=role,
@@ -127,6 +134,17 @@ def get_current_user_role(
         return UserRole(payload.role)
     except ValueError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
+
+
+async def resolve_org_role(user_id: UUID, org_id: UUID, org_repo, membership_repo) -> Optional[UserRole]:
+    """Rol del usuario en una organización distinta de la activa; None si no pertenece."""
+    org = await org_repo.get_by_id(org_id)
+    if not org:
+        return None
+    if org.owner_id == user_id:
+        return UserRole.U4
+    membership = await membership_repo.get(user_id, org_id)
+    return membership.role if membership else None
 
 
 @dataclass

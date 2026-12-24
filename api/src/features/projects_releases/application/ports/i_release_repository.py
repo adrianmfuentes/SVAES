@@ -43,6 +43,12 @@ class IReleaseRepository(ABC):
         pass
 
     @abstractmethod
+    async def complete_verification(
+        self, release_id: uuid.UUID, task_id: str, status: ReleaseStatus
+    ) -> bool:
+        """Aplica el veredicto solo si la release sigue verificándose con esa tarea."""
+
+    @abstractmethod
     async def update_pending_task(
         self,
         release_id: uuid.UUID,

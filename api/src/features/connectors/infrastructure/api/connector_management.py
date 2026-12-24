@@ -7,9 +7,10 @@ from bootstrap.dependencies import (
     get_connector_service,
     CurrentUser,
     require_org_access,
+    require_permission,
     require_connector_access,
 )
-from shared.domain.enums import ConnectorStatus
+from shared.domain.enums import ConnectorStatus, Permission
 from shared.domain.exceptions import (
     EntityNotFoundError,
     ValidationError,
@@ -84,7 +85,8 @@ async def list_connectors(
 async def register_connector(
     org_id: UUID,
     payload: ConnectorCreateRequest,
-    current_user: Annotated[CurrentUser, Depends(require_org_access())],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
+    __: Annotated[CurrentUser, Depends(require_org_access())],
     service: Annotated[IConnectorService, Depends(get_connector_service)],
 ):
     """Endpoint para registrar un nuevo conector en una organización.
@@ -129,7 +131,8 @@ async def update_connector(
     org_id: UUID,
     connector_id: UUID,
     payload: ConnectorUpdateRequest,
-    current_user: Annotated[CurrentUser, Depends(require_org_access())],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
+    __: Annotated[CurrentUser, Depends(require_org_access())],
     service: Annotated[IConnectorService, Depends(get_connector_service)],
     _: Annotated[None, Depends(require_connector_access())],
 ):
@@ -179,7 +182,8 @@ async def toggle_connector_status(
     org_id: UUID,
     connector_id: UUID,
     payload: ConnectorToggleRequest,
-    current_user: Annotated[CurrentUser, Depends(require_org_access())],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
+    __: Annotated[CurrentUser, Depends(require_org_access())],
     service: Annotated[IConnectorService, Depends(get_connector_service)],
     _: Annotated[None, Depends(require_connector_access())],
 ):
@@ -223,7 +227,8 @@ async def configure_connector_webhook(
     org_id: UUID,
     connector_id: UUID,
     payload: ConnectorWebhookConfigRequest,
-    current_user: Annotated[CurrentUser, Depends(require_org_access())],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
+    __: Annotated[CurrentUser, Depends(require_org_access())],
     service: Annotated[IConnectorService, Depends(get_connector_service)],
     _: Annotated[None, Depends(require_connector_access())],
 ):
@@ -270,7 +275,8 @@ async def configure_connector_webhook(
 async def delete_connector(
     org_id: UUID,
     connector_id: UUID,
-    current_user: Annotated[CurrentUser, Depends(require_org_access())],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
+    __: Annotated[CurrentUser, Depends(require_org_access())],
     _: Annotated[None, Depends(require_connector_access())],
     service: Annotated[IConnectorService, Depends(get_connector_service)],
 ):
@@ -302,7 +308,8 @@ async def test_connector(
     request: Request,
     org_id: UUID,
     connector_id: UUID,
-    current_user: Annotated[CurrentUser, Depends(require_org_access())],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
+    __: Annotated[CurrentUser, Depends(require_org_access())],
     _: Annotated[None, Depends(require_connector_access())],
     service: Annotated[IConnectorService, Depends(get_connector_service)],
 ):

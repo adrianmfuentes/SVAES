@@ -4,6 +4,16 @@ from typing import Optional
 import uuid
 from shared.domain.enums import ReleaseStatus
 
+# Estados en los que ni la release ni sus artefactos admiten cambios.
+FROZEN_STATUSES = (ReleaseStatus.EN_VERIFICACION, ReleaseStatus.ARCHIVADA)
+# Estados con un veredicto que deja de valer si cambia lo que se verificó.
+VERDICT_STATUSES = (
+    ReleaseStatus.VALIDA,
+    ReleaseStatus.NO_VALIDA,
+    ReleaseStatus.CON_ADVERTENCIAS,
+    ReleaseStatus.INCOMPLETA,
+)
+
 @dataclass
 class Release:
     name: str

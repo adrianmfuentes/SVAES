@@ -57,6 +57,7 @@ class RunVerification:
 
         profile = await self._profiles.get_by_id(release.profile_id)
         if not profile:
+            await self._releases.update_status(release_id, release.previous_status or ReleaseStatus.PENDIENTE)
             return {"error": f"Profile {release.profile_id} not found"}
 
         artifact_count = len(release.artifacts) if release.artifacts else 0
@@ -127,10 +128,13 @@ class RunVerification:
 
         try:
             final_status = _VERDICT_TO_STATUS[engine_result.verdict]
-            saved_result = await self._outcomes.save(verification_result, final_status)
+            saved_result = await self._outcomes.save(verification_result, final_status, task_id)
         except Exception:
             await self._releases.update_status(release_id, ReleaseStatus.PENDIENTE)
             raise
+
+        if saved_result is None:
+            return {"release_id": str(release_id), "task_id": task_id, "discarded": True}
 
         notify_stage = save_stage + 1
         report_progress(notify_stage, total_stages, 'notifying')

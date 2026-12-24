@@ -366,16 +366,6 @@ class TestReleaseServiceUnit:
         result = await service.update_release(rel.id, name="new", description="desc")
         assert result.name == "new"
 
-    async def test_add_artifact_appends_and_updates(self, svc):
-        """Branch: release found → artifact appended"""
-        service, rel_repo, *_ = svc
-        rel = _make_release()
-        rel_repo.get_by_id = AsyncMock(return_value=rel)
-        rel_repo.update = AsyncMock(return_value=rel)
-        artifact = await service.add_artifact(rel.id, uuid4(), "JIRA", "TICKET", "J-1")
-        assert len(rel.artifacts) == 1
-        assert artifact.external_ref == "J-1"
-
     async def test_restore_release_archived_succeeds(self, svc):
         """Branch: ARCHIVADA → status set to BORRADOR"""
         service, rel_repo, *_ = svc
@@ -1034,16 +1024,18 @@ class TestHandleIncomingWebhookUseCase:
         project_repo = AsyncMock()
         organization_repo = AsyncMock()
         release_service = AsyncMock()
+        artifact_service = AsyncMock()
         verification_service = AsyncMock()
         use_case = HandleIncomingWebhookUseCase(
             connector_repository=connector_repo,
             project_repository=project_repo,
             organization_repository=organization_repo,
             release_service=release_service,
+            artifact_service=artifact_service,
             verification_service=verification_service,
             credential_encryptor=FernetCredentialEncryptor(_VALID_FERNET_KEY),
         )
-        return use_case, connector_repo, project_repo, organization_repo, release_service, verification_service
+        return use_case, connector_repo, project_repo, organization_repo, release_service, artifact_service, verification_service
 
     def _connector(self, secret_plaintext: bytes = b"s3cr3t", **overrides):
         from features.connectors.domain.connector_instance import ConnectorInstance
@@ -1067,7 +1059,7 @@ class TestHandleIncomingWebhookUseCase:
         return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
 
     async def test_valid_tag_event_creates_release_and_launches_verification(self, uc):
-        use_case, connector_repo, project_repo, organization_repo, release_service, verification_service = uc
+        use_case, connector_repo, project_repo, organization_repo, release_service, artifact_service, verification_service = uc
         from features.organizations.domain.organization import Organization
         from features.projects_releases.domain.release import Release
 
@@ -1084,7 +1076,7 @@ class TestHandleIncomingWebhookUseCase:
             version="1.0.0", created_by=owner_id,
         )
         release_service.create_release = AsyncMock(return_value=release)
-        release_service.add_artifact = AsyncMock()
+        artifact_service.add_artifact = AsyncMock()
         verification_service.launch_verification = AsyncMock(return_value="task-id")
 
         body = b'{"ref_type":"tag","ref":"v1.0.0"}'
@@ -1097,7 +1089,7 @@ class TestHandleIncomingWebhookUseCase:
         _, kwargs = release_service.create_release.call_args
         assert kwargs["version"] == "1.0.0"
         assert kwargs["user_id"] == owner_id
-        release_service.add_artifact.assert_awaited_once()
+        artifact_service.add_artifact.assert_awaited_once()
         verification_service.launch_verification.assert_awaited_once_with(release_id=release.id, requested_by=owner_id)
 
 # ── ConnectorServiceRemaining ─────────────────────────────────────────────────
@@ -1237,30 +1229,6 @@ class TestReleaseServiceFinal:
         project_repo = AsyncMock()
         profile_repo = AsyncMock()
         return CreateReleaseUseCase(release_repo, project_repo, profile_repo, audit_logger=get_audit_logger()), release_repo
-
-    async def test_remove_artifact(self, svc):
-        """Branch: remove_artifact removes artifact from release and deletes"""
-        service, release_repo = svc
-        from features.projects_releases.domain.release import Release
-        from features.projects_releases.domain.artifact import Artifact
-
-        art_id = uuid4()
-        artifact = Artifact(
-            id=art_id, release_id=uuid4(), connector_instance_id=uuid4(),
-            connector_implementation="JIRA", artifact_type="TAREA",
-            external_ref="REF-1",
-        )
-        r = Release(
-            id=artifact.release_id, name="r1", version="1.0", project_id=uuid4(),
-            profile_id=uuid4(), created_by=uuid4(), artifacts=[artifact],
-        )
-        release_repo.get_artifact_by_id = AsyncMock(return_value=artifact)
-        release_repo.get_by_id = AsyncMock(return_value=r)
-        release_repo.update = AsyncMock()
-        release_repo.delete_artifact = AsyncMock()
-
-        await service.remove_artifact(art_id)
-        release_repo.delete_artifact.assert_awaited_once()
 
 # ── ManageApiKeysGap ──────────────────────────────────────────────────────────
 
@@ -1402,14 +1370,14 @@ class TestUserServiceMultiOrg:
         return service, user_repo, org_repo, pw_hasher, membership_repo
 
     async def test_invite_existing_active_user_to_second_org_adds_membership(self, svc):
-        """An admin of org A can be invited into org B as OPERATOR without disturbing org A."""
+        """A manager of org A can be invited into org B as OPERATOR without disturbing org A."""
         from features.organizations.domain.organization import Organization
         from shared.domain.enums import UserRole
         service, user_repo, org_repo, _, membership_repo = svc
 
         org_a = uuid4()
         org_b = uuid4()
-        existing = _make_user(role=UserRole.U3, organization_id=org_a)
+        existing = _make_user(role=UserRole.U4, organization_id=org_a)
         existing.is_active = True
         existing.activation_token = None
 

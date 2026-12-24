@@ -3,6 +3,7 @@ import json
 from typing import Mapping, Optional
 from uuid import UUID
 
+from features.projects_releases.application.ports.i_artifact_service import IArtifactService
 from features.projects_releases.application.ports.i_release_service import IReleaseService
 from features.verification.application.ports.i_verification_service import IVerificationService
 from shared.application.i_credential_encryptor import ICredentialEncryptor
@@ -15,6 +16,7 @@ from features.connectors.application.use_cases.webhook_payload_parser import (
     version_from_tag_name,
 )
 from features.connectors.domain.webhook_signature import signature_header_name, verify_webhook_signature
+from shared.domain.enums import ArtifactType
 from shared.domain.exceptions import EntityNotFoundError, InvalidWebhookSignatureError, ValidationError
 
 _log = logging.getLogger(__name__)
@@ -35,6 +37,7 @@ class HandleIncomingWebhookUseCase:
         project_repository: IProjectRepository,
         organization_repository: IOrganizationRepository,
         release_service: IReleaseService,
+        artifact_service: IArtifactService,
         verification_service: IVerificationService,
         *,
         credential_encryptor: ICredentialEncryptor,
@@ -44,6 +47,7 @@ class HandleIncomingWebhookUseCase:
         self._project_repo = project_repository
         self._organization_repo = organization_repository
         self._release_service = release_service
+        self._artifact_service = artifact_service
         self._verification_service = verification_service
 
     async def handle_source_control_event(
@@ -93,6 +97,8 @@ class HandleIncomingWebhookUseCase:
         if not organization or not organization.owner_id:
             raise ValidationError("La organización no tiene un propietario asignado.")
         actor_id = organization.owner_id
+        if not project.profile_id:
+            raise ValidationError("El proyecto no tiene un perfil de verificación asignado.")
 
         release = await self._release_service.create_release(
             name=f"{project.name} {event.tag_name}",
@@ -101,11 +107,11 @@ class HandleIncomingWebhookUseCase:
             user_id=actor_id,
             description=f"Creada automáticamente desde el webhook de {connector.connector_implementation} (tag {event.tag_name}).",
         )
-        await self._release_service.add_artifact(
+        await self._artifact_service.add_artifact(
             release_id=release.id,
             connector_instance_id=connector_id,
             connector_implementation=connector.connector_implementation,
-            artifact_type="CODIGO",
+            artifact_type=ArtifactType.CODIGO,
             external_ref=event.external_ref,
         )
         await self._verification_service.launch_verification(release_id=release.id, requested_by=actor_id)

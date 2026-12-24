@@ -66,6 +66,9 @@ class VerificationService(IVerificationService):
         if not release.artifacts or len(release.artifacts) == 0:
             raise ValidationError("No se puede verificar una release sin artefactos asociados.")
 
+        if not release.profile_id:
+            raise ValidationError("No se puede verificar una release sin perfil de verificación.")
+
         previous_status = release.status
         await self._release_repo.update_pending_task(release_id, None, previous_status)
         await self._release_repo.update_status(release_id, ReleaseStatus.EN_VERIFICACION)

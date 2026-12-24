@@ -9,8 +9,9 @@ from features.connectors.infrastructure.gateways.artifact_probe import HttpConne
 from features.connectors.infrastructure.gateways.connector_registry import ConnectorRegistry
 from features.connectors.infrastructure.persistence.connector_repository import SqlConnectorRepository
 from features.organizations.infrastructure.persistence.organization_repository import SqlOrganizationRepository
+from features.projects_releases.application.ports.i_artifact_service import IArtifactService
 from features.projects_releases.application.ports.i_release_service import IReleaseService
-from features.projects_releases.container import get_release_service
+from features.projects_releases.container import get_artifact_service, get_release_service
 from features.projects_releases.infrastructure.persistence.project_repository import SqlProjectRepository
 from features.verification.application.ports.i_verification_service import IVerificationService
 from features.verification.container import get_verification_service
@@ -23,6 +24,7 @@ def get_webhook_use_case(
     project_repo: SqlProjectRepository = Depends(get_project_repository),
     organization_repo: SqlOrganizationRepository = Depends(get_organization_repository),
     release_service: IReleaseService = Depends(get_release_service),
+    artifact_service: IArtifactService = Depends(get_artifact_service),
     verification_service: IVerificationService = Depends(get_verification_service),
 ) -> HandleIncomingWebhookUseCase:
     return HandleIncomingWebhookUseCase(
@@ -30,6 +32,7 @@ def get_webhook_use_case(
         project_repository=project_repo,
         organization_repository=organization_repo,
         release_service=release_service,
+        artifact_service=artifact_service,
         verification_service=verification_service,
         credential_encryptor=create_credential_encryptor(),
     )

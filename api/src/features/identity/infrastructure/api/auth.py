@@ -8,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from features.identity.application.ports.i_auth_service import IAuthService
 from features.identity.application.ports.i_user_service import IUserService
 from bootstrap.dependencies import get_auth_service, get_user_service, get_current_user, CurrentUser
+from bootstrap.dependencies import get_settings_dependency
+from shared.infrastructure.config import Settings
 from features.identity.application.use_cases.account_recovery import (
     AccountTokenExpired, ActivateAccount, RequestPasswordReset, ResetPassword,
 )
@@ -192,7 +194,12 @@ async def register(
     request: Request,
     payload: RegisterRequest,
     user_service: Annotated[IUserService, Depends(get_user_service)],
+    settings: Annotated[Settings, Depends(get_settings_dependency)],
 ):
+    # Sin verificación de email, cualquiera podría registrar el correo de otro y
+    # quedarse con la cuenta cuando su dueño fuese invitado.
+    if not settings.allow_public_registration:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El registro público está deshabilitado")
     now = datetime.now(timezone.utc)
     try:
         user = await user_service.create_user(

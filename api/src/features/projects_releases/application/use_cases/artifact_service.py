@@ -6,11 +6,13 @@ from features.projects_releases.application.ports.i_release_repository import IR
 from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
 from features.connectors.application.ports.i_connector_repository import IConnectorRepository
 from features.projects_releases.domain.artifact import Artifact
-from shared.domain.enums import ArtifactType, ConnectorType
+from features.projects_releases.domain.release import FROZEN_STATUSES, VERDICT_STATUSES, Release
+from shared.domain.enums import ArtifactType, ConnectorType, ReleaseStatus
 from shared.domain.exceptions import ValidationError
 
 
 _RELEASE_NOT_FOUND = "Release no encontrada"
+_RELEASE_FROZEN = "No se pueden modificar los artefactos de una release en verificación o archivada"
 
 _ARTIFACT_TYPE_TO_CONNECTOR_TYPE = {
     ArtifactType.TAREA: ConnectorType.GESTOR_TAREAS,
@@ -66,6 +68,9 @@ class ArtifactService(IArtifactService):
         if not release:
             raise ValidationError(_RELEASE_NOT_FOUND)
 
+        if release.status in FROZEN_STATUSES:
+            raise ValidationError(_RELEASE_FROZEN)
+
         connector = await self._connector_repo.get_by_id(connector_instance_id)
         if not connector:
             raise ValidationError(f"Conector {connector_instance_id} no encontrado")
@@ -95,7 +100,9 @@ class ArtifactService(IArtifactService):
             description=description,
             metadata=metadata or {},
         )
-        return await self._artifact_repo.save(artifact)
+        saved = await self._artifact_repo.save(artifact)
+        await self._discard_verdict(release)
+        return saved
 
 
     async def remove_artifact(self, release_id: UUID, artifact_id: UUID) -> None:
@@ -103,6 +110,8 @@ class ArtifactService(IArtifactService):
         if not release:
             raise ValidationError(_RELEASE_NOT_FOUND)
 
+        if release.status in FROZEN_STATUSES:
+            raise ValidationError(_RELEASE_FROZEN)
         artifact = await self._artifact_repo.find_by_id(artifact_id)
         if not artifact:
             raise ValidationError("Artifact no encontrado")
@@ -111,3 +120,8 @@ class ArtifactService(IArtifactService):
             raise ValidationError("Artifact no pertenece a esta release")
 
         await self._artifact_repo.delete(artifact_id)
+        await self._discard_verdict(release)
+
+    async def _discard_verdict(self, release: Release) -> None:
+        if release.status in VERDICT_STATUSES:
+            await self._release_repo.update_status(release.id, ReleaseStatus.PENDIENTE)

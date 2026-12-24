@@ -630,7 +630,9 @@ class TestAuthCoverage:
         resp = client.post("/api/v1/auth/2fa/disable", json={"code": "123456"}, headers=self._headers())
         assert resp.status_code == 200
 
-    def test_register_duplicate_400(self):
+    def test_register_duplicate_400(self, monkeypatch):
+        from shared.infrastructure.config import settings
+        monkeypatch.setattr(settings, "allow_public_registration", True)
         from fastapi.testclient import TestClient
         from shared.domain.exceptions import DuplicateEntityError
         self.user_svc.create_user = AsyncMock(side_effect=DuplicateEntityError("dup"))
@@ -640,6 +642,20 @@ class TestAuthCoverage:
             "display_name": "Dup User", "accept_terms": True, "accept_privacy_policy": True,
         })
         assert resp.status_code == 400
+
+    def test_register_closed_by_default_403(self, monkeypatch):
+        from shared.infrastructure.config import settings
+        monkeypatch.setattr(settings, "allow_public_registration", False)
+        from fastapi.testclient import TestClient
+        from shared.domain.exceptions import DuplicateEntityError
+        self.user_svc.create_user = AsyncMock(side_effect=DuplicateEntityError("dup"))
+        client = TestClient(self.app)
+        resp = client.post("/api/v1/auth/register", json={
+            "email": "dup@test.com", "password": "StrongPass1", # NOSONAR
+            "display_name": "Dup User", "accept_terms": True, "accept_privacy_policy": True,
+        })
+        assert resp.status_code == 403
+        self.user_svc.create_user.assert_not_called()
 
     def test_refresh_token_invalid_401(self):
         from fastapi.testclient import TestClient
@@ -1296,7 +1312,7 @@ class TestConnectorsRouter:
         resp = client.post(f"/api/v1/organizations/{self.org_id}/connectors", json={
             "connector_type": "GESTOR_TAREAS", "connector_implementation": "JIRA",
             "name": "bad", "credentials": {},
-        }, headers=self._headers())
+        }, headers=self._headers("MANAGER"))
         assert resp.status_code == 422
 
     def test_update_connector_server_error_500(self):
@@ -1304,7 +1320,7 @@ class TestConnectorsRouter:
         self.svc.update_connector = AsyncMock(side_effect=RuntimeError("BOOM"))
         client = TestClient(self.app)
         resp = client.patch(f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}",
-                            json={"name": "x"}, headers=self._headers())
+                            json={"name": "x"}, headers=self._headers("MANAGER"))
         assert resp.status_code == 500
 
     def test_delete_connector_not_found_404(self):
@@ -1313,7 +1329,7 @@ class TestConnectorsRouter:
         self.svc.delete_connector = AsyncMock(side_effect=EntityNotFoundError("gone"))
         client = TestClient(self.app)
         resp = client.delete(f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}",
-                             headers=self._headers())
+                             headers=self._headers("MANAGER"))
         assert resp.status_code == 404
 
     def test_test_connector_connection_failed_409(self):
@@ -1322,7 +1338,7 @@ class TestConnectorsRouter:
         self.svc.test_connector_connection = AsyncMock(side_effect=ConnectorConnectionFailedError("fail"))
         client = TestClient(self.app)
         resp = client.post(f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}/test",
-                           headers=self._headers())
+                           headers=self._headers("MANAGER"))
         assert resp.status_code == 409
 
     def test_configure_webhook_wrong_type_422(self):
@@ -1332,7 +1348,7 @@ class TestConnectorsRouter:
         client = TestClient(self.app)
         resp = client.post(
             f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}/webhook",
-            json={"enabled": True}, headers=self._headers(),
+            json={"enabled": True}, headers=self._headers("MANAGER"),
         )
         assert resp.status_code == 422
 

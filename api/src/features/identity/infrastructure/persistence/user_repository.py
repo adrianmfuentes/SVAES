@@ -39,7 +39,7 @@ class SqlUserRepository(IUserRepository):
 
     def _model_to_entity(self, row: UserModel) -> User:
         org_id = cast(uuid.UUID | None, row.organization_id)
-        return User(
+        user = User(
             id=cast(uuid.UUID, row.id),
             email=cast(str, row.email),
             hashed_password=cast(str, row.hashed_password),
@@ -61,6 +61,8 @@ class SqlUserRepository(IUserRepository):
             password_reset_token_expiry=cast(datetime | None, row.password_reset_token_expiry),
             token_version=cast(int, row.token_version) if row.token_version is not None else 0,
         )
+        user.is_platform_admin = row.is_platform_admin is True
+        return user
 
     async def create(self, user: User) -> User:
         async with repository_session(self._session, AsyncSessionLocal) as session:
@@ -69,7 +71,8 @@ class SqlUserRepository(IUserRepository):
                 email=user.email,
                 hashed_password=user.hashed_password,
                 display_name=user.display_name,
-                role=user.role.value,
+                role=user.org_role.value,
+                is_platform_admin=user.is_platform_admin,
                 organization_id=user.organization_id,
                 is_active=user.is_active,
                 failed_login_attempts=user.failed_login_attempts,
@@ -123,7 +126,8 @@ class SqlUserRepository(IUserRepository):
             user_model.email = user.email  # pyright: ignore[reportAttributeAccessIssue]
             user_model.hashed_password = user.hashed_password  # pyright: ignore[reportAttributeAccessIssue]
             user_model.display_name = user.display_name  # pyright: ignore[reportAttributeAccessIssue]
-            user_model.role = user.role.value  # pyright: ignore[reportAttributeAccessIssue]
+            user_model.role = user.org_role.value  # pyright: ignore[reportAttributeAccessIssue]
+            user_model.is_platform_admin = user.is_platform_admin  # pyright: ignore[reportAttributeAccessIssue]
             user_model.organization_id = user.organization_id  # pyright: ignore[reportAttributeAccessIssue]
             user_model.is_active = user.is_active  # pyright: ignore[reportAttributeAccessIssue]
             user_model.failed_login_attempts = user.failed_login_attempts  # pyright: ignore[reportAttributeAccessIssue]

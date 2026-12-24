@@ -130,5 +130,7 @@ async def remove_artifact(
     try:
         await service.remove_artifact(release_id=id, artifact_id=artifact_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except ValidationError as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)

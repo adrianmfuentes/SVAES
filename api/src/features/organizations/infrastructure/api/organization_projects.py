@@ -104,6 +104,7 @@ async def list_accessible_projects(
 async def list_org_projects(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
+    _: Annotated[CurrentUser, Depends(require_org_access())],
     service: Annotated[IOrganizationService, Depends(get_organization_service)],
     skip: int = 0,
     limit: int = 50,
@@ -128,6 +129,7 @@ async def get_project(
     org_id: UUID,
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
+    _: Annotated[CurrentUser, Depends(require_org_access())],
     service: Annotated[IOrganizationService, Depends(get_organization_service)],
 ):
     try:

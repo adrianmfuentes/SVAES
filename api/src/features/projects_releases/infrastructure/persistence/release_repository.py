@@ -3,6 +3,7 @@ from features.projects_releases.domain.artifact import Artifact
 from features.projects_releases.domain.release import Release
 from shared.domain.enums import ReleaseStatus
 from shared.domain.exceptions import EntityNotFoundError, DuplicateEntityError
+from sqlalchemy import or_, update
 from sqlalchemy.future import select
 from sqlalchemy.exc import IntegrityError
 from shared.infrastructure.database.models import ArtifactModel, ReleaseModel
@@ -140,8 +141,8 @@ class SqlReleaseRepository(IReleaseRepository):
             setattr(release_row, "name", str(release.name))
             setattr(release_row, "version", str(release.version))
             setattr(release_row, "status", release.status.value if hasattr(release.status, 'value') else release.status)
-            setattr(release_row, "profile_id", uuid.UUID(str(getattr(release, "profile_id"))))
-            setattr(release_row, "created_by", uuid.UUID(str(getattr(release, "created_by"))))
+            setattr(release_row, "profile_id", uuid.UUID(str(release.profile_id)) if release.profile_id else None)
+            setattr(release_row, "created_by", uuid.UUID(str(release.created_by)) if release.created_by else None)
 
             await session.commit()
             await session.refresh(release_row)
@@ -162,6 +163,25 @@ class SqlReleaseRepository(IReleaseRepository):
             await persist_repository_changes(session, in_transaction=self._session is not None)
             await session.refresh(release_row)
             return self._release_from_row(release_row)
+
+
+    async def complete_verification(
+        self, release_id: uuid.UUID, task_id: str, status: ReleaseStatus
+    ) -> bool:
+        statement = (
+            update(ReleaseModel)
+            .where(
+                ReleaseModel.id == release_id,
+                ReleaseModel.status == ReleaseStatus.EN_VERIFICACION.value,
+                # NULL: el worker puede terminar antes de que se anote la tarea al lanzar.
+                or_(ReleaseModel.pending_task_id.is_(None), ReleaseModel.pending_task_id == task_id),
+            )
+            .values(status=status.value)
+        )
+        async with repository_session(self._session, AsyncSessionLocal) as session:
+            result = await session.execute(statement)
+            await persist_repository_changes(session, in_transaction=self._session is not None)
+            return result.rowcount == 1
 
 
     async def update_pending_task(
