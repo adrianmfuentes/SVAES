@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import BaseModel
 from features.reporting.application.ports.i_report_sources import IReleaseSource, IResultSource
-from features.reporting.application.use_cases.get_dashboard_metrics import GetDashboardMetricsUseCase
+from features.reporting.application.dashboard.get_dashboard_metrics import GetDashboardMetrics
 from features.reporting.infrastructure.api.providers import (
     get_release_repository,
     get_verification_result_repository,
@@ -61,7 +61,7 @@ async def get_dashboard_metrics(
             if not target_org_id:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="org_id es requerido")
 
-        use_case = GetDashboardMetricsUseCase(
+        use_case = GetDashboardMetrics(
             release_repository=release_repo,
             verification_repository=verification_repo,
         )

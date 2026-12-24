@@ -6,12 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
 
-from features.reporting.application.ports.i_export_service import IExportService
 from features.reporting.application.ports.i_report_sources import IVerificationResultLookup
-from features.reporting.infrastructure.api.providers import (
-    get_export_service,
-    get_verification_result_lookup,
-)
 from shared.domain.enums import Permission
 from shared.infrastructure.api_errors import ERROR_INTERNO
 from shared.infrastructure.http.authentication import CurrentUser
@@ -19,6 +14,13 @@ from shared.infrastructure.http.authorization import (
     require_permission,
     require_project_access,
     require_release_access,
+)
+from features.reporting.application.exports.export_project_results_to_csv import ExportProjectResultsToCsv
+from features.reporting.application.exports.export_verification_to_pdf import ExportVerificationToPdf
+from features.reporting.infrastructure.api.providers import (
+    get_verification_result_lookup,
+    provide_export_project_results_to_csv,
+    provide_export_verification_to_pdf,
 )
 
 router = APIRouter(tags=["Releases"])
@@ -31,7 +33,7 @@ async def export_verification_result_pdf(
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
     _: Annotated[None, Depends(require_release_access())],
     verifications: Annotated[IVerificationResultLookup, Depends(get_verification_result_lookup)],
-    export_service: Annotated[IExportService, Depends(get_export_service)],
+    export_verification_to_pdf: Annotated[ExportVerificationToPdf, Depends(provide_export_verification_to_pdf)],
     format: Annotated[Literal["pdf"], Query(description="Formato de exportación")] = "pdf",
     lang: Annotated[str, Query(description="Idioma del informe (es/en)")] = "es",
 ):
@@ -59,7 +61,7 @@ async def export_verification_result_pdf(
         if not result:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Verificación no encontrada")
         safe_lang = lang if lang in ("es", "en") else "es"
-        pdf_path = await export_service.export_verification_to_pdf(release_id=id, result_id=rid, lang=safe_lang)
+        pdf_path = await export_verification_to_pdf.execute(release_id=id, result_id=rid, lang=safe_lang)
         if not os.path.realpath(pdf_path).startswith(tempfile.gettempdir()):
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
         safe_filename = f"verification_{rid}.pdf".replace("\\", "_").replace("/", "_")
@@ -75,7 +77,7 @@ async def export_project_results_csv(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_project_access())],
-    export_service: Annotated[IExportService, Depends(get_export_service)],
+    export_project_results_to_csv: Annotated[ExportProjectResultsToCsv, Depends(provide_export_project_results_to_csv)],
     format: Annotated[Literal["csv"], Query(description="Formato de exportación")] = "csv",
 ):
     """Exporta el historial de verificaciones de un proyecto a formato CSV.
@@ -96,7 +98,7 @@ async def export_project_results_csv(
     try:
         if format != "csv":
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Formato no soportado. Use format=csv")
-        csv_path = await export_service.export_project_results_to_csv(project_id=project_id)
+        csv_path = await export_project_results_to_csv.execute(project_id=project_id)
         if not os.path.realpath(csv_path).startswith(tempfile.gettempdir()):
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
         safe_filename = f"project_{project_id}_results.csv".replace("\\", "_").replace("/", "_")

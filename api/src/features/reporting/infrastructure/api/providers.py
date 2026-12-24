@@ -1,16 +1,16 @@
 """Casos de uso y puertos que consumen los routers de `reporting`; `bootstrap` rellena `app.state`."""
 from fastapi import Request
 
-from features.reporting.application.ports.i_export_service import IExportService
 from features.reporting.application.ports.i_report_sources import (
     IReleaseSource,
     IResultSource,
     IVerificationResultLookup,
 )
+from shared.infrastructure.http.providers import use_case
 
 
-def get_export_service(request: Request) -> IExportService:
-    return request.app.state.export_service()
+provide_export_verification_to_pdf = use_case("export_verification_to_pdf")
+provide_export_project_results_to_csv = use_case("export_project_results_to_csv")
 
 
 def get_verification_result_lookup(request: Request) -> IVerificationResultLookup:

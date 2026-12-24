@@ -17,7 +17,9 @@ class DashboardMetrics:
     top_failed_rules: list = field(default_factory=list)
 
 
-class GetDashboardMetricsUseCase:
+class GetDashboardMetrics:
+    """Indicadores de entregas y verificaciones de una organización."""
+
     def __init__(
         self,
         release_repository: IReleaseSource,

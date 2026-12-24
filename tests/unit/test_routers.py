@@ -261,10 +261,7 @@ class TestReleasesCoverage:
             get_artifact_ref_verifier,
         )
         from features.verification.infrastructure.api.providers import get_verification_service
-        from features.reporting.infrastructure.api.providers import (
-            get_export_service,
-            get_verification_result_lookup,
-        )
+        from features.reporting.infrastructure.api.providers import get_verification_result_lookup
         from shared.infrastructure.http.providers import (
             get_project_reader,
             get_organization_reader,
@@ -298,7 +295,7 @@ class TestReleasesCoverage:
         app.dependency_overrides[get_artifact_service] = lambda: self.art_svc
         app.dependency_overrides[get_artifact_ref_verifier] = lambda: self.conn_svc
         app.dependency_overrides[get_verification_service] = lambda: self.ver_svc
-        app.dependency_overrides[get_export_service] = lambda: self.exp_svc
+        override_use_cases(app, "export", lambda: self.exp_svc)
         app.dependency_overrides[get_verification_result_lookup] = lambda: self.ver_svc
         app.dependency_overrides[get_project_reader] = lambda: self.proj_repo
         app.dependency_overrides[get_organization_reader] = lambda: self.org_repo

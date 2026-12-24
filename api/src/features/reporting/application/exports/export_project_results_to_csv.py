@@ -1,48 +1,31 @@
 import logging
 from uuid import UUID
-from features.reporting.application.ports.i_export_service import IExportService
-from features.reporting.application.ports.i_report_sources import IProjectSource, IReleaseSource, IResultSource
-from features.reporting.application.ports.i_report_renderers import ICsvExporter, IPdfRenderer
 import os
 import tempfile
+
+from features.reporting.application.ports.i_report_sources import IProjectSource, IReleaseSource, IResultSource
+from features.reporting.application.ports.i_report_renderers import ICsvExporter
+
 
 _log = logging.getLogger(__name__)
 
 
-class ExportService(IExportService):
+class ExportProjectResultsToCsv:
+    """Exporta a CSV los resultados de un proyecto."""
 
     def __init__(
         self,
         release_repository: IReleaseSource,
         verification_repository: IResultSource,
         project_repository: IProjectSource,
-        pdf_renderer: IPdfRenderer,
         csv_exporter: ICsvExporter,
-    ):
-        self._release_repo       = release_repository
-        self._verification_repo  = verification_repository
-        self._project_repo       = project_repository
-        self._pdf_renderer = pdf_renderer
+    ) -> None:
+        self._release_repo = release_repository
+        self._verification_repo = verification_repository
+        self._project_repo = project_repository
         self._csv_exporter = csv_exporter
 
-    async def export_verification_to_pdf(
-        self, release_id: UUID, result_id: UUID, lang: str = "es"
-    ) -> str:
-        result = await self._verification_repo.find_by_id(result_id)
-        if not result:
-            raise ValueError(f"Verificación no encontrada: {result_id}")
-
-        release   = await self._release_repo.get_by_id(release_id)
-        safe_lang = lang if lang in ("es", "en") else "es"
-        pdf_path  = os.path.join(
-            tempfile.gettempdir(), f"verification_{result_id}_{safe_lang}.pdf"
-        )
-
-        await self._pdf_renderer.render(pdf_path, result, release, safe_lang)
-        _log.info("PDF exported: result_id=%s", result_id)
-        return pdf_path
-
-    async def export_project_results_to_csv(self, project_id: UUID) -> str:
+    async def execute(self, project_id: UUID) -> str:
         project = await self._project_repo.get_by_id(project_id)
         if not project:
             raise ValueError(f"Proyecto no encontrado: {project_id}")

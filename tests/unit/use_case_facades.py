@@ -66,6 +66,10 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "subscribe": "preferences.subscribe_to_event:SubscribeToEvent",
         "unsubscribe": "preferences.unsubscribe_from_event:UnsubscribeFromEvent",
     }),
+    "export": ("reporting", {
+        "export_verification_to_pdf": "exports.export_verification_to_pdf:ExportVerificationToPdf",
+        "export_project_results_to_csv": "exports.export_project_results_to_csv:ExportProjectResultsToCsv",
+    }),
 }
 
 
@@ -125,3 +129,7 @@ user_use_cases = _facade(
 custom_role_use_cases = _facade("custom_role", ("custom_role_repository",))
 api_key_use_cases = _facade("api_key", ("api_key_repository",))
 notification_use_cases = _facade("notification", ("notification_repository",))
+export_use_cases = _facade(
+    "export",
+    ("release_repository", "verification_repository", "project_repository", "pdf_renderer", "csv_exporter"),
+)

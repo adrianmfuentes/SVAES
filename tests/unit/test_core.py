@@ -168,11 +168,9 @@ class TestServiceFactories:
         assert isinstance(svc, RulesService)
 
     def test_get_export_service(self):
-        """Cover get_export_service → returns ExportService"""
-        from bootstrap.containers.reporting import get_export_service
-        from features.reporting.application.use_cases.export_service import ExportService
-        svc = get_export_service()
-        assert isinstance(svc, ExportService)
+        """Las factorías de exportación construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("export", "reporting")
 
     def test_get_verification_service(self):
         """Cover get_verification_service → returns VerificationService"""

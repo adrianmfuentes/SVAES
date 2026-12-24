@@ -658,15 +658,15 @@ class TestTemplateService:
         assert result.name == "new"
 
 
-# ── GetDashboardMetricsUseCase ────────────────────────────────────────────────
+# ── GetDashboardMetrics ────────────────────────────────────────────────
 
 class TestDashboardMetrics:
     @pytest.fixture
     def svc(self):
-        from features.reporting.application.use_cases.get_dashboard_metrics import GetDashboardMetricsUseCase
+        from features.reporting.application.dashboard.get_dashboard_metrics import GetDashboardMetrics
         rel_repo = AsyncMock()
         ver_repo = AsyncMock()
-        return GetDashboardMetricsUseCase(rel_repo, ver_repo), rel_repo, ver_repo
+        return GetDashboardMetrics(rel_repo, ver_repo), rel_repo, ver_repo
 
     async def test_pass_rate_calculated_correctly(self, svc):
         """Branch: mixed verdicts → pass_rate < 100"""
