@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from sqlalchemy import select
 
-from features.feedback.application.feedback import PublicFeedback
+from features.feedback.application.ports.i_feedback_repository import PublicFeedback
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 from shared.infrastructure.database.models.feedback_model import FeedbackModel
 

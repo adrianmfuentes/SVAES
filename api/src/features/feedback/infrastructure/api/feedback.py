@@ -5,8 +5,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from shared.infrastructure.config import settings
-from features.feedback.application.feedback import ListPublicFeedback, SubmitFeedback
-from features.feedback.infrastructure.api.providers import get_list_public_feedback, get_submit_feedback
+from features.feedback.application.public_feedback.list_public_feedback import ListPublicFeedback
+from features.feedback.application.public_feedback.submit_feedback import SubmitFeedback
+from features.feedback.infrastructure.api.providers import provide_list_public_feedback, provide_submit_feedback
 from shared.infrastructure.api_errors import ERROR_INTERNO
 
 
@@ -25,7 +26,7 @@ class FeedbackPayload(BaseModel):
 @router.post("/api/v1/feedback", status_code=status.HTTP_201_CREATED)
 async def submit_feedback(
     payload: FeedbackPayload,
-    use_case: Annotated[SubmitFeedback, Depends(get_submit_feedback)],
+    use_case: Annotated[SubmitFeedback, Depends(provide_submit_feedback)],
 ):
     try:
         await use_case.execute(payload.name, payload.email, payload.rating, payload.comments)
@@ -37,7 +38,7 @@ async def submit_feedback(
 
 @router.get("/api/v1/feedback/public")
 async def list_public_feedback(
-    use_case: Annotated[ListPublicFeedback, Depends(get_list_public_feedback)],
+    use_case: Annotated[ListPublicFeedback, Depends(provide_list_public_feedback)],
     x_feedback_sync_key: Annotated[str | None, Header()] = None,
 ):
     if not settings.feedback_sync_key or x_feedback_sync_key != settings.feedback_sync_key:

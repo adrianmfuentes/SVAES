@@ -1,12 +1,6 @@
-"""Casos de uso y puertos que consumen los routers de `feedback`; `bootstrap` rellena `app.state`."""
-from fastapi import Request
-
-from features.feedback.application.feedback import SubmitFeedback, ListPublicFeedback
+"""Casos de uso que consumen los routers de `feedback`; `bootstrap` rellena `app.state`."""
+from shared.infrastructure.http.providers import use_case
 
 
-def get_submit_feedback(request: Request) -> SubmitFeedback:
-    return request.app.state.submit_feedback()
-
-
-def get_list_public_feedback(request: Request) -> ListPublicFeedback:
-    return request.app.state.list_public_feedback()
+provide_submit_feedback = use_case("submit_feedback")
+provide_list_public_feedback = use_case("list_public_feedback")

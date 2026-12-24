@@ -85,6 +85,8 @@ def _derive_result(event: str) -> str:
 
 
 class ListAuditLogs:
+    """Registro de auditoría con actores e IP seudonimizados."""
+
     def __init__(self, repository: IAuditLogRepository) -> None:
         self._repository = repository
 

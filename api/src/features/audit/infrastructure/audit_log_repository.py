@@ -1,6 +1,6 @@
 from sqlalchemy import func, select
 
-from features.audit.application.list_audit_logs import StoredAuditLog
+from features.audit.application.logs.list_audit_logs import StoredAuditLog
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 from shared.infrastructure.database.models.audit_log_model import AuditLogModel
 
