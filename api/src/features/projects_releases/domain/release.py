@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Optional
@@ -32,3 +33,14 @@ class Release:
     project_name: Optional[str] = None
     pending_task_id: Optional[str] = None
     previous_status: Optional[ReleaseStatus] = None
+
+
+_SEMVER = r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)'
+_PRE_RELEASE = r'(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?'
+_BUILD = r'(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?'
+_SEMVER_RE = rf'^{_SEMVER}{_PRE_RELEASE}{_BUILD}$'
+
+
+def is_valid_semver(version: str) -> bool:
+    """La versión cumple SemVer 2.0.0."""
+    return re.match(_SEMVER_RE, version) is not None

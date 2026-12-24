@@ -130,7 +130,6 @@ class TestCreateReleaseEndpoint:
     def _setup_app(self):
         from fastapi.testclient import TestClient
         from main import app
-        from features.projects_releases.infrastructure.api.providers import get_release_service
         from shared.infrastructure.http.providers import get_project_reader, get_organization_reader
 
         self.app = app
@@ -152,7 +151,7 @@ class TestCreateReleaseEndpoint:
         self.project_repo = _make_project_repo(project, self.user_id)
         self.org_repo = _make_org_repo(org)
 
-        app.dependency_overrides[get_release_service] = lambda: self.release_service
+        override_use_cases(app, "release", lambda: self.release_service)
         app.dependency_overrides[get_project_reader] = lambda: self.project_repo
         app.dependency_overrides[get_organization_reader] = lambda: self.org_repo
 
@@ -255,11 +254,7 @@ class TestReleasesCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.projects_releases.infrastructure.api.providers import (
-            get_release_service,
-            get_artifact_service,
-            get_artifact_ref_verifier,
-        )
+        from features.projects_releases.infrastructure.api.providers import get_artifact_ref_verifier
         from features.verification.infrastructure.api.providers import get_verification_service
         from features.reporting.infrastructure.api.providers import get_verification_result_lookup
         from shared.infrastructure.http.providers import (
@@ -291,8 +286,8 @@ class TestReleasesCoverage:
         fake_row.id = uuid4()
         self.release_repo.get_by_id = AsyncMock(return_value=fake_row)
 
-        app.dependency_overrides[get_release_service] = lambda: self.rel_svc
-        app.dependency_overrides[get_artifact_service] = lambda: self.art_svc
+        override_use_cases(app, "release", lambda: self.rel_svc)
+        override_use_cases(app, "artifact", lambda: self.art_svc)
         app.dependency_overrides[get_artifact_ref_verifier] = lambda: self.conn_svc
         app.dependency_overrides[get_verification_service] = lambda: self.ver_svc
         override_use_cases(app, "export", lambda: self.exp_svc)
@@ -437,7 +432,6 @@ class TestOrganizationsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.projects_releases.infrastructure.api.providers import get_project_service
         from shared.infrastructure.http.providers import get_project_reader
         self.app = app
         self.svc = AsyncMock()
@@ -449,7 +443,7 @@ class TestOrganizationsCoverage:
         self.project_repo = AsyncMock()
         self.project_repo.get_by_id = AsyncMock(return_value=_make_project(org_id=self.org_id))
         override_use_cases(app, "organization", lambda: self.svc)
-        app.dependency_overrides[get_project_service] = lambda: self.svc
+        override_use_cases(app, "project", lambda: self.svc)
         app.dependency_overrides[get_project_reader] = lambda: self.project_repo
         yield
         app.dependency_overrides.clear()

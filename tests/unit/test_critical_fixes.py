@@ -137,12 +137,14 @@ class TestPlatformAdminIsIndependentOfOrganizationRole:
 class TestGlobalReleaseListing:
     @staticmethod
     async def _list(role: UserRole, organization_id):
-        from features.projects_releases.infrastructure.api.release_crud import list_global_releases
+        from features.projects_releases.infrastructure.api.release_management import list_global_releases
 
         service = AsyncMock()
         service.list_org_releases = AsyncMock(return_value=[])
         user = MagicMock(role=role, organization_id=organization_id)
-        result = await list_global_releases(current_user=user, service=service)
+        result = await list_global_releases(
+            current_user=user, list_organization_releases=MagicMock(execute=service.list_org_releases),
+        )
         return result, service
 
     async def test_user_without_organization_gets_nothing(self):
@@ -258,7 +260,7 @@ class TestReleaseWithoutProfile:
 # ── C5: el veredicto no sobrevive a cambios ──────────────────────────────────
 
 def _artifact_service(release: Release):
-    from features.projects_releases.application.use_cases.artifact_service import ArtifactService
+    from use_case_facades import artifact_use_cases
 
     artifacts, releases, connectors = AsyncMock(), AsyncMock(), AsyncMock()
     releases.get_by_id = AsyncMock(return_value=release)
@@ -267,15 +269,15 @@ def _artifact_service(release: Release):
         connector_type="GESTOR_TAREAS",
     ))
     artifacts.find_by_id = AsyncMock(return_value=MagicMock(release_id=release.id))
-    return ArtifactService(artifacts, releases, connectors, MagicMock()), artifacts, releases
+    return artifact_use_cases(artifacts, releases, connectors, MagicMock()), artifacts, releases
 
 
 def _release_service(release: Release):
-    from features.projects_releases.application.use_cases.release_service import CreateReleaseUseCase
+    from use_case_facades import release_use_cases
 
     releases = AsyncMock()
     releases.get_by_id = AsyncMock(return_value=release)
-    return CreateReleaseUseCase(releases, AsyncMock(), AsyncMock(), audit_logger=MagicMock()), releases
+    return release_use_cases(releases, AsyncMock(), AsyncMock(), audit_logger=MagicMock()), releases
 
 
 class TestVerdictInvalidation:

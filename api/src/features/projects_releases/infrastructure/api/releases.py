@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from .release_crud import router as release_crud_router
-from .release_artifacts import router as release_artifacts_router
+from .release_management import router as release_crud_router
+from .artifacts import router as release_artifacts_router
 from .artifact_import import router as artifact_import_router
 
 

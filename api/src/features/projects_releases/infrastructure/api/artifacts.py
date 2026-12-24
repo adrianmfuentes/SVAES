@@ -1,22 +1,25 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict
-from typing import Annotated, Optional
+from typing import Annotated
 from starlette.responses import Response
-from features.projects_releases.application.ports.i_release_service import IReleaseService
-from features.projects_releases.application.ports.i_artifact_service import IArtifactService
 from features.projects_releases.application.ports.i_connector_gateway import IArtifactRefVerifier
-from features.projects_releases.infrastructure.api.providers import (
-    get_release_service,
-    get_artifact_service,
-    get_artifact_ref_verifier,
-)
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_release_access
-from shared.domain.enums import ArtifactType, Permission
+from shared.domain.enums import Permission
 from shared.domain.exceptions import ValidationError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
 from .releases_schemas import ArtifactCreateRequest, RELEASE_NOT_FOUND
+from features.projects_releases.application.artifacts.add_artifact import AddArtifact
+from features.projects_releases.application.releases.get_release import GetRelease
+from features.projects_releases.application.artifacts.list_artifacts import ListArtifacts
+from features.projects_releases.application.artifacts.remove_artifact import RemoveArtifact
+from features.projects_releases.infrastructure.api.providers import (
+    get_artifact_ref_verifier,
+    provide_add_artifact,
+    provide_get_release,
+    provide_list_artifacts,
+    provide_remove_artifact,
+)
 
 
 router = APIRouter(tags=["Releases"])
@@ -28,7 +31,7 @@ async def list_artifacts(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IArtifactService, Depends(get_artifact_service)],
+    use_case: Annotated[ListArtifacts, Depends(provide_list_artifacts)],
 ):
     """Lista todos los artefactos asociados a una release específica por su ID.
 
@@ -44,7 +47,7 @@ async def list_artifacts(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        artifacts = await service.list_artifacts(release_id=id)
+        artifacts = await use_case.execute(release_id=id)
         return artifacts
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
@@ -56,9 +59,9 @@ async def add_artifact(
     payload: ArtifactCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IArtifactService, Depends(get_artifact_service)],
+    use_case: Annotated[AddArtifact, Depends(provide_add_artifact)],
     connector_service: Annotated[IArtifactRefVerifier, Depends(get_artifact_ref_verifier)],
-    release_service: Annotated[IReleaseService, Depends(get_release_service)],
+    get_release: Annotated[GetRelease, Depends(provide_get_release)],
 ):
     """Agrega un nuevo artefacto a una release específica por su ID.
 
@@ -77,7 +80,7 @@ async def add_artifact(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        release = await release_service.get_release(id)
+        release = await get_release.execute(id)
         if not release:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
         await connector_service.verify_artifact_ref(
@@ -85,7 +88,7 @@ async def add_artifact(
             external_ref=payload.external_ref,
             organization_id=release.organization_id,
         )
-        artifact = await service.add_artifact(
+        artifact = await use_case.execute(
             release_id=id,
             connector_instance_id=payload.connector_instance_id,
             connector_implementation=payload.connector_implementation,
@@ -110,7 +113,7 @@ async def remove_artifact(
     artifact_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IArtifactService, Depends(get_artifact_service)],
+    use_case: Annotated[RemoveArtifact, Depends(provide_remove_artifact)],
 ):
     """Elimina un artefacto específico de una release por sus IDs.
 
@@ -127,7 +130,7 @@ async def remove_artifact(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        await service.remove_artifact(release_id=id, artifact_id=artifact_id)
+        await use_case.execute(release_id=id, artifact_id=artifact_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))

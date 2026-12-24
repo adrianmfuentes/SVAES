@@ -1,17 +1,16 @@
-from typing import List, Optional
+from typing import Optional
 from uuid import UUID
-from features.projects_releases.application.ports.i_artifact_service import IArtifactService
+
 from features.projects_releases.application.ports.i_artifact_repository import IArtifactRepository
 from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
 from features.projects_releases.application.ports.i_connector_gateway import IConnectorDirectory, IConnectorTypes
 from features.projects_releases.domain.artifact import Artifact
-from features.projects_releases.domain.release import FROZEN_STATUSES, VERDICT_STATUSES, Release
-from shared.domain.enums import ArtifactType, ConnectorType, ReleaseStatus
+from features.projects_releases.domain.release import FROZEN_STATUSES
+from shared.domain.enums import ArtifactType, ConnectorType
 from shared.domain.exceptions import ValidationError
+from features.projects_releases.application.artifacts.messages import RELEASE_NOT_FOUND, RELEASE_FROZEN
+from features.projects_releases.application.artifacts.discard_verdict import discard_verdict
 
-
-_RELEASE_NOT_FOUND = "Release no encontrada"
-_RELEASE_FROZEN = "No se pueden modificar los artefactos de una release en verificación o archivada"
 
 _ARTIFACT_TYPE_TO_CONNECTOR_TYPE = {
     ArtifactType.TAREA: ConnectorType.GESTOR_TAREAS,
@@ -32,28 +31,22 @@ def _connector_implementation_matches_type(
         return False
 
 
-class ArtifactService(IArtifactService):
+class AddArtifact:
+    """Asocia a una entrega un elemento de un conector compatible."""
+
     def __init__(
         self,
         artifact_repository: IArtifactRepository,
         release_repository: IReleaseRepository,
         connector_repository: IConnectorDirectory,
         connector_registry: IConnectorTypes,
-    ):
+    ) -> None:
         self._artifact_repo = artifact_repository
         self._release_repo = release_repository
         self._connector_repo = connector_repository
         self._connector_registry = connector_registry
 
-
-    async def list_artifacts(self, release_id: UUID) -> List[Artifact]:
-        release = await self._release_repo.get_by_id(release_id)
-        if not release:
-            raise ValidationError(_RELEASE_NOT_FOUND)
-        return await self._artifact_repo.find_by_release(release_id)
-
-
-    async def add_artifact(
+    async def execute(
         self,
         release_id: UUID,
         connector_instance_id: UUID,
@@ -65,10 +58,10 @@ class ArtifactService(IArtifactService):
     ) -> Artifact:
         release = await self._release_repo.get_by_id(release_id)
         if not release:
-            raise ValidationError(_RELEASE_NOT_FOUND)
+            raise ValidationError(RELEASE_NOT_FOUND)
 
         if release.status in FROZEN_STATUSES:
-            raise ValidationError(_RELEASE_FROZEN)
+            raise ValidationError(RELEASE_FROZEN)
 
         connector = await self._connector_repo.get_by_id(connector_instance_id)
         if not connector:
@@ -100,27 +93,5 @@ class ArtifactService(IArtifactService):
             metadata=metadata or {},
         )
         saved = await self._artifact_repo.save(artifact)
-        await self._discard_verdict(release)
+        await discard_verdict(self._release_repo, release)
         return saved
-
-
-    async def remove_artifact(self, release_id: UUID, artifact_id: UUID) -> None:
-        release = await self._release_repo.get_by_id(release_id)
-        if not release:
-            raise ValidationError(_RELEASE_NOT_FOUND)
-
-        if release.status in FROZEN_STATUSES:
-            raise ValidationError(_RELEASE_FROZEN)
-        artifact = await self._artifact_repo.find_by_id(artifact_id)
-        if not artifact:
-            raise ValidationError("Artifact no encontrado")
-
-        if artifact.release_id != release_id:
-            raise ValidationError("Artifact no pertenece a esta release")
-
-        await self._artifact_repo.delete(artifact_id)
-        await self._discard_verdict(release)
-
-    async def _discard_verdict(self, release: Release) -> None:
-        if release.status in VERDICT_STATUSES:
-            await self._release_repo.update_status(release.id, ReleaseStatus.PENDIENTE)

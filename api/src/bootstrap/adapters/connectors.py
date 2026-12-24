@@ -7,7 +7,12 @@ from features.connectors.application.ports.i_webhook_collaborators import (
     WebhookProject,
 )
 from features.organizations.application.ports.i_organization_repository import IOrganizationRepository
+from features.projects_releases.application.artifacts.add_artifact import AddArtifact
 from features.projects_releases.application.ports.i_project_repository import IProjectRepository
+from features.projects_releases.application.releases.create_release import CreateRelease
+from features.projects_releases.domain.artifact import Artifact
+from features.projects_releases.domain.release import Release
+from shared.domain.enums import ArtifactType
 
 
 class WebhookProjects:
@@ -42,4 +47,41 @@ class ArtifactRefVerifier:
         self, connector_id: UUID, external_ref: str, organization_id: UUID | None = None
     ) -> None:
         await self._verify.execute(connector_id, external_ref, organization_id)
+
+
+class WebhookReleases:
+    """Puerto `IReleaseCreator` de `connectors`."""
+
+    def __init__(self, create: CreateRelease) -> None:
+        self._create = create
+
+    async def create_release(
+        self, name: str, version: str, project_id: UUID, user_id: UUID, description: str = ""
+    ) -> Release:
+        return await self._create.execute(
+            name=name, version=version, project_id=project_id, user_id=user_id, description=description,
+        )
+
+
+class WebhookArtifacts:
+    """Puerto `IArtifactImporter` de `connectors`."""
+
+    def __init__(self, add: AddArtifact) -> None:
+        self._add = add
+
+    async def add_artifact(
+        self,
+        release_id: UUID,
+        connector_instance_id: UUID,
+        connector_implementation: str,
+        artifact_type: ArtifactType,
+        external_ref: str,
+    ) -> Artifact:
+        return await self._add.execute(
+            release_id=release_id,
+            connector_instance_id=connector_instance_id,
+            connector_implementation=connector_implementation,
+            artifact_type=artifact_type,
+            external_ref=external_ref,
+        )
 

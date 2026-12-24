@@ -2,8 +2,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated, Optional
-from features.projects_releases.application.ports.i_release_service import IReleaseService
-from features.projects_releases.infrastructure.api.providers import get_release_service
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import (
     ProjectAccess,
@@ -16,6 +14,24 @@ from shared.domain.enums import ReleaseStatus, Permission, UserRole
 from shared.domain.exceptions import ValidationError, EntityNotFoundError, DuplicateEntityError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
 from .releases_schemas import RELEASE_NOT_FOUND
+from features.projects_releases.application.releases.change_release_status import ChangeReleaseStatus
+from features.projects_releases.application.releases.create_release import CreateRelease
+from features.projects_releases.application.releases.delete_release import DeleteRelease
+from features.projects_releases.application.releases.get_release import GetRelease
+from features.projects_releases.application.releases.list_organization_releases import ListOrganizationReleases
+from features.projects_releases.application.releases.list_releases import ListReleases
+from features.projects_releases.application.releases.restore_release import RestoreRelease
+from features.projects_releases.application.releases.update_release import UpdateRelease
+from features.projects_releases.infrastructure.api.providers import (
+    provide_change_release_status,
+    provide_create_release,
+    provide_delete_release,
+    provide_get_release,
+    provide_list_organization_releases,
+    provide_list_releases,
+    provide_restore_release,
+    provide_update_release,
+)
 
 
 router = APIRouter(tags=["Releases"])
@@ -50,7 +66,7 @@ async def create_release(
     project_id: UUID,
     payload: ReleaseCreateRequest,
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    use_case: Annotated[CreateRelease, Depends(provide_create_release)],
 ):
     """ Crea una nueva release dentro del proyecto especificado.
 
@@ -67,7 +83,7 @@ async def create_release(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        release = await service.create_release(
+        release = await use_case.execute(
             name=payload.name,
             version=payload.version,
             project_id=project_id,
@@ -92,7 +108,7 @@ async def create_release(
 async def list_releases(
     project_id: UUID,
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    use_case: Annotated[ListReleases, Depends(provide_list_releases)],
 ):
     """
     Lista todas las releases asociadas al proyecto especificado.
@@ -107,7 +123,7 @@ async def list_releases(
         - 403 Forbidden si el usuario no tiene acceso al proyecto
         - 500 Internal Server Error para cualquier otro error inesperado
     """
-    releases = await service.list_releases(project_id=project_id)
+    releases = await use_case.execute(project_id=project_id)
     return [
         {
             "id": str(r.id),
@@ -126,13 +142,13 @@ async def list_releases(
 @handle_internal_errors
 async def list_global_releases(
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    list_organization_releases: Annotated[ListOrganizationReleases, Depends(provide_list_organization_releases)],
 ):
     org_id = None if current_user.role == UserRole.U3 else current_user.organization_id
     # None significa "todas las organizaciones": solo válido para el administrador global.
     if org_id is None and current_user.role != UserRole.U3:
         return []
-    releases = await service.list_org_releases(organization_id=org_id)
+    releases = await list_organization_releases.execute(organization_id=org_id)
     return [
         {
             "id": str(r.id),
@@ -150,7 +166,7 @@ async def get_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    use_case: Annotated[GetRelease, Depends(provide_get_release)],
 ):
     """Obtiene los detalles de una release específica por su ID.
 
@@ -166,7 +182,7 @@ async def get_release(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        release = await service.get_release(release_id=id)
+        release = await use_case.execute(release_id=id)
         if not release:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
         return release
@@ -183,11 +199,11 @@ async def update_release(
     payload: ReleaseUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    use_case: Annotated[UpdateRelease, Depends(provide_update_release)],
 ):
     try:
         kwargs = {k: v for k, v in payload.model_dump().items() if v is not None}
-        release = await service.update_release(release_id=id, **kwargs)
+        release = await use_case.execute(release_id=id, **kwargs)
         return release
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
@@ -199,7 +215,7 @@ async def delete_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    use_case: Annotated[DeleteRelease, Depends(provide_delete_release)],
 ):
     """Elimina una release específica por su ID.
 
@@ -214,7 +230,7 @@ async def delete_release(
         - 404 Not Found si la release no se encuentra
         - 500 Internal Server Error para cualquier otro error inesperado
     """
-    await service.delete_release(release_id=id)
+    await use_case.execute(release_id=id)
 
 
 @router.post("/api/v1/releases/{id}/archive", status_code=status.HTTP_200_OK)
@@ -223,7 +239,7 @@ async def archive_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_RELEASE))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    change_release_status: Annotated[ChangeReleaseStatus, Depends(provide_change_release_status)],
 ):
     """Archiva una release específica por su ID, cambiando su estado a 'ARCHIVADA'.
 
@@ -239,7 +255,7 @@ async def archive_release(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        await service.update_status(release_id=id, status=ReleaseStatus.ARCHIVADA)
+        await change_release_status.execute(release_id=id, status=ReleaseStatus.ARCHIVADA)
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     return {"message": "Release archivada con éxito"}
@@ -251,7 +267,7 @@ async def restore_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IReleaseService, Depends(get_release_service)],
+    use_case: Annotated[RestoreRelease, Depends(provide_restore_release)],
 ):
     """Restaura una release archivada, cambiando su estado al anterior (BORRADOR).
 
@@ -267,7 +283,7 @@ async def restore_release(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        await service.restore_release(release_id=id)
+        await use_case.execute(release_id=id)
         return {"message": "Release restaurada con éxito"}
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

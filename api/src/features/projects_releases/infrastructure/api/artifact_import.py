@@ -4,20 +4,20 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 
-from features.projects_releases.application.ports.i_artifact_service import IArtifactService
 from features.projects_releases.application.ports.i_connector_gateway import IArtifactRefVerifier
-from features.projects_releases.application.ports.i_release_service import IReleaseService
-from features.projects_releases.infrastructure.api.providers import (
-    get_artifact_ref_verifier,
-    get_artifact_service,
-    get_release_service,
-)
 from shared.domain.enums import Permission
 from shared.domain.exceptions import ValidationError
 from shared.infrastructure.api_errors import ERROR_INTERNO
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_release_access
 from .releases_schemas import ArtifactCreateRequest, RELEASE_NOT_FOUND
+from features.projects_releases.application.artifacts.add_artifact import AddArtifact
+from features.projects_releases.application.releases.get_release import GetRelease
+from features.projects_releases.infrastructure.api.providers import (
+    get_artifact_ref_verifier,
+    provide_add_artifact,
+    provide_get_release,
+)
 
 router = APIRouter(tags=["Releases"])
 
@@ -35,9 +35,9 @@ async def import_artifacts(
     payload: ImportArtifactsRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
     _: Annotated[None, Depends(require_release_access())],
-    service: Annotated[IArtifactService, Depends(get_artifact_service)],
+    add_artifact: Annotated[AddArtifact, Depends(provide_add_artifact)],
     connector_service: Annotated[IArtifactRefVerifier, Depends(get_artifact_ref_verifier)],
-    release_service: Annotated[IReleaseService, Depends(get_release_service)],
+    get_release: Annotated[GetRelease, Depends(provide_get_release)],
 ):
     """Importa múltiples artefactos a una release desde un fichero CSV.
 
@@ -57,7 +57,7 @@ async def import_artifacts(
         - 500 Internal Server Error para cualquier otro error inesperado.
     """
     try:
-        release = await release_service.get_release(id)
+        release = await get_release.execute(id)
         if not release:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
         imported = []
@@ -67,7 +67,7 @@ async def import_artifacts(
                 external_ref=artifact_data.external_ref,
                 organization_id=release.organization_id,
             )
-            artifact = await service.add_artifact(
+            artifact = await add_artifact.execute(
                 release_id=id,
                 connector_instance_id=artifact_data.connector_instance_id,
                 connector_implementation=artifact_data.connector_implementation,

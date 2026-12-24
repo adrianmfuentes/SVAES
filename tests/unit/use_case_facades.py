@@ -81,6 +81,30 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "verify_artifact_ref": "browsing.verify_artifact_ref:VerifyArtifactRef",
         "configure_webhook": "webhooks.configure_webhook:ConfigureWebhook",
     }),
+    "project": ("projects_releases", {
+        "create_project": "projects.create_project:CreateProject",
+        "list_accessible_projects": "projects.list_accessible_projects:ListAccessibleProjects",
+        "list_projects": "projects.list_projects:ListProjects",
+        "get_project": "projects.get_project:GetProject",
+        "update_project": "projects.update_project:UpdateProject",
+        "archive_project": "projects.archive_project:ArchiveProject",
+        "unarchive_project": "projects.unarchive_project:UnarchiveProject",
+    }),
+    "release": ("projects_releases", {
+        "create_release": "releases.create_release:CreateRelease",
+        "get_release": "releases.get_release:GetRelease",
+        "list_releases": "releases.list_releases:ListReleases",
+        "update_release": "releases.update_release:UpdateRelease",
+        "update_status": "releases.change_release_status:ChangeReleaseStatus",
+        "delete_release": "releases.delete_release:DeleteRelease",
+        "list_org_releases": "releases.list_organization_releases:ListOrganizationReleases",
+        "restore_release": "releases.restore_release:RestoreRelease",
+    }),
+    "artifact": ("projects_releases", {
+        "list_artifacts": "artifacts.list_artifacts:ListArtifacts",
+        "add_artifact": "artifacts.add_artifact:AddArtifact",
+        "remove_artifact": "artifacts.remove_artifact:RemoveArtifact",
+    }),
 }
 
 
@@ -145,3 +169,10 @@ export_use_cases = _facade(
     ("release_repository", "verification_repository", "project_repository", "pdf_renderer", "csv_exporter"),
 )
 connector_use_cases = _facade("connector", ("connector_repository", "connector_registry"))
+project_use_cases = _facade(
+    "project", ("project_repository", "organization_repository", "user_repository", "profile_repository"),
+)
+release_use_cases = _facade("release", ("release_repository", "project_repository", "profile_repository"))
+artifact_use_cases = _facade(
+    "artifact", ("artifact_repository", "release_repository", "connector_repository", "connector_registry"),
+)

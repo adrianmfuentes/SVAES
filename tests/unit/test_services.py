@@ -337,11 +337,11 @@ class TestUserService:
 class TestReleaseServiceUnit:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.release_service import CreateReleaseUseCase
+        from use_case_facades import release_use_cases
         rel_repo = AsyncMock()
         proj_repo = AsyncMock()
         prof_repo = AsyncMock()
-        return CreateReleaseUseCase(rel_repo, proj_repo, prof_repo, audit_logger=get_audit_logger()), rel_repo, proj_repo, prof_repo
+        return release_use_cases(rel_repo, proj_repo, prof_repo, audit_logger=get_audit_logger()), rel_repo, proj_repo, prof_repo
 
     async def test_create_release_with_valid_profile_success(self, svc):
         """Branch: project has profile_id + profile exists → success"""
@@ -390,11 +390,11 @@ class TestOrganizationService:
 
     @pytest.fixture
     def projects(self):
-        from features.projects_releases.application.use_cases.project_service import ProjectService
+        from use_case_facades import project_use_cases
         org_repo = AsyncMock()
         proj_repo = AsyncMock()
         user_repo = AsyncMock()
-        return ProjectService(proj_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
+        return project_use_cases(proj_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
 
     async def test_create_project_success(self, projects):
         """Branch: org found → project created"""
@@ -418,9 +418,9 @@ class TestOrganizationService:
 
     async def test_update_project_with_valid_profile_success(self):
         """Branch: profile_id provided and exists → profile_id updated"""
-        from features.projects_releases.application.use_cases.project_service import ProjectService
+        from use_case_facades import project_use_cases
         org_repo, proj_repo, user_repo, profile_repo = AsyncMock(), AsyncMock(), AsyncMock(), AsyncMock()
-        service = ProjectService(proj_repo, org_repo, user_repo, profile_repo, audit_logger=get_audit_logger())
+        service = project_use_cases(proj_repo, org_repo, user_repo, profile_repo, audit_logger=get_audit_logger())
         project = MagicMock()
         project.organization_id = uuid4()
         proj_repo.get_by_id = AsyncMock(return_value=project)
@@ -906,11 +906,11 @@ class TestVerificationService:
 class TestArtifactService:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.artifact_service import ArtifactService
+        from use_case_facades import artifact_use_cases
         art_repo = AsyncMock()
         rel_repo = AsyncMock()
         conn_repo = AsyncMock()
-        return ArtifactService(art_repo, rel_repo, conn_repo, create_registered_connector_registry()), art_repo, rel_repo, conn_repo
+        return artifact_use_cases(art_repo, rel_repo, conn_repo, create_registered_connector_registry()), art_repo, rel_repo, conn_repo
 
     async def test_add_success(self, svc):
         """Branch: release found → artifact saved"""
@@ -950,11 +950,11 @@ class TestArtifactService:
 class TestOrganizationServiceGaps:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.project_service import ProjectService
+        from use_case_facades import project_use_cases
         org_repo = AsyncMock()
         project_repo = AsyncMock()
         user_repo = AsyncMock()
-        return ProjectService(project_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, project_repo, user_repo
+        return project_use_cases(project_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, project_repo, user_repo
 
     async def test_list_accessible_projects(self, svc):
         """Branch: U3 admin sees projects from all orgs aggregated"""
@@ -1233,11 +1233,11 @@ class TestUserServiceMoreGaps:
 class TestReleaseServiceFinal:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.release_service import CreateReleaseUseCase
+        from use_case_facades import release_use_cases
         release_repo = AsyncMock()
         project_repo = AsyncMock()
         profile_repo = AsyncMock()
-        return CreateReleaseUseCase(release_repo, project_repo, profile_repo, audit_logger=get_audit_logger()), release_repo
+        return release_use_cases(release_repo, project_repo, profile_repo, audit_logger=get_audit_logger()), release_repo
 
 # ── ManageApiKeysGap ──────────────────────────────────────────────────────────
 

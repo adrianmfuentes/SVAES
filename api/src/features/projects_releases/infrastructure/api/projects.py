@@ -2,8 +2,6 @@ from uuid import UUID
 from typing import Optional, Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.projects_releases.application.ports.i_project_service import IProjectService
-from features.projects_releases.infrastructure.api.providers import get_project_service
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.authorization import (
     ProjectAccess,
@@ -14,6 +12,22 @@ from shared.infrastructure.http.authorization import (
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors, ERROR_PROYECTO_NO_ORGANIZACION
+from features.projects_releases.application.projects.archive_project import ArchiveProject
+from features.projects_releases.application.projects.create_project import CreateProject
+from features.projects_releases.application.projects.get_project import GetProject
+from features.projects_releases.application.projects.list_accessible_projects import ListAccessibleProjects
+from features.projects_releases.application.projects.list_projects import ListProjects
+from features.projects_releases.application.projects.unarchive_project import UnarchiveProject
+from features.projects_releases.application.projects.update_project import UpdateProject
+from features.projects_releases.infrastructure.api.providers import (
+    provide_archive_project,
+    provide_create_project,
+    provide_get_project,
+    provide_list_accessible_projects,
+    provide_list_projects,
+    provide_unarchive_project,
+    provide_update_project,
+)
 
 
 router = APIRouter(tags=["Organizations"])
@@ -37,10 +51,10 @@ class ProjectUpdateRequest(BaseModel):
 async def get_project_by_id(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    get_project: Annotated[GetProject, Depends(provide_get_project)],
 ):
     try:
-        project = await service.get_project(project_id=project_id)
+        project = await get_project.execute(project_id=project_id)
         if not project:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proyecto no encontrado")
         if current_user.role != UserRole.U3 and project.organization_id != current_user.organization_id:
@@ -64,7 +78,8 @@ async def get_project_by_id(
 @handle_internal_errors
 async def list_accessible_projects(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    list_accessible_projects_use_case: Annotated[ListAccessibleProjects, Depends(provide_list_accessible_projects)],
+    list_projects: Annotated[ListProjects, Depends(provide_list_projects)],
     page: int = 1,
     size: int = 50,
     skip: int = 0,
@@ -74,11 +89,11 @@ async def list_accessible_projects(
     effective_limit = size if limit == 0 else limit
 
     if current_user.role == UserRole.U3:
-        projects = await service.list_accessible_projects(
+        projects = await list_accessible_projects_use_case.execute(
             user_id=current_user.user_id, skip=effective_skip, limit=effective_limit
         )
     elif current_user.organization_id:
-        projects = await service.list_projects(
+        projects = await list_projects.execute(
             organization_id=current_user.organization_id, skip=effective_skip, limit=effective_limit
         )
     else:
@@ -104,11 +119,11 @@ async def list_org_projects(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    list_projects: Annotated[ListProjects, Depends(provide_list_projects)],
     skip: int = 0,
     limit: int = 50,
 ):
-    projects = await service.list_projects(organization_id=org_id, skip=skip, limit=limit)
+    projects = await list_projects.execute(organization_id=org_id, skip=skip, limit=limit)
     return [
         {
             "id": str(p.id),
@@ -129,10 +144,10 @@ async def get_project(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    use_case: Annotated[GetProject, Depends(provide_get_project)],
 ):
     try:
-        project = await service.get_project(project_id=project_id)
+        project = await use_case.execute(project_id=project_id)
         if not project:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proyecto no encontrado")
         if project.organization_id != org_id:
@@ -159,7 +174,7 @@ async def create_project(
     payload: ProjectCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.CREATE_PROJECT))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    use_case: Annotated[CreateProject, Depends(provide_create_project)],
 ):
     """Endpoint para crear un nuevo proyecto dentro de una organización.
 
@@ -177,7 +192,7 @@ async def create_project(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        project = await service.create_project(
+        project = await use_case.execute(
             organization_id=org_id,
             name=payload.name,
             description=payload.description,
@@ -197,7 +212,7 @@ async def update_project(
     payload: ProjectUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    use_case: Annotated[UpdateProject, Depends(provide_update_project)],
 ):
     """Endpoint para actualizar los datos editables de un proyecto (nombre, descripción y perfil de verificación).
 
@@ -216,7 +231,7 @@ async def update_project(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        project = await service.update_project(
+        project = await use_case.execute(
             project_id=project_id,
             name=payload.name,
             description=payload.description,
@@ -243,7 +258,7 @@ async def archive_project(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    use_case: Annotated[ArchiveProject, Depends(provide_archive_project)],
 ):
     """Endpoint para archivar un proyecto.
 
@@ -262,7 +277,7 @@ async def archive_project(
     try:
         if project_access.project and project_access.project.organization_id != org_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_PROYECTO_NO_ORGANIZACION)
-        project = await service.archive_project(project_id=project_id)
+        project = await use_case.execute(project_id=project_id)
         return {"id": str(project.id), "name": project.name, "is_archived": project.is_archived}
     except HTTPException:
         raise
@@ -278,7 +293,7 @@ async def unarchive_project(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
-    service: Annotated[IProjectService, Depends(get_project_service)],
+    use_case: Annotated[UnarchiveProject, Depends(provide_unarchive_project)],
 ):
     """Endpoint para desarchivar un proyecto.
 
@@ -297,7 +312,7 @@ async def unarchive_project(
     try:
         if project_access.project and project_access.project.organization_id != org_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_PROYECTO_NO_ORGANIZACION)
-        project = await service.unarchive_project(project_id=project_id)
+        project = await use_case.execute(project_id=project_id)
         return {"id": str(project.id), "name": project.name, "is_archived": project.is_archived}
     except HTTPException:
         raise
