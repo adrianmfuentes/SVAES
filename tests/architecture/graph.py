@@ -31,9 +31,16 @@ def _imported(node: ast.AST, module: str, is_package: bool, modules: dict[str, P
 
 def build_graph(root: Path) -> dict[str, set[str]]:
     """Módulo -> módulos internos que importa (absolutos y relativos, también dentro de funciones)."""
-    modules = {_module_name(path, root): path for path in root.rglob("*.py")}
+    modules: dict[str, Path | None] = {_module_name(path, root): path for path in root.rglob("*.py")}
+    # Los paquetes sin `__init__.py` también se pueden importar: son nodos sin imports propios.
+    for path in [path for path in modules.values() if path]:
+        for parent in path.relative_to(root).parents[:-1]:
+            modules.setdefault(".".join(parent.parts), None)
     graph: dict[str, set[str]] = {}
     for module, path in modules.items():
+        if path is None:
+            graph[module] = set()
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
         graph[module] = {
             target

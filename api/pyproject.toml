@@ -47,25 +47,46 @@ dev = [
 root_packages = ["features", "shared", "bootstrap"]
 include_external_packages = true
 
+# Reglas de arquitectura (docs/adr/0001-hexagonal-screaming.md). Las listas de librerías externas
+# son de bloqueo; la lista blanca estricta está en tests/architecture/test_backend_imports.py.
 [[tool.importlinter.contracts]]
-name = "El dominio no depende de capas externas"
+name = "Capas: infraestructura -> aplicación -> dominio"
+type = "layers"
+layers = ["infrastructure", "(application)", "(domain)"]
+containers = ["shared", "features.*"]
+
+[[tool.importlinter.contracts]]
+name = "Regla 1: el dominio solo depende de shared.domain"
 type = "forbidden"
 source_modules = ["features.*.domain", "shared.domain"]
 forbidden_modules = [
-    "bootstrap", "features.*.application",
-    "features.*.infrastructure", "shared.application", "shared.infrastructure",
-    "fastapi", "sqlalchemy",
+    "bootstrap", "features.*.application", "features.*.infrastructure",
+    "shared.application", "shared.infrastructure",
+    "alembic", "bcrypt", "celery", "croniter", "cryptography", "dotenv", "fastapi", "httpx", "jwt",
+    "passlib", "psycopg", "asyncpg", "pydantic", "pydantic_settings", "pyotp", "redis", "reportlab",
+    "segno", "slowapi", "sqlalchemy", "starlette", "uvicorn",
 ]
 
 [[tool.importlinter.contracts]]
-name = "La aplicación accede a la infraestructura mediante puertos"
+name = "Regla 2: la aplicación accede a la infraestructura mediante puertos"
 type = "forbidden"
 source_modules = ["features.*.application", "shared.application"]
 forbidden_modules = [
     "bootstrap", "features.*.infrastructure", "shared.infrastructure",
-    "fastapi", "sqlalchemy", "httpx", "cryptography", "pyotp", "segno", "reportlab", "croniter",
+    "alembic", "bcrypt", "celery", "croniter", "cryptography", "dotenv", "fastapi", "httpx", "jwt",
+    "passlib", "psycopg", "asyncpg", "pydantic", "pydantic_settings", "pyotp", "redis", "reportlab",
+    "segno", "slowapi", "sqlalchemy", "starlette", "uvicorn",
 ]
-allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Reglas 3 y 4: ninguna feature importa otra feature"
+type = "independence"
+modules = ["features.*"]
+
+[[tool.importlinter.contracts]]
+name = "Regla 5: shared no importa features y solo main importa bootstrap"
+type = "layers"
+layers = ["bootstrap", "features", "shared"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

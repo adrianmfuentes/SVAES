@@ -32,6 +32,20 @@ def test_detector_reports_synthetic_violation_and_package_cycle(tmp_path):
     assert find_cycle(collapse(graph, 2)) == ["features.a", "features.b", "features.a"]
 
 
+def test_detector_reports_import_of_a_package_without_init(tmp_path):
+    """El código usa paquetes de espacio de nombres: importar uno también es una dependencia."""
+    files = {
+        "features/a/uno.py": "from features.b import domain\n",
+        "features/b/domain/dos.py": "",
+    }
+    for name, code in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(code, encoding="utf-8")
+
+    assert cross_feature_imports(build_graph(tmp_path)) == ["features.a.uno -> features.b.domain"]
+
+
 def test_no_feature_imports_another_feature():
     graph = build_graph(SOURCE)
     assert any(module.startswith("features.") for module in graph), "No existe el paquete features"
