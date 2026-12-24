@@ -156,11 +156,9 @@ class TestServiceFactories:
         assert isinstance(svc, TemplateService)
 
     def test_get_notification_service(self):
-        """Cover get_notification_service → returns NotificationService"""
-        from bootstrap.containers.notifications import get_notification_service
-        from features.notifications.application.use_cases.notification_service import NotificationService
-        svc = get_notification_service()
-        assert isinstance(svc, NotificationService)
+        """Las factorías de notificaciones construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("notification", "notifications")
 
     def test_get_rules_service(self):
         """Cover get_rules_service → returns RulesService"""

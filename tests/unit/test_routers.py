@@ -886,10 +886,7 @@ class TestNotificationsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.notifications.infrastructure.api.providers import (
-            get_notification_service,
-            get_user_repository,
-        )
+        from features.notifications.infrastructure.api.providers import get_user_repository
         from shared.infrastructure.http.providers import get_notification_channel_reader
         self.app = app
         self.svc = AsyncMock()
@@ -903,7 +900,7 @@ class TestNotificationsCoverage:
         channel.organization_id = self.org_id
         self.notification_repo = AsyncMock()
         self.notification_repo.get_channel_by_id = AsyncMock(return_value=channel)
-        app.dependency_overrides[get_notification_service] = lambda: self.svc
+        override_use_cases(app, "notification", lambda: self.svc)
         app.dependency_overrides[get_user_repository] = lambda: self.user_repo
         app.dependency_overrides[get_notification_channel_reader] = lambda: self.notification_repo
         yield
@@ -961,14 +958,11 @@ class TestNotificationsRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.notifications.infrastructure.api.providers import (
-            get_notification_service,
-            get_user_repository,
-        )
+        from features.notifications.infrastructure.api.providers import get_user_repository
         self.app = app
         self.svc = AsyncMock()
         self.user_repo = AsyncMock()
-        app.dependency_overrides[get_notification_service] = lambda: self.svc
+        override_use_cases(app, "notification", lambda: self.svc)
         app.dependency_overrides[get_user_repository] = lambda: self.user_repo
         self.user_id = uuid4()
         self.org_id = uuid4()

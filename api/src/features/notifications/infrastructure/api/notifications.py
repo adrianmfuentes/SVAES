@@ -2,18 +2,36 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated
-from features.notifications.application.ports.i_notification_service import INotificationService
-from features.notifications.infrastructure.api.providers import get_notification_service, get_user_repository
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.authorization import (
     require_permission,
-    require_role,
     require_notification_channel_access,
 )
 from features.notifications.application.ports.i_user_directory import IUserDirectory
-from shared.domain.enums import UserRole, Permission
+from shared.domain.enums import Permission
 from shared.domain.exceptions import EntityNotFoundError, ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.notifications.application.channels.configure_channel import ConfigureChannel
+from features.notifications.application.channels.delete_channel import DeleteChannel
+from features.notifications.application.preferences.get_notification_preferences import GetNotificationPreferences
+from features.notifications.application.channels.list_channels import ListChannels
+from features.notifications.application.channels.send_test_notification import SendTestNotification
+from features.notifications.application.preferences.subscribe_to_event import SubscribeToEvent
+from features.notifications.application.preferences.unsubscribe_from_event import UnsubscribeFromEvent
+from features.notifications.application.channels.update_channel import UpdateChannel
+from features.notifications.application.preferences.update_notification_preferences import UpdateNotificationPreferences
+from features.notifications.infrastructure.api.providers import (
+    get_user_repository,
+    provide_configure_channel,
+    provide_delete_channel,
+    provide_get_notification_preferences,
+    provide_list_channels,
+    provide_send_test_notification,
+    provide_subscribe_to_event,
+    provide_unsubscribe_from_event,
+    provide_update_channel,
+    provide_update_notification_preferences,
+)
 
 router = APIRouter(tags=["Notifications"])
 
@@ -84,7 +102,7 @@ async def test_notification_channel(
     channel_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     _: Annotated[CurrentUser, Depends(require_notification_channel_access())],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    send_test_notification: Annotated[SendTestNotification, Depends(provide_send_test_notification)],
 ):
     """Envía un mensaje de prueba al canal saliente (Slack/MS Teams/genérico) configurado.
 
@@ -97,7 +115,7 @@ async def test_notification_channel(
         - 400 Bad Request si el tipo de canal no soporta envío de prueba (p. ej. EMAIL).
     """
     try:
-        delivered = await service.send_test_notification(channel_id)
+        delivered = await send_test_notification.execute(channel_id)
         return {"delivered": delivered}
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
@@ -109,7 +127,7 @@ async def test_notification_channel(
 @handle_internal_errors
 async def list_notification_channels(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    list_channels: Annotated[ListChannels, Depends(provide_list_channels)],
     user_repo: Annotated[IUserDirectory, Depends(get_user_repository)],
 ):
     """Lista los canales de notificación disponibles y su configuración.
@@ -129,7 +147,7 @@ async def list_notification_channels(
     if organization_id is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere organizacion")
     try:
-        channels = await service.list_channels(organization_id=organization_id)
+        channels = await list_channels.execute(organization_id=organization_id)
         return channels
     except HTTPException:
         raise
@@ -140,7 +158,7 @@ async def list_notification_channels(
 async def configure_notification_channel(
     payload: NotificationChannelConfig,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    configure_channel: Annotated[ConfigureChannel, Depends(provide_configure_channel)],
     user_repo: Annotated[IUserDirectory, Depends(get_user_repository)],
 ):
     """Configura un nuevo canal de notificación para la organización.
@@ -162,7 +180,7 @@ async def configure_notification_channel(
     if organization_id is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere organizacion")
     try:
-        channel = await service.configure_channel(
+        channel = await configure_channel.execute(
             organization_id=organization_id,
             channel_type=payload.channel_type,
             enabled=payload.enabled,
@@ -182,7 +200,7 @@ async def update_notification_channel(
     payload: NotificationChannelConfig,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     _: Annotated[CurrentUser, Depends(require_notification_channel_access())],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    update_channel: Annotated[UpdateChannel, Depends(provide_update_channel)],
 ):
     """Actualiza la configuración de un canal de notificación.
 
@@ -198,7 +216,7 @@ async def update_notification_channel(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        channel = await service.update_channel(
+        channel = await update_channel.execute(
             channel_id=channel_id,
             enabled=payload.enabled,
             config_data=payload.config_data,
@@ -214,7 +232,7 @@ async def delete_notification_channel(
     channel_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
     _: Annotated[CurrentUser, Depends(require_notification_channel_access())],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    delete_channel: Annotated[DeleteChannel, Depends(provide_delete_channel)],
 ):
     """Elimina un canal de notificación.
 
@@ -229,7 +247,7 @@ async def delete_notification_channel(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        await service.delete_channel(channel_id=channel_id)
+        await delete_channel.execute(channel_id=channel_id)
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
@@ -238,7 +256,7 @@ async def delete_notification_channel(
 @handle_internal_errors
 async def get_notification_preferences(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    use_case: Annotated[GetNotificationPreferences, Depends(provide_get_notification_preferences)],
 ):
     """Obtiene las preferencias de notificación del usuario actual.
 
@@ -250,7 +268,7 @@ async def get_notification_preferences(
         - Preferencias de notificación del usuario.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    preferences = await service.get_user_preferences(user_id=current_user.user_id)
+    preferences = await use_case.execute(user_id=current_user.user_id)
     return preferences
 
 
@@ -259,7 +277,7 @@ async def get_notification_preferences(
 async def update_notification_preferences(
     payload: UserNotificationPreferences,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    use_case: Annotated[UpdateNotificationPreferences, Depends(provide_update_notification_preferences)],
 ):
     """Actualiza las preferencias de notificación del usuario actual.
 
@@ -272,7 +290,7 @@ async def update_notification_preferences(
         - 200 OK con las preferencias actualizadas.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    preferences = await service.update_user_preferences(
+    preferences = await use_case.execute(
         user_id=current_user.user_id,
         release_validated=payload.release_validated,
         release_invalidated=payload.release_invalidated,
@@ -287,7 +305,7 @@ async def update_notification_preferences(
 async def subscribe_to_event(
     payload: SubscriptionRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    use_case: Annotated[SubscribeToEvent, Depends(provide_subscribe_to_event)],
 ):
     """Suscribe al usuario a un tipo de evento de notificación.
 
@@ -301,7 +319,7 @@ async def subscribe_to_event(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        subscription = await service.subscribe(
+        subscription = await use_case.execute(
             user_id=current_user.user_id,
             event_type=payload.event_type,
             enabled=payload.enabled,
@@ -316,7 +334,7 @@ async def subscribe_to_event(
 async def unsubscribe_from_event(
     event_type: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[INotificationService, Depends(get_notification_service)],
+    use_case: Annotated[UnsubscribeFromEvent, Depends(provide_unsubscribe_from_event)],
 ):
     """Cancela la suscripción del usuario a un tipo de evento.
 
@@ -329,4 +347,4 @@ async def unsubscribe_from_event(
         - 204 No Content si la suscripción fue cancelada.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    await service.unsubscribe(user_id=current_user.user_id, event_type=event_type)
+    await use_case.execute(user_id=current_user.user_id, event_type=event_type)

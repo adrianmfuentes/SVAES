@@ -461,26 +461,24 @@ class TestNotificationSecurity:
 
     def test_tc_sec_rnf18_01_notification_service_sanitizes_payload(self):
         """NotificationService no incluye api_key, password ni token en el payload enviado."""
-        notification_svc_path = (
-            _API_SRC / "features" / "notifications" / "application" / "use_cases" / "notification_service.py"
-        )
-        assert notification_svc_path.exists(), "notification_service.py not found"
+        application_dir = _API_SRC / "features" / "notifications" / "application"
+        sources = sorted(application_dir.rglob("*.py"))
+        assert any(path.name == "send_test_notification.py" for path in sources), "send_test_notification.py not found"
 
-        source = notification_svc_path.read_text(encoding="utf-8")
-
-        # Verify the service does NOT directly embed sensitive field names in outgoing payloads
+        # Verify the use cases do NOT directly embed sensitive field names in outgoing payloads
         # The real check: notification payloads must not include raw credential fields
         # Scan for patterns where sensitive fields are placed directly into outgoing requests
-        tree = ast.parse(source)
         suspicious: list[str] = []
         sensitive_keys = frozenset({"password", "secret", "token", "api_key", "private_key"})
 
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Dict):
-                for key in node.keys:
-                    if isinstance(key, ast.Constant) and isinstance(key.value, str):
-                        if key.value.lower() in sensitive_keys:
-                            suspicious.append(f"Line ~{node.col_offset}: dict key '{key.value}'")
+        for path in sources:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Dict):
+                    for key in node.keys:
+                        if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                            if key.value.lower() in sensitive_keys:
+                                suspicious.append(f"{path.name} ~{node.col_offset}: dict key '{key.value}'")
 
         assert not suspicious, (
             f"TC-SEC-RNF18-01: Notification service may expose sensitive keys in dict literals:\n"

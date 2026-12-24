@@ -456,9 +456,9 @@ class TestOrganizationService:
 class TestNotificationService:
     @pytest.fixture
     def svc(self):
-        from features.notifications.application.use_cases.notification_service import NotificationService
+        from use_case_facades import notification_use_cases
         repo = AsyncMock()
-        return NotificationService(repo, audit_logger=get_audit_logger(), send_notification=send_outbound_notification), repo
+        return notification_use_cases(repo, audit_logger=get_audit_logger(), send_notification=send_outbound_notification), repo
 
     async def test_list_channels_returns_all_types(self, svc):
         """Branch: some channels configured, some not → result has all 3 types"""

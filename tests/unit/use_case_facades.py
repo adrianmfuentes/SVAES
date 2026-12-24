@@ -55,6 +55,17 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "revoke_api_key": "api_keys.revoke_api_key:RevokeApiKey",
         "validate_api_key": "api_keys.validate_api_key:ValidateApiKey",
     }),
+    "notification": ("notifications", {
+        "list_channels": "channels.list_channels:ListChannels",
+        "configure_channel": "channels.configure_channel:ConfigureChannel",
+        "update_channel": "channels.update_channel:UpdateChannel",
+        "delete_channel": "channels.delete_channel:DeleteChannel",
+        "send_test_notification": "channels.send_test_notification:SendTestNotification",
+        "get_user_preferences": "preferences.get_notification_preferences:GetNotificationPreferences",
+        "update_user_preferences": "preferences.update_notification_preferences:UpdateNotificationPreferences",
+        "subscribe": "preferences.subscribe_to_event:SubscribeToEvent",
+        "unsubscribe": "preferences.unsubscribe_from_event:UnsubscribeFromEvent",
+    }),
 }
 
 
@@ -77,6 +88,16 @@ def _facade(group: str, parameters: tuple[str, ...]):
         return facade
 
     return build
+
+
+def assert_factories(group: str, container: str, *, unwired: tuple[str, ...] = ()) -> None:
+    """Cada caso de uso del grupo tiene su factoría `build_<intención>` en `bootstrap`."""
+    feature, operations = _CATALOG[group]
+    factories = importlib.import_module(f"bootstrap.containers.{container}")
+    for target in operations.values():
+        intent = target.split(":")[0].split(".")[1]
+        if intent not in unwired:
+            assert isinstance(getattr(factories, f"build_{intent}")(), _load(feature, target))
 
 
 def override_use_cases(app, group: str, factory) -> None:
@@ -103,3 +124,4 @@ user_use_cases = _facade(
 )
 custom_role_use_cases = _facade("custom_role", ("custom_role_repository",))
 api_key_use_cases = _facade("api_key", ("api_key_repository",))
+notification_use_cases = _facade("notification", ("notification_repository",))
