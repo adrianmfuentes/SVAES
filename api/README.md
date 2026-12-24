@@ -6,6 +6,49 @@
 
 RESTful API for managing organisations, projects, releases, and artifact verification. Implements hexagonal architecture (Ports & Adapters) with JWT authentication and role-based access control (RBAC).
 
+## Architecture
+
+Hexagonal (Ports & Adapters) organised by business capability (Screaming Architecture).
+
+```
+api/src/
+├── main.py                  # ASGI entry point: create_app()
+├── bootstrap/               # Composition root (the only package that knows every feature)
+│   ├── application.py       # FastAPI app, lifespan, exception handlers
+│   ├── worker.py            # Celery entry point (worker and beat)
+│   ├── containers/          # Builds the use cases of each feature
+│   ├── adapters/            # Implements a feature's ports with another feature
+│   └── workers/             # Celery tasks
+├── features/                # audit, connectors, feedback, identity, notifications,
+│   └── <feature>/           # organizations, projects_releases, reporting, verification
+│       ├── domain/          # Entities and rules (standard library + shared.domain)
+│       ├── application/
+│       │   ├── ports/       # Interfaces the feature needs
+│       │   └── <capability>/<intention>.py   # One use case per file, `execute()`
+│       └── infrastructure/  # HTTP routers, persistence, external gateways
+└── shared/                  # Cross-cutting domain, ports and adapters (never imports features)
+```
+
+Rules, all enforced by `tests/architecture` and `lint-imports`:
+
+1. `domain` depends only on the standard library and `shared.domain`.
+2. `application` depends on its own `domain` and on `shared.{domain,application}`.
+3. `infrastructure` depends on its own layers and on `shared`.
+4. A feature never imports another feature: it declares a port and `bootstrap/adapters/` implements it.
+5. `shared` never imports features; only `main` imports `bootstrap`.
+
+There are no import cycles between modules or packages, and no `*Service` classes in `application`.
+Adding a use case: `application/<capability>/<intention>.py`, wire it in `bootstrap/containers/<feature>.py`
+and expose it through the feature's `infrastructure/api/providers.py`.
+
+```bash
+# from the repository root
+uv run --project api --extra dev pytest tests/architecture
+PYTHONPATH=api/src uv run --project api --extra dev lint-imports --config api/pyproject.toml
+```
+
+Decision record: [ADR 0001](../docs/adr/0001-hexagonal-screaming.md).
+
 ## Features
 
 - Hexagonal architecture with input/output ports
@@ -31,7 +74,10 @@ Additional guides:
 
 ```bash
 cd api
-uvicorn src.main:app --reload
+uvicorn main:app --app-dir src --reload
+# Celery (with PYTHONPATH=src)
+celery -A bootstrap.worker worker
+celery -A bootstrap.worker beat
 ```
 
 ## Main Endpoints

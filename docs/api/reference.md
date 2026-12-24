@@ -22,22 +22,24 @@ Hexagonal (Ports & Adapters) + Clean Architecture — dependencies only point in
 
 ```
 api/src/
-├── domain/            # Entities, enums, exceptions — no external dependencies
-├── application/
-│   ├── ports/
-│   │   ├── input/      # Service interfaces (use case contracts)
-│   │   └── output/     # Repository & external service interfaces
-│   └── use_cases/      # Business logic implementations
-├── infrastructure/
-│   ├── primary/
-│   │   ├── middleware/  # JWT handler, password hasher
-│   │   └── routers/     # FastAPI route handlers (v1)
-│   └── secondary/
-│       ├── database/    # SQLAlchemy models + repositories
-│       ├── connectors/  # External system connectors
-│       └── queue/       # Celery task queue
-└── main.py             # FastAPI entry point
+├── main.py                  # ASGI entry point: create_app()
+├── bootstrap/               # Composition root (the only package that knows every feature)
+│   ├── application.py       # FastAPI app, lifespan, exception handlers
+│   ├── worker.py            # Celery entry point (worker and beat)
+│   ├── containers/          # Builds the use cases of each feature
+│   ├── adapters/            # Implements a feature's ports with another feature
+│   └── workers/             # Celery tasks
+├── features/                # audit, connectors, feedback, identity, notifications,
+│   └── <feature>/           # organizations, projects_releases, reporting, verification
+│       ├── domain/          # Entities and rules (standard library + shared.domain)
+│       ├── application/
+│       │   ├── ports/       # Interfaces the feature needs
+│       │   └── <capability>/<intention>.py   # One use case per file, `execute()`
+│       └── infrastructure/  # HTTP routers, persistence, external gateways
+└── shared/                  # Cross-cutting domain, ports and adapters (never imports features)
 ```
+
+Rules and rationale: [ADR 0001](../adr/0001-hexagonal-screaming.md).
 
 Persistence is PostgreSQL: UUID primary keys throughout, `JSONB` for dynamic fields (`params`, `metadata`, `rule_results`, ...). Every table below maps 1:1 to its entity — same fields, no separate schema to track.
 

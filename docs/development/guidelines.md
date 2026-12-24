@@ -44,11 +44,9 @@ dependencies of the core.
 svaes/
 ├── api/                       # FastAPI — full code
 │   ├── src/
-│   │   ├── domain/            # Entities, ports (no external dependencies)
-│   │   ├── application/       # Use cases
-│   │   │   ├── ports/input/   # Service interfaces (IReleaseService, etc.)
-│   │   │   └── ports/output/  # Repository and external service interfaces
-│   │   ├── infrastructure/    # Adapters (DB, security, workers, routers)
+│   │   ├── bootstrap/         # Composition root and Celery tasks
+│   │   ├── features/          # <feature>/{domain,application,infrastructure}
+│   │   ├── shared/            # Cross-cutting domain, ports and adapters
 │   │   └── main.py
 │   ├── alembic/              # DB migrations
 │   ├── tests/                # API-specific tests
@@ -76,7 +74,7 @@ svaes/
 
 **Current status:**
 - FastAPI backend complete in `api/src/`
-- Celery worker implemented (`api/src/infrastructure/secondary/queue/celery_app.py`)
+- Celery worker implemented (`api/src/bootstrap/worker.py`)
 - Rust verification engine complete (`engine/src/` — evaluator, aggregator, 10 rules RV-01 to RV-10)
 - Angular frontend implemented (`web/`) — features: auth (login + 2FA + activate), dashboard, releases, connectors, profiles, admin, logs, profile, landing, legal, access-request, system
 - i18n: ES/EN via `TranslationService` + `TranslatePipe`; JSON files in `web/src/assets/i18n/`
@@ -121,10 +119,9 @@ svaes/
 - Internal structure of `src/`:
   ```
   src/
-  ├── domain/           # entities/, enums.py, exceptions.py, ports/
-  ├── application/      # use_cases/main/, use_cases/others/, ports/
-  ├── infrastructure/   # primary/, secondary/
-  ├── core/             # audit.py, config.py, dependencies.py, logger.py, rate_limit.py
+  ├── bootstrap/        # containers/, adapters/, workers/, application.py, worker.py
+  ├── features/<name>/  # domain/, application/{ports,<capability>}/, infrastructure/
+  ├── shared/           # domain/, application/, infrastructure/
   └── main.py
   ```
 
@@ -168,8 +165,10 @@ svaes/
 
 - Add network calls inside `domain/`.
 - Instantiate concrete connectors inside use cases.
+- Import one feature from another, or group use cases in `*Service` classes
+  (see [ADR 0001](../adr/0001-hexagonal-screaming.md); enforced by `tests/architecture`).
 - Hardcode external tool names (Jira, GitLab, Confluence…) outside of
-  `infrastructure/adapters/`.
+  `features/connectors/`.
 - Generate code that omits the `organization_id` filter.
 - Modify `verification_result` to be mutable after creation.
 
@@ -212,29 +211,11 @@ cargo test                              # All unit tests
 
 ---
 
-## 10. Routers Registered in main.py
+## 10. Routers
 
-The following routers are connected in `api/src/main.py`:
-
-| Router | File | Description |
-|--------|------|-------------|
-| auth_router | v1/auth | Authentication (login, refresh) |
-| organizations_router | v1/organizations | Organization management |
-| releases_router | v1/releases | Release and artifact management |
-| connectors_router | v1/connectors | Connector management |
-| profiles_router | v1/profiles | Verification profile management |
-| tasks_router | v1/tasks | Async task status query |
-| users_router | v1/users | User management |
-| custom_roles_router | v1/custom_roles | Custom roles |
-| dashboard_router | v1/dashboard | Dashboard metrics |
-| api_keys_router | v1/api_keys | API key management |
-| templates_router | v1/templates | Release templates |
-| notifications_router | v1/notifications | Notification configuration |
-| admin_router | v1/admin | Administration operations |
-| audit_router | v1/audit | Audit log queries (MANAGER+) |
-| access_requests_router | v1/access_requests | Access request submissions and approval |
-| webhooks_router | v1/webhooks | Inbound webhook events from connectors |
-| feedback_router | v1/feedback | Landing page feedback submission |
+Each feature keeps its routers in `features/<feature>/infrastructure/api/`, named after the capability
+they expose. They are collected in `api/src/bootstrap/routers.py` and registered by
+`api/src/bootstrap/application.py`. The endpoint map is in [api/reference.md](../api/reference.md).
 
 ---
 

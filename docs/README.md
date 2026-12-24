@@ -33,15 +33,24 @@ The system follows a **Hexagonal (Ports & Adapters)** and **Clean Architecture**
 
 ```
 api/src/
-├── domain/                  # Entities, enums, exceptions
-├── application/
-│   ├── ports/               # Input/output interfaces (contracts)
-│   └── use_cases/           # Business logic implementations
-├── infrastructure/
-│   ├── primary/             # FastAPI routers, middleware
-│   └── secondary/           # Repositories, connectors, task queue
-└── core/                    # Config, DI, rate limiting, encryption
+├── main.py                  # ASGI entry point: create_app()
+├── bootstrap/               # Composition root (the only package that knows every feature)
+│   ├── application.py       # FastAPI app, lifespan, exception handlers
+│   ├── worker.py            # Celery entry point (worker and beat)
+│   ├── containers/          # Builds the use cases of each feature
+│   ├── adapters/            # Implements a feature's ports with another feature
+│   └── workers/             # Celery tasks
+├── features/                # audit, connectors, feedback, identity, notifications,
+│   └── <feature>/           # organizations, projects_releases, reporting, verification
+│       ├── domain/          # Entities and rules (standard library + shared.domain)
+│       ├── application/
+│       │   ├── ports/       # Interfaces the feature needs
+│       │   └── <capability>/<intention>.py   # One use case per file, `execute()`
+│       └── infrastructure/  # HTTP routers, persistence, external gateways
+└── shared/                  # Cross-cutting domain, ports and adapters (never imports features)
 ```
+
+Rules and rationale: [ADR 0001](adr/0001-hexagonal-screaming.md).
 
 ---
 
@@ -155,11 +164,9 @@ Base URL `http://localhost:8000/api/v1`; interactive Swagger UI at `http://local
 SVAES/
 ├── api/                         # Backend (FastAPI)
 │   ├── src/
-│   │   ├── domain/              # Domain layer
-│   │   ├── application/         # Use cases & ports
-│   │   ├── infrastructure/      # Adapters (DB, connectors, queue)
-│   │   ├── workers/             # Celery verification worker
-│   │   └── core/                # Config, DI, encryption, audit
+│   │   ├── bootstrap/           # Composition root and Celery tasks
+│   │   ├── features/            # One hexagon per business capability
+│   │   └── shared/              # Cross-cutting domain, ports and adapters
 │   ├── alembic/                 # Database migrations
 │   └── Dockerfile
 ├── engine/                      # Verification engine (Rust)

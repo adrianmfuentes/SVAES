@@ -73,11 +73,13 @@ Files excluded from coverage (entry points, config, auto-generated, pure re-expo
 
 ```
 api/src/main.py                                    # ASGI entry point
-api/src/infrastructure/secondary/queue/celery_app.py  # Celery worker entry point
-api/src/core/config.py                             # Pydantic Settings
-*/alembic/versions/*                                # Migration versions
-*/alembic/env.py                                    # Alembic bootstrap
-api/src/**/__init__.py (pure re-exports)
+api/src/bootstrap/application.py                   # App assembly and lifespan
+api/src/bootstrap/workers/verification_worker.py   # Celery task entry point
+api/src/shared/infrastructure/queue/celery_app.py  # Celery configuration
+api/src/shared/infrastructure/config.py            # Pydantic Settings
+api/src/features/*/application/ports/**            # Interfaces
+*/alembic/versions/*                               # Migration versions
+*/alembic/env.py                                   # Alembic bootstrap
 ```
 
 For the Rust engine: `cargo llvm-cov --ignore-filename-regex "main\.rs$"` (script: `scripts/run_rust_coverage.ps1`).
