@@ -1,6 +1,7 @@
-"""Puertos de `connectors` sobre los repositorios de proyectos y organizaciones."""
+"""Puertos de `connectors` sobre proyectos y organizaciones, y puertos ajenos sobre `connectors`."""
 from uuid import UUID
 
+from features.connectors.application.browsing.verify_artifact_ref import VerifyArtifactRef
 from features.connectors.application.ports.i_webhook_collaborators import (
     WebhookOrganization,
     WebhookProject,
@@ -29,3 +30,16 @@ class WebhookOrganizations:
     async def get_by_id(self, organization_id: UUID) -> WebhookOrganization | None:
         org = await self._organizations.get_by_id(organization_id)
         return WebhookOrganization(owner_id=org.owner_id) if org else None
+
+
+class ArtifactRefVerifier:
+    """Puerto `IArtifactRefVerifier` de `projects_releases`."""
+
+    def __init__(self, verify: VerifyArtifactRef) -> None:
+        self._verify = verify
+
+    async def verify_artifact_ref(
+        self, connector_id: UUID, external_ref: str, organization_id: UUID | None = None
+    ) -> None:
+        await self._verify.execute(connector_id, external_ref, organization_id)
+

@@ -12,7 +12,7 @@ from features.connectors.application.ports.i_webhook_collaborators import (
     IWebhookOrganizations,
     IWebhookProjects,
 )
-from features.connectors.application.use_cases.webhook_payload_parser import (
+from features.connectors.application.webhooks.webhook_payload_parser import (
     event_header_name,
     parse_tag_push_event,
     version_from_tag_name,
@@ -24,7 +24,7 @@ from shared.domain.exceptions import EntityNotFoundError, InvalidWebhookSignatur
 _log = logging.getLogger(__name__)
 
 
-class HandleIncomingWebhookUseCase:
+class HandleIncomingWebhook:
     """Recibe un webhook de un conector REPO_CODIGO (GitHub/GitLab/Gitea/
     Bitbucket), verifica su firma, y si el evento es la creación de un tag/
     release, crea la Release + Artifact correspondientes en SVAES y lanza su
@@ -52,7 +52,7 @@ class HandleIncomingWebhookUseCase:
         self._artifact_service = artifact_service
         self._verification_service = verification_service
 
-    async def handle_source_control_event(
+    async def execute(
         self,
         project_id: UUID,
         connector_id: UUID,

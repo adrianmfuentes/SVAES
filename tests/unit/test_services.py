@@ -554,10 +554,10 @@ class TestConnectorService:
 
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         conn_repo = AsyncMock()
         registry = MagicMock()
-        return ConnectorService(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
+        return connector_use_cases(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
 
     async def test_register_success(self, svc):
         """Branch: no duplicate → connector created"""
@@ -995,10 +995,10 @@ class TestConnectorServiceConfigureWebhook:
 
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         conn_repo = AsyncMock()
         registry = MagicMock()
-        return ConnectorService(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
+        return connector_use_cases(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
 
     def _connector(self, **overrides):
         from features.connectors.domain.connector_instance import ConnectorInstance
@@ -1023,19 +1023,19 @@ class TestConnectorServiceConfigureWebhook:
         assert secret is not None
         assert updated.webhook_secret_encrypted is not None
 
-# ── HandleIncomingWebhookUseCase ────────────────────────────────────────────
+# ── HandleIncomingWebhook ────────────────────────────────────────────
 
 class TestHandleIncomingWebhookUseCase:
     @pytest.fixture
     def uc(self):
-        from features.connectors.application.use_cases.handle_incoming_webhook import HandleIncomingWebhookUseCase
+        from features.connectors.application.webhooks.handle_incoming_webhook import HandleIncomingWebhook
         connector_repo = AsyncMock()
         project_repo = AsyncMock()
         organization_repo = AsyncMock()
         release_service = AsyncMock()
         artifact_service = AsyncMock()
         verification_service = AsyncMock()
-        use_case = HandleIncomingWebhookUseCase(
+        use_case = HandleIncomingWebhook(
             connector_repository=connector_repo,
             project_repository=project_repo,
             organization_repository=organization_repo,
@@ -1091,7 +1091,7 @@ class TestHandleIncomingWebhookUseCase:
         body = b'{"ref_type":"tag","ref":"v1.0.0"}'
         headers = {"X-Hub-Signature-256": self._github_signature("s3cr3t", body), "X-GitHub-Event": "create"}
 
-        result = await use_case.handle_source_control_event(uuid4(), connector.id, body, headers)
+        result = await use_case.execute(uuid4(), connector.id, body, headers)
 
         assert result == release.id
         release_service.create_release.assert_awaited_once()
@@ -1112,10 +1112,10 @@ class TestHandleIncomingWebhookUseCase:
 class TestConnectorServiceTestConnection:
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         connector_repo = AsyncMock()
         connector_registry = MagicMock()
-        return ConnectorService(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
+        return connector_use_cases(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
 
     async def test_test_connection_failure(self, svc):
         """Branch: test_connector_connection exception sets ERROR and raises"""
@@ -1147,10 +1147,10 @@ class TestConnectorServiceTestConnection:
 class TestConnectorServiceBrowse:
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         connector_repo = AsyncMock()
         connector_registry = MagicMock()
-        return ConnectorService(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
+        return connector_use_cases(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
 
     async def test_browse_maps_items_generically_for_clickup(self, svc):
         """The browse mapping is generic per implementation (not Confluence-only):

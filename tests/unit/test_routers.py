@@ -1269,13 +1269,12 @@ class TestConnectorsRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.connectors.infrastructure.api.providers import get_connector_service
         from shared.infrastructure.http.providers import get_connector_reader, get_organization_reader
         self.app = app
         self.svc = AsyncMock()
         self.conn_repo = AsyncMock()
         self.org_repo = AsyncMock()
-        app.dependency_overrides[get_connector_service] = lambda: self.svc
+        override_use_cases(app, "connector", lambda: self.svc)
         app.dependency_overrides[get_connector_reader] = lambda: self.conn_repo
         app.dependency_overrides[get_organization_reader] = lambda: self.org_repo
 
@@ -1591,12 +1590,12 @@ class TestWebhooksRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.connectors.infrastructure.api.providers import get_webhook_use_case
+        from features.connectors.infrastructure.api.providers import provide_handle_incoming_webhook
         self.app = app
         self.project_id = uuid4()
         self.connector_id = uuid4()
         self.use_case = AsyncMock()
-        app.dependency_overrides[get_webhook_use_case] = lambda: self.use_case
+        app.dependency_overrides[provide_handle_incoming_webhook] = lambda: self.use_case
         yield
         app.dependency_overrides.clear()
 
@@ -1606,7 +1605,7 @@ class TestWebhooksRouter:
     def test_webhook_disabled_returns_422(self):
         from fastapi.testclient import TestClient
         from shared.domain.exceptions import ValidationError
-        self.use_case.handle_source_control_event = AsyncMock(side_effect=ValidationError("not enabled"))
+        self.use_case.execute = AsyncMock(side_effect=ValidationError("not enabled"))
         client = TestClient(self.app)
         resp = client.post(self._url(), content=b"{}")
         assert resp.status_code == 422

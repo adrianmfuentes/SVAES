@@ -794,7 +794,7 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
         "RF-04 (Lanzar verificación)": "verification_service.py",
         "RF-05 (Consultar historial)": "verification_service.py",
         "RF-06 (Dashboard)": "get_dashboard_metrics.py",
-        "RF-07 (Conectores)": "connector_service.py",
+        "RF-07 (Conectores)": "register_connector.py",
         "RF-08 (Perfiles)": "profile_service.py",
         "RF-09 (API Keys)": "create_api_key.py",
     }

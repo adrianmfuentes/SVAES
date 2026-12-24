@@ -379,25 +379,25 @@ class TestWebhookPayloadParser:
     """Cover application/use_cases/main/webhook_payload_parser.py."""
 
     def test_github_release_published_event_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_github_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_github_event
         event = parse_github_event("release", {"action": "published", "release": {"tag_name": "v2.0.0"}})
         assert event is not None
         assert event.tag_name == "v2.0.0"
 
     def test_gitlab_tag_push_event_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_gitlab_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_gitlab_event
         event = parse_gitlab_event("Tag Push Hook", {"ref": "refs/tags/v1.0.0", "checkout_sha": "abc123"})
         assert event is not None
         assert event.tag_name == "v1.0.0"
 
     def test_gitea_create_tag_event_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_gitea_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_gitea_event
         event = parse_gitea_event("create", {"ref_type": "tag", "ref": "v3.0.0"})
         assert event is not None
         assert event.tag_name == "v3.0.0"
 
     def test_bitbucket_tag_push_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_bitbucket_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_bitbucket_event
         payload = {"push": {"changes": [{"new": {"type": "tag", "name": "v1.5.0"}}]}}
         event = parse_bitbucket_event("repo:push", payload)
         assert event is not None

@@ -70,6 +70,17 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "export_verification_to_pdf": "exports.export_verification_to_pdf:ExportVerificationToPdf",
         "export_project_results_to_csv": "exports.export_project_results_to_csv:ExportProjectResultsToCsv",
     }),
+    "connector": ("connectors", {
+        "register_connector": "management.register_connector:RegisterConnector",
+        "update_connector": "management.update_connector:UpdateConnector",
+        "test_connector_connection": "management.check_connector_connection:CheckConnectorConnection",
+        "list_connectors": "management.list_connectors:ListConnectors",
+        "delete_connector": "management.delete_connector:DeleteConnector",
+        "toggle_connector_status": "management.toggle_connector_status:ToggleConnectorStatus",
+        "browse_connector_items": "browsing.browse_connector_items:BrowseConnectorItems",
+        "verify_artifact_ref": "browsing.verify_artifact_ref:VerifyArtifactRef",
+        "configure_webhook": "webhooks.configure_webhook:ConfigureWebhook",
+    }),
 }
 
 
@@ -133,3 +144,4 @@ export_use_cases = _facade(
     "export",
     ("release_repository", "verification_repository", "project_repository", "pdf_renderer", "csv_exporter"),
 )
+connector_use_cases = _facade("connector", ("connector_repository", "connector_registry"))

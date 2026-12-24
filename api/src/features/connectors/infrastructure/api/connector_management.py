@@ -2,8 +2,6 @@ from uuid import UUID
 from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.connectors.application.ports.i_connector_service import IConnectorService
-from features.connectors.infrastructure.api.providers import get_connector_service
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import (
     require_org_access,
@@ -18,6 +16,24 @@ from shared.domain.exceptions import (
     DuplicateEntityError,
 )
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.connectors.application.browsing.browse_connector_items import BrowseConnectorItems
+from features.connectors.application.management.check_connector_connection import CheckConnectorConnection
+from features.connectors.application.webhooks.configure_webhook import ConfigureWebhook
+from features.connectors.application.management.delete_connector import DeleteConnector
+from features.connectors.application.management.list_connectors import ListConnectors
+from features.connectors.application.management.register_connector import RegisterConnector
+from features.connectors.application.management.toggle_connector_status import ToggleConnectorStatus
+from features.connectors.application.management.update_connector import UpdateConnector
+from features.connectors.infrastructure.api.providers import (
+    provide_browse_connector_items,
+    provide_check_connector_connection,
+    provide_configure_webhook,
+    provide_delete_connector,
+    provide_list_connectors,
+    provide_register_connector,
+    provide_toggle_connector_status,
+    provide_update_connector,
+)
 
 
 router = APIRouter(tags=["Connectors"])
@@ -48,7 +64,7 @@ class ConnectorWebhookConfigRequest(BaseModel):
 async def list_connectors(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    use_case: Annotated[ListConnectors, Depends(provide_list_connectors)],
     active_only: bool = False,
 ):
     """Endpoint para listar los conectores de una organización.
@@ -64,7 +80,7 @@ async def list_connectors(
         - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
-    connectors = await service.list_connectors(organization_id=org_id, active_only=active_only)
+    connectors = await use_case.execute(organization_id=org_id, active_only=active_only)
     return [
         {
             "id": str(c.id),
@@ -87,7 +103,7 @@ async def register_connector(
     payload: ConnectorCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
     __: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    use_case: Annotated[RegisterConnector, Depends(provide_register_connector)],
 ):
     """Endpoint para registrar un nuevo conector en una organización.
 
@@ -104,7 +120,7 @@ async def register_connector(
         - Lanza HTTPException con status 500 para cualquier otro error inesperado.
     """
     try:
-        connector = await service.register_connector(
+        connector = await use_case.execute(
             organization_id=org_id,
             connector_type=payload.connector_type,
             connector_implementation=payload.connector_implementation,
@@ -133,7 +149,7 @@ async def update_connector(
     payload: ConnectorUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
     __: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    use_case: Annotated[UpdateConnector, Depends(provide_update_connector)],
     _: Annotated[None, Depends(require_connector_access())],
 ):
     """Endpoint para actualizar un conector existente.
@@ -152,7 +168,7 @@ async def update_connector(
         - Lanza HTTPException con status 500 para cualquier otro error inesperado.
     """
     try:
-        connector = await service.update_connector(
+        connector = await use_case.execute(
             connector_id=connector_id,
             name=payload.name,
             config=payload.config,
@@ -184,7 +200,7 @@ async def toggle_connector_status(
     payload: ConnectorToggleRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
     __: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    use_case: Annotated[ToggleConnectorStatus, Depends(provide_toggle_connector_status)],
     _: Annotated[None, Depends(require_connector_access())],
 ):
     """Endpoint para cambiar el estado de un conector existente.
@@ -203,7 +219,7 @@ async def toggle_connector_status(
         - Lanza HTTPException con status 500 para cualquier otro error inesperado.
     """
     try:
-        connector = await service.toggle_connector_status(
+        connector = await use_case.execute(
             connector_id=connector_id,
             status=payload.status,
             requested_by=current_user.user_id,
@@ -229,7 +245,7 @@ async def configure_connector_webhook(
     payload: ConnectorWebhookConfigRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
     __: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    configure_webhook: Annotated[ConfigureWebhook, Depends(provide_configure_webhook)],
     _: Annotated[None, Depends(require_connector_access())],
 ):
     """Habilita/deshabilita la verificación automática vía webhook entrante
@@ -252,7 +268,7 @@ async def configure_connector_webhook(
         - Lanza HTTPException con status 500 para cualquier otro error inesperado.
     """
     try:
-        connector, secret = await service.configure_webhook(
+        connector, secret = await configure_webhook.execute(
             connector_id=connector_id,
             enabled=payload.enabled,
             requested_by=current_user.user_id,
@@ -278,7 +294,7 @@ async def delete_connector(
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
     __: Annotated[CurrentUser, Depends(require_org_access())],
     _: Annotated[None, Depends(require_connector_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    use_case: Annotated[DeleteConnector, Depends(provide_delete_connector)],
 ):
     """Endpoint para eliminar un conector existente.
 
@@ -294,7 +310,7 @@ async def delete_connector(
         - Lanza HTTPException con status 500 para cualquier otro error inesperado.
     """
     try:
-        await service.delete_connector(
+        await use_case.execute(
             connector_id=connector_id,
             requested_by=current_user.user_id,
         )
@@ -311,7 +327,7 @@ async def test_connector(
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_CONNECTORS))],
     __: Annotated[CurrentUser, Depends(require_org_access())],
     _: Annotated[None, Depends(require_connector_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    check_connector_connection: Annotated[CheckConnectorConnection, Depends(provide_check_connector_connection)],
 ):
     """Endpoint para probar la conexión de un conector existente.
 
@@ -328,7 +344,7 @@ async def test_connector(
         - Lanza HTTPException con status 500 para cualquier otro error inesperado.
     """
     try:
-        connector = await service.test_connector_connection(
+        connector = await check_connector_connection.execute(
             connector_id=connector_id,
             requested_by=current_user.user_id,
         )
@@ -351,12 +367,12 @@ async def browse_connector_items(
     connector_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_org_access())],
     _: Annotated[None, Depends(require_connector_access())],
-    service: Annotated[IConnectorService, Depends(get_connector_service)],
+    use_case: Annotated[BrowseConnectorItems, Depends(provide_browse_connector_items)],
     q: str = "",
 ):
     """Lista items del sistema externo del conector para facilitar la selección en formularios."""
     try:
-        return await service.browse_connector_items(connector_id=connector_id, query=q)
+        return await use_case.execute(connector_id=connector_id, query=q)
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except ValidationError as e:

@@ -67,9 +67,18 @@ _FACTORIES = {
     "revoke_api_key": identity.build_revoke_api_key,
     "create_access_request": identity.build_create_access_request,
     "api_key_validator": identity.get_api_key_validator,
-    "artifact_ref_verifier": connectors.get_connector_service,
+    "artifact_ref_verifier": connectors.get_artifact_ref_verifier,
     "artifact_service": projects_releases.get_artifact_service,
-    "connector_service": connectors.get_connector_service,
+    "register_connector": connectors.build_register_connector,
+    "update_connector": connectors.build_update_connector,
+    "check_connector_connection": connectors.build_check_connector_connection,
+    "list_connectors": connectors.build_list_connectors,
+    "delete_connector": connectors.build_delete_connector,
+    "toggle_connector_status": connectors.build_toggle_connector_status,
+    "browse_connector_items": connectors.build_browse_connector_items,
+    "verify_artifact_ref": connectors.build_verify_artifact_ref,
+    "configure_webhook": connectors.build_configure_webhook,
+    "handle_incoming_webhook": connectors.build_handle_incoming_webhook,
     "create_organization": organizations.build_create_organization,
     "get_organization": organizations.build_get_organization,
     "list_organizations": organizations.build_list_organizations,
@@ -102,7 +111,6 @@ _FACTORIES = {
     "template_service": verification.get_template_service,
     "verification_service": verification.get_verification_service,
     "verification_result_lookup": verification.get_verification_service,
-    "webhook_use_case": connectors.get_webhook_use_case,
 }
 
 

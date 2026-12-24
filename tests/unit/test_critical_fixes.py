@@ -160,7 +160,7 @@ class TestGlobalReleaseListing:
 class TestWebhookPersistsArtifact:
     @staticmethod
     def _setup(profile_id):
-        from features.connectors.application.use_cases.handle_incoming_webhook import HandleIncomingWebhookUseCase
+        from features.connectors.application.webhooks.handle_incoming_webhook import HandleIncomingWebhook
 
         org_id = uuid4()
         connector = MagicMock(
@@ -179,7 +179,7 @@ class TestWebhookPersistsArtifact:
         releases.create_release = AsyncMock(return_value=_release())
         encryptor = MagicMock()
         encryptor.decrypt.return_value = "s3cr3t"
-        use_case = HandleIncomingWebhookUseCase(
+        use_case = HandleIncomingWebhook(
             connector_repository=connectors, project_repository=projects,
             organization_repository=organizations, release_service=releases,
             artifact_service=artifacts, verification_service=verifications,
@@ -190,7 +190,7 @@ class TestWebhookPersistsArtifact:
             "X-Hub-Signature-256": "sha256=" + hmac.new(b"s3cr3t", body, hashlib.sha256).hexdigest(),
             "X-GitHub-Event": "create",
         }
-        call = lambda: use_case.handle_source_control_event(uuid4(), connector.id, body, headers)
+        call = lambda: use_case.execute(uuid4(), connector.id, body, headers)
         return call, releases, artifacts
 
     async def test_artifact_is_saved_through_the_artifact_service(self):

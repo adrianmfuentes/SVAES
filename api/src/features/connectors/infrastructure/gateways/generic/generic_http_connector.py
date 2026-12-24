@@ -46,7 +46,7 @@ class GenericHttpConnector(IConnector):
     # aparece por defecto en `GET /connectors/types` antes de que
     # `_EXTRA_UI_CATEGORIES["CUSTOM"]` (connectors.py) lo añada también al
     # resto de categorías. El tipo real de cada instancia lo elige quien la
-    # crea (ver connector_service.register_connector).
+    # crea (ver register_connector).
     _HOME_TYPE = "GESTOR_TAREAS"
 
     @property
