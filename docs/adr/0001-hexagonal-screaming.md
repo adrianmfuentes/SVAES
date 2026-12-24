@@ -53,6 +53,7 @@ Conventions:
 | Single composition root, Celery task registration | `tests/architecture/test_composition_root.py` |
 | No services in `application` | `tests/architecture/test_use_cases.py` |
 | HTTP contract unchanged | `tests/architecture/test_openapi_contract.py` |
+| Authorization guards per route unchanged | `tests/architecture/test_route_guards.py` |
 
 CI runs both the tests and `lint-imports`. If an HTTP contract change is intended, regenerate
 `tests/architecture/openapi.snapshot.json` as described in that test.
