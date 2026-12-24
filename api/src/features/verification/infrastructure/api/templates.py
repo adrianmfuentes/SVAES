@@ -21,6 +21,11 @@ from features.verification.infrastructure.api.providers import (
     provide_list_templates,
     provide_update_template,
 )
+from shared.infrastructure.http.pagination import Pagination
+from shared.infrastructure.http.schemas import MessageResponse, NamedResponse
+from features.verification.infrastructure.api.schemas import (
+    TemplateResponse,
+)
 
 router = APIRouter(tags=["Templates"])
 
@@ -46,7 +51,7 @@ class TemplateCloneRequest(BaseModel):
     target_organization_id: UUID
 
 
-@router.post("/api/v1/templates", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/templates", status_code=status.HTTP_201_CREATED, response_model=NamedResponse)
 async def create_template(
     payload: TemplateCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
@@ -83,12 +88,11 @@ async def create_template(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/templates")
+@router.get("/api/v1/templates", response_model=list[TemplateResponse])
 async def list_templates(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[ListTemplates, Depends(provide_list_templates)],
-    skip: int = 0,
-    limit: int = 50,
+    page: Annotated[Pagination, Depends()],
     include_archived: bool = False,
 ):
     """Lista las plantillas de release accesibles por el usuario.
@@ -108,18 +112,18 @@ async def list_templates(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere organizacion")
         templates = await use_case.execute(
             organization_id=current_user.organization_id,
-            skip=skip,
-            limit=limit,
+            skip=page.skip,
+            limit=page.fetch,
             include_archived=include_archived,
         )
-        return templates
+        return page.window(templates)
     except HTTPException:
         raise
     except Exception:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/templates/{template_id}")
+@router.get("/api/v1/templates/{template_id}", response_model=TemplateResponse)
 async def get_template(
     template_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -150,7 +154,7 @@ async def get_template(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.patch("/api/v1/templates/{template_id}")
+@router.patch("/api/v1/templates/{template_id}", response_model=TemplateResponse)
 async def update_template(
     template_id: UUID,
     payload: TemplateUpdateRequest,
@@ -192,7 +196,7 @@ async def update_template(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/templates/{template_id}/archive", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/templates/{template_id}/archive", status_code=status.HTTP_200_OK, response_model=MessageResponse)
 async def archive_template(
     template_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
@@ -227,7 +231,7 @@ async def archive_template(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/templates/{template_id}/clone", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/templates/{template_id}/clone", status_code=status.HTTP_201_CREATED, response_model=NamedResponse)
 async def clone_template(
     template_id: UUID,
     payload: TemplateCloneRequest,

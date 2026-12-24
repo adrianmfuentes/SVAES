@@ -32,6 +32,15 @@ from features.projects_releases.infrastructure.api.providers import (
     provide_restore_release,
     provide_update_release,
 )
+from shared.infrastructure.http.pagination import Pagination
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
+from shared.infrastructure.http.schemas import MessageResponse
+from features.projects_releases.infrastructure.api.schemas import (
+    GlobalReleaseSummary,
+    ReleaseCreatedResponse,
+    ReleaseResponse,
+    ReleaseSummary,
+)
 
 
 router = APIRouter(tags=["Releases"])
@@ -61,7 +70,7 @@ class ReleaseUpdateRequest(BaseModel):
     status: Optional[ReleaseStatus] = None
 
 
-@router.post("/api/v1/projects/{project_id}/releases", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/projects/{project_id}/releases", status_code=status.HTTP_201_CREATED, openapi_extra=API_KEY_ACCESS, response_model=ReleaseCreatedResponse)
 async def create_release(
     project_id: UUID,
     payload: ReleaseCreateRequest,
@@ -102,12 +111,13 @@ async def create_release(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/projects/{project_id}/releases")
+@router.get("/api/v1/projects/{project_id}/releases", openapi_extra=API_KEY_ACCESS, response_model=list[ReleaseSummary])
 @handle_internal_errors
 async def list_releases(
     project_id: UUID,
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
     use_case: Annotated[ListReleases, Depends(provide_list_releases)],
+    page: Annotated[Pagination, Depends()],
 ):
     """
     Lista todas las releases asociadas al proyecto especificado.
@@ -122,7 +132,7 @@ async def list_releases(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     releases = await use_case.execute(project_id=project_id)
-    return [
+    return page.slice([
         {
             "id": str(r.id),
             "name": r.name,
@@ -133,21 +143,22 @@ async def list_releases(
             "project_name": r.project_name,
         }
         for r in releases
-    ]
+    ])
 
 
-@router.get("/api/v1/releases")
+@router.get("/api/v1/releases", openapi_extra=API_KEY_ACCESS, response_model=list[GlobalReleaseSummary])
 @handle_internal_errors
 async def list_global_releases(
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     list_organization_releases: Annotated[ListOrganizationReleases, Depends(provide_list_organization_releases)],
+    page: Annotated[Pagination, Depends()],
 ):
     org_id = None if current_user.role == UserRole.U3 else current_user.organization_id
     # None significa "todas las organizaciones": solo válido para el administrador global.
     if org_id is None and current_user.role != UserRole.U3:
         return []
     releases = await list_organization_releases.execute(organization_id=org_id)
-    return [
+    return page.slice([
         {
             "id": str(r.id),
             "name": r.name,
@@ -156,10 +167,10 @@ async def list_global_releases(
             "created_by": str(r.created_by) if r.created_by else None,
         }
         for r in releases
-    ]
+    ])
 
 
-@router.get("/api/v1/releases/{id}")
+@router.get("/api/v1/releases/{id}", openapi_extra=API_KEY_ACCESS, response_model=ReleaseResponse)
 async def get_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
@@ -189,7 +200,7 @@ async def get_release(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.patch("/api/v1/releases/{id}")
+@router.patch("/api/v1/releases/{id}", openapi_extra=API_KEY_ACCESS, response_model=ReleaseResponse)
 @handle_internal_errors
 async def update_release(
     id: UUID,
@@ -229,7 +240,7 @@ async def delete_release(
     await use_case.execute(release_id=id)
 
 
-@router.post("/api/v1/releases/{id}/archive", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/releases/{id}/archive", status_code=status.HTTP_200_OK, response_model=MessageResponse)
 @handle_internal_errors
 async def archive_release(
     id: UUID,
@@ -256,7 +267,7 @@ async def archive_release(
     return {"message": "Release archivada con éxito"}
 
 
-@router.post("/api/v1/releases/{id}/restore", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/releases/{id}/restore", status_code=status.HTTP_200_OK, response_model=MessageResponse)
 @handle_internal_errors
 async def restore_release(
     id: UUID,

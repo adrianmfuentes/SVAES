@@ -11,6 +11,10 @@ from shared.infrastructure.http.authentication import get_current_user, CurrentU
 from features.identity.application.ports.i_user_repository import IUserRepository
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    ApiKeySummary,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -36,7 +40,7 @@ class APIKeyResponse(BaseModel):
     last_used_at: Optional[str] = None
 
 
-@router.post("/api/v1/users/{user_id}/api-keys", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/users/{user_id}/api-keys", status_code=status.HTTP_201_CREATED, response_model=APIKeyResponse)
 async def create_api_key(
     user_id: UUID,
     payload: CreateAPIKeyRequest,
@@ -88,12 +92,13 @@ async def create_api_key(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/users/{user_id}/api-keys")
+@router.get("/api/v1/users/{user_id}/api-keys", response_model=list[ApiKeySummary])
 @handle_internal_errors
 async def list_api_keys(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[ListApiKeys, Depends(provide_list_api_keys)],
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista las API keys del usuario autenticado.
 
@@ -113,7 +118,7 @@ async def list_api_keys(
     if current_user.user_id != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puedes ver las API keys de otros usuarios")
     keys = await use_case.execute(user_id)
-    return keys
+    return page.slice(keys)
 
 
 @router.delete("/api/v1/users/{user_id}/api-keys/{key_id}", status_code=status.HTTP_204_NO_CONTENT)

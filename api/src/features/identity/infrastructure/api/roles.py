@@ -21,6 +21,11 @@ from features.identity.infrastructure.api.providers import (
     provide_list_roles,
     provide_update_role,
 )
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    RoleResponse,
+    RoleStateResponse,
+)
 
 router = APIRouter(tags=["Custom Roles"])
 
@@ -39,13 +44,14 @@ class CustomRoleUpdateRequest(BaseModel):
     is_active: Optional[bool] = None
 
 
-@router.get("/api/v1/organizations/{org_id}/roles")
+@router.get("/api/v1/organizations/{org_id}/roles", response_model=list[RoleStateResponse])
 @handle_internal_errors
 async def list_custom_roles(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
     list_roles: Annotated[ListRoles, Depends(provide_list_roles)],
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista los roles personalizados de una organización.
 
@@ -59,7 +65,7 @@ async def list_custom_roles(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     roles = await list_roles.execute(organization_id=org_id)
-    return [
+    return page.slice([
         {
             "id": str(r.id),
             "name": r.name,
@@ -67,10 +73,10 @@ async def list_custom_roles(
             "is_active": r.is_active,
         }
         for r in roles
-    ]
+    ])
 
 
-@router.post("/api/v1/organizations/{org_id}/roles", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations/{org_id}/roles", status_code=status.HTTP_201_CREATED, response_model=RoleResponse)
 @handle_internal_errors
 async def create_custom_role(
     org_id: UUID,
@@ -113,7 +119,7 @@ async def create_custom_role(
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
 
 
-@router.patch("/api/v1/roles/{role_id}")
+@router.patch("/api/v1/roles/{role_id}", response_model=RoleStateResponse)
 @handle_internal_errors
 async def update_custom_role(
     role_id: UUID,

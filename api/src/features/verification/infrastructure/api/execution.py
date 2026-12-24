@@ -14,11 +14,16 @@ from features.verification.infrastructure.api.providers import (
     provide_cancel_verification,
     provide_launch_verification,
 )
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
+from features.verification.infrastructure.api.schemas import (
+    CancellationResponse,
+    VerificationLaunchedResponse,
+)
 
 router = APIRouter(tags=["Releases"])
 
 
-@router.post("/api/v1/releases/{id}/verify", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/api/v1/releases/{id}/verify", status_code=status.HTTP_202_ACCEPTED, openapi_extra=API_KEY_ACCESS, response_model=VerificationLaunchedResponse)
 async def verify_release(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.EXECUTE_VERIFICATION))],
@@ -52,7 +57,7 @@ async def verify_release(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.post("/api/v1/releases/{id}/cancel", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/releases/{id}/cancel", status_code=status.HTTP_200_OK, openapi_extra=API_KEY_ACCESS, response_model=CancellationResponse)
 @handle_internal_errors
 async def cancel_verification(
     id: UUID,

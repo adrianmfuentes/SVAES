@@ -34,6 +34,13 @@ from features.connectors.infrastructure.api.providers import (
     provide_toggle_connector_status,
     provide_update_connector,
 )
+from shared.infrastructure.http.pagination import Pagination
+from typing import Any
+from features.connectors.infrastructure.api.schemas import (
+    ConnectorStateResponse,
+    ConnectorSummary,
+    WebhookConfigResponse,
+)
 
 
 router = APIRouter(tags=["Connectors"])
@@ -59,12 +66,13 @@ class ConnectorWebhookConfigRequest(BaseModel):
     regenerate_secret: bool = False
 
 
-@router.get("/api/v1/organizations/{org_id}/connectors")
+@router.get("/api/v1/organizations/{org_id}/connectors", response_model=list[ConnectorSummary])
 @handle_internal_errors
 async def list_connectors(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_org_access())],
     use_case: Annotated[ListConnectors, Depends(provide_list_connectors)],
+    page: Annotated[Pagination, Depends()],
     active_only: bool = False,
 ):
     """Endpoint para listar los conectores de una organización.
@@ -80,7 +88,7 @@ async def list_connectors(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     connectors = await use_case.execute(organization_id=org_id, active_only=active_only)
-    return [
+    return page.slice([
         {
             "id": str(c.id),
             "connector_type": c.connector_type,
@@ -92,10 +100,10 @@ async def list_connectors(
             "webhook_enabled": c.webhook_enabled,
         }
         for c in connectors
-    ]
+    ])
 
 
-@router.post("/api/v1/organizations/{org_id}/connectors", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations/{org_id}/connectors", status_code=status.HTTP_201_CREATED, response_model=ConnectorStateResponse)
 @handle_internal_errors
 async def register_connector(
     org_id: UUID,
@@ -139,7 +147,7 @@ async def register_connector(
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
 
 
-@router.patch("/api/v1/organizations/{org_id}/connectors/{connector_id}")
+@router.patch("/api/v1/organizations/{org_id}/connectors/{connector_id}", response_model=ConnectorStateResponse)
 @handle_internal_errors
 async def update_connector(
     org_id: UUID,
@@ -189,7 +197,7 @@ class ConnectorToggleRequest(BaseModel):
     status: ConnectorStatus
 
 
-@router.post("/api/v1/organizations/{org_id}/connectors/{connector_id}/toggle", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/connectors/{connector_id}/toggle", status_code=status.HTTP_200_OK, response_model=ConnectorStateResponse)
 @handle_internal_errors
 async def toggle_connector_status(
     org_id: UUID,
@@ -233,7 +241,7 @@ async def toggle_connector_status(
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(e))
 
 
-@router.post("/api/v1/organizations/{org_id}/connectors/{connector_id}/webhook", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/connectors/{connector_id}/webhook", status_code=status.HTTP_200_OK, response_model=WebhookConfigResponse)
 @handle_internal_errors
 async def configure_connector_webhook(
     org_id: UUID,
@@ -312,7 +320,7 @@ async def delete_connector(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
-@router.post("/api/v1/organizations/{org_id}/connectors/{connector_id}/test", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/connectors/{connector_id}/test", status_code=status.HTTP_200_OK, response_model=ConnectorStateResponse)
 @handle_internal_errors
 async def test_connector(
     request: Request,
@@ -354,7 +362,7 @@ async def test_connector(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.get("/api/v1/organizations/{org_id}/connectors/{connector_id}/browse")
+@router.get("/api/v1/organizations/{org_id}/connectors/{connector_id}/browse", response_model=list[dict[str, Any]])
 async def browse_connector_items(
     org_id: UUID,
     connector_id: UUID,

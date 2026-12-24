@@ -37,6 +37,11 @@ from typing import Any, Optional
 from uuid import UUID
 
 
+def _owns(org, user: CurrentUser) -> bool:
+    """Ser propietario abre otras organizaciones solo con sesión, nunca con API key."""
+    return bool(org and not user.auth_via_api_key and org.owner_id == user.user_id)
+
+
 @dataclass
 class ProjectAccess:
     user: CurrentUser
@@ -54,6 +59,8 @@ async def _in_target_org(user: CurrentUser, request: Request, org_repo, membersh
         return user  # la validación de la ruta responde 422
     if org_id == user.organization_id:
         return user
+    if user.auth_via_api_key:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="La API key no pertenece a esta organización")
     role = await resolve_org_role(user.user_id, org_id, org_repo, membership_repo)
     if role is None:
         raise HTTPException(
@@ -89,10 +96,10 @@ def require_org_access():
     ) -> CurrentUser:
         if current_user.role != UserRole.U3 and current_user.organization_id != org_id:
             org = await org_repo.get_by_id(org_id)
-            is_owner = bool(org and org.owner_id == current_user.user_id)
+            is_owner = _owns(org, current_user)
             # El usuario puede tener membership en org_id aunque su organización
             # "activa" (la del JWT) sea otra distinta (soporte multi-organización).
-            is_member = bool(await membership_repo.get(current_user.user_id, org_id))
+            is_member = not current_user.auth_via_api_key and bool(await membership_repo.get(current_user.user_id, org_id))
             if not org or (not is_owner and not is_member):
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -123,7 +130,7 @@ def require_project_access():
                 )
             if project.organization_id != current_user.organization_id:
                 org = await org_repo.get_by_id(project.organization_id)
-                if not (org and org.owner_id == current_user.user_id):
+                if not _owns(org, current_user):
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="No tienes acceso a este proyecto",
@@ -175,7 +182,7 @@ def require_release_access():
 
             if project.organization_id != current_user.organization_id:
                 org = await org_repo.get_by_id(project.organization_id)
-                if not (org and org.owner_id == current_user.user_id):
+                if not _owns(org, current_user):
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="No tienes acceso a esta release",
@@ -224,7 +231,7 @@ def require_connector_access():
                     )
             elif connector.organization_id != current_user.organization_id:
                 org = await org_repo.get_by_id(connector.organization_id)
-                if not (org and org.owner_id == current_user.user_id):
+                if not _owns(org, current_user):
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="No tienes acceso a este conector",
@@ -260,7 +267,7 @@ def require_profile_access(write: bool = False):
                         detail="No tienes acceso a este perfil",
                     )
                 org = await org_repo.get_by_id(profile.organization_id)
-                if not (org and org.owner_id == current_user.user_id):
+                if not _owns(org, current_user):
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="No tienes acceso a este perfil",
@@ -294,7 +301,7 @@ def require_rule_access():
                         detail="No tienes acceso a esta regla",
                     )
                 org = await org_repo.get_by_id(profile.organization_id)
-                if not (org and org.owner_id == current_user.user_id):
+                if not _owns(org, current_user):
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="No tienes acceso a esta regla",
@@ -357,7 +364,7 @@ def require_notification_channel_access():
 
             if channel.organization_id != current_user.organization_id:
                 org = await org_repo.get_by_id(channel.organization_id)
-                if not (org and org.owner_id == current_user.user_id):
+                if not _owns(org, current_user):
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="No tienes acceso a este canal de notificación",

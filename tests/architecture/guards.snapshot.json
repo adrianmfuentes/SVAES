@@ -123,10 +123,12 @@
     "HTTPBearer(auto_error=False)"
   ],
   "GET /api/v1/organizations": [
-    "get_current_user_or_api_key()"
+    "get_current_user_or_api_key()",
+    "HTTPBearer(auto_error=False)"
   ],
   "GET /api/v1/organizations/{org_id}": [
-    "get_current_user_or_api_key()"
+    "get_current_user_or_api_key()",
+    "HTTPBearer(auto_error=False)"
   ],
   "GET /api/v1/organizations/{org_id}/connectors": [
     "require_org_access()",
@@ -147,14 +149,6 @@
     "HTTPBearer(auto_error=False)"
   ],
   "GET /api/v1/organizations/{org_id}/projects": [
-    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
-    "get_current_user()",
-    "HTTPBearer(auto_error=False)",
-    "require_org_access()",
-    "get_current_user()",
-    "HTTPBearer(auto_error=False)"
-  ],
-  "GET /api/v1/organizations/{org_id}/projects/{project_id}": [
     "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
     "get_current_user()",
     "HTTPBearer(auto_error=False)",
@@ -188,6 +182,10 @@
     "HTTPBearer(auto_error=False)"
   ],
   "GET /api/v1/projects/{project_id}": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_project_access()",
     "get_current_user()",
     "HTTPBearer(auto_error=False)"
   ],
@@ -439,7 +437,8 @@
     "HTTPBearer(auto_error=False)"
   ],
   "POST /api/v1/organizations": [
-    "get_current_user_or_api_key()"
+    "get_current_user_or_api_key()",
+    "HTTPBearer(auto_error=False)"
   ],
   "POST /api/v1/organizations/{org_id}/connectors": [
     "require_permission(permission=Permission.MANAGE_CONNECTORS)",

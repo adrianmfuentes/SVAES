@@ -24,6 +24,15 @@ from features.identity.infrastructure.api.providers import (
     provide_switch_active_organization,
     provide_update_display_name,
 )
+from shared.infrastructure.http.pagination import Pagination
+from shared.infrastructure.http.schemas import MessageResponse
+from features.identity.infrastructure.api.schemas import (
+    AccountResponse,
+    MyOrganization,
+    ProfileResponse,
+    SwitchOrganizationResponse,
+    UserDataExport,
+)
 
 
 router = APIRouter(tags=["Users"])
@@ -57,7 +66,7 @@ class SwitchOrganizationRequest(BaseModel):
     organization_id: UUID
 
 
-@router.get("/api/v1/users/me")
+@router.get("/api/v1/users/me", response_model=ProfileResponse)
 async def get_current_user_profile(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     get_account: Annotated[GetAccount, Depends(provide_get_account)],
@@ -85,7 +94,7 @@ async def get_current_user_profile(
     }
 
 
-@router.patch("/api/v1/users/me")
+@router.patch("/api/v1/users/me", response_model=AccountResponse)
 async def update_current_user_profile(
     payload: UserUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -115,7 +124,7 @@ async def update_current_user_profile(
     }
 
 
-@router.post("/api/v1/users/me/password")
+@router.post("/api/v1/users/me/password", response_model=MessageResponse)
 async def change_password(
     payload: PasswordChangeRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -162,7 +171,7 @@ async def delete_user_account(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
 
 
-@router.get("/api/v1/users/me/export")
+@router.get("/api/v1/users/me/export", response_model=UserDataExport)
 async def export_user_data(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     get_account: Annotated[GetAccount, Depends(provide_get_account)],
@@ -199,11 +208,12 @@ async def export_user_data(
     }
 
 
-@router.get("/api/v1/users/me/organizations")
+@router.get("/api/v1/users/me/organizations", response_model=list[MyOrganization])
 async def list_my_organizations(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     list_user_organizations: Annotated[ListUserOrganizations, Depends(provide_list_user_organizations)],
     organizations: Annotated[IOrganizationDirectory, Depends(get_organization_directory)],
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista todas las organizaciones a las que pertenece el usuario autenticado, con su rol en cada una.
 
@@ -226,10 +236,10 @@ async def list_my_organizations(
             "role": membership.role.value,
             "is_active": org.id == current_user.organization_id,
         })
-    return result
+    return page.slice(result)
 
 
-@router.post("/api/v1/users/me/switch-organization")
+@router.post("/api/v1/users/me/switch-organization", response_model=SwitchOrganizationResponse)
 async def switch_organization(
     payload: SwitchOrganizationRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],

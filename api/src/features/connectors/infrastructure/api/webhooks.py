@@ -6,11 +6,14 @@ from features.connectors.infrastructure.api.providers import provide_handle_inco
 from shared.infrastructure.rate_limit import rate_limit_auth
 from shared.domain.exceptions import EntityNotFoundError, InvalidWebhookSignatureError, ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.connectors.infrastructure.api.schemas import (
+    WebhookReceivedResponse,
+)
 
 router = APIRouter(tags=["Webhooks"])
 
 
-@router.post("/api/v1/webhooks/source-control/{project_id}/{connector_id}", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/api/v1/webhooks/source-control/{project_id}/{connector_id}", status_code=status.HTTP_202_ACCEPTED, response_model=WebhookReceivedResponse)
 @rate_limit_auth()
 @handle_internal_errors
 async def receive_source_control_webhook(

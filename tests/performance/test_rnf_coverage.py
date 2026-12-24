@@ -851,6 +851,7 @@ async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
     mock_user_entity.is_active = True
     mock_user_entity.created_at = MagicMock()
     mock_user_entity.created_at.isoformat.return_value = "2026-01-01T00:00:00+00:00"
+    mock_user_entity.updated_at = mock_user_entity.created_at
     mock_user_entity.terms_accepted_at = None
     mock_user_entity.privacy_accepted_at = None
 

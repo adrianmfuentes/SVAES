@@ -3,6 +3,9 @@ from fastapi import APIRouter, Depends
 from features.connectors.infrastructure.api.providers import get_connector_registry
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from features.connectors.application.ports.i_connector_registry import IConnectorRegistry
+from features.connectors.infrastructure.api.schemas import (
+    ConnectorTypesResponse,
+)
 
 
 router = APIRouter(tags=["Connectors"])
@@ -39,7 +42,7 @@ _EXTRA_UI_CATEGORIES: dict[str, list[str]] = {
 }
 
 
-@router.get("/api/v1/connectors/types")
+@router.get("/api/v1/connectors/types", response_model=ConnectorTypesResponse)
 async def list_connector_types(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     registry: Annotated[IConnectorRegistry, Depends(get_connector_registry)],

@@ -41,13 +41,10 @@ class AuthenticateUser:
         if not user:
             raise ValidationError("Credenciales inválidas")
 
-        if not user.is_active:
-            raise ValidationError("Usuario inactivo")
-
         now = datetime.now(timezone.utc)
+        # Bloqueada: mismo error que una cuenta inexistente, acierte o no la contraseña.
         if user.locked_until and user.locked_until > now:
-            remaining = (user.locked_until - now).seconds // 60
-            raise ValidationError(f"Cuenta bloqueada. Intenta en {remaining} minutos.")
+            raise ValidationError("Credenciales inválidas")
 
         if user.failed_login_attempts >= MAX_LOGIN_ATTEMPTS:
             user.locked_until = now + timedelta(minutes=LOCKOUT_DURATION_MINUTES)
@@ -74,7 +71,7 @@ class AuthenticateUser:
                 },
             ))
             _log.warning("SECURITY ALERT: account locked out after max failed attempts — user_id=%s", user.id)
-            raise ValidationError(f"Demasiados intentos fallidos. Cuenta bloqueada por {LOCKOUT_DURATION_MINUTES} minutos.")
+            raise ValidationError("Credenciales inválidas")
 
         password_ok = await asyncio.to_thread(
             self._password_hasher.verify_password, password, user.hashed_password
@@ -94,6 +91,9 @@ class AuthenticateUser:
             # count used to be appended here, which made the login error inconsistent and also
             # leaked brute-force calibration info to an attacker.
             raise ValidationError("Credenciales inválidas")
+
+        if not user.is_active:
+            raise ValidationError("Usuario inactivo")
 
         needs_update = user.failed_login_attempts > 0 or user.locked_until is not None
         if self._password_hasher.needs_rehash(user.hashed_password):

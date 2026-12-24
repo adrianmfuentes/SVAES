@@ -6,6 +6,7 @@ from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Request
 from fastapi import status
+from fastapi.security import APIKeyHeader
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.security import HTTPBearer
 from shared.application.i_access_readers import (
@@ -34,10 +35,22 @@ _INVALID_TOKEN = "Token inválido"
 
 
 _API_KEY_HDR = "X-API-Key"
+# Solo declara el esquema en OpenAPI; la clave se lee de la petición.
+_api_key_scheme = APIKeyHeader(name=_API_KEY_HDR, scheme_name="ApiKeyAuth", auto_error=False)
+
+# `openapi_extra` de las rutas del flujo de CI, que además del JWT aceptan API key.
+API_KEY_ACCESS = {"x-api-key": True, "security": [{"ApiKeyAuth": []}]}
+
+
+def _accepts_api_key(request: Request) -> bool:
+    extra = getattr(request.scope.get("route"), "openapi_extra", None)
+    return bool(extra and extra.get("x-api-key"))
 
 
 async def get_current_user_or_api_key(
     request: Request,
+    _scheme: Optional[str] = Depends(_api_key_scheme),
+    _jwt: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
     tokens: ITokenDecoder = Depends(get_token_decoder),
     users: IUserReader = Depends(get_authentication_users),
     api_keys: IApiKeyValidator = Depends(get_api_key_validator),
@@ -81,6 +94,7 @@ async def get_current_user_or_api_key(
 
 async def get_current_user_api_key_only(
     request: Request,
+    _scheme: Optional[str] = Depends(_api_key_scheme),
     api_keys: IApiKeyValidator = Depends(get_api_key_validator),
     users: IUserReader = Depends(get_authentication_users),
     org_repo: IOrganizationReader = Depends(get_organization_reader),
@@ -170,10 +184,19 @@ class CurrentUser:
 
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(_bearer),
     tokens: ITokenDecoder = Depends(get_token_decoder),
     users: IUserReader = Depends(get_authentication_users),
+    api_keys: IApiKeyValidator = Depends(get_api_key_validator),
+    org_repo: IOrganizationReader = Depends(get_organization_reader),
+    membership_repo: IMembershipReader = Depends(get_membership_reader),
 ) -> CurrentUser:
+    raw_key = request.headers.get(_API_KEY_HDR)
+    if credentials is None and raw_key and _accepts_api_key(request):
+        api_key_user = await _validate_api_key(raw_key, api_keys, users, org_repo, membership_repo)
+        if api_key_user:
+            return api_key_user
     if credentials is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_TOKEN)
     try:

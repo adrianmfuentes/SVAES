@@ -22,11 +22,12 @@ from features.reporting.infrastructure.api.providers import (
     provide_export_project_results_to_csv,
     provide_export_verification_to_pdf,
 )
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
 
 router = APIRouter(tags=["Releases"])
 
 
-@router.get("/api/v1/releases/{id}/results/{rid}/export", status_code=status.HTTP_200_OK)
+@router.get("/api/v1/releases/{id}/results/{rid}/export", status_code=status.HTTP_200_OK, openapi_extra=API_KEY_ACCESS, response_class=FileResponse, responses={200: {"content": {"application/pdf": {}}}})
 async def export_verification_result_pdf(
     id: UUID,
     rid: UUID,
@@ -70,7 +71,7 @@ async def export_verification_result_pdf(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/projects/{project_id}/results/export", status_code=status.HTTP_200_OK)
+@router.get("/api/v1/projects/{project_id}/results/export", status_code=status.HTTP_200_OK, openapi_extra=API_KEY_ACCESS, response_class=FileResponse, responses={200: {"content": {"text/csv": {}}}})
 async def export_project_results_csv(
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],

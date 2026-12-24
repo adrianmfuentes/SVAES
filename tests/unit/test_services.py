@@ -112,7 +112,7 @@ class TestAuthService:
         user_repo.get_by_email = AsyncMock(return_value=user)
         user_repo.update = AsyncMock(return_value=user)
         from shared.domain.exceptions import ValidationError
-        with pytest.raises(ValidationError, match="bloqueada"):
+        with pytest.raises(ValidationError, match="inválidas"):
             await service.authenticate("x@x.com", "pw")
         user_repo.update.assert_awaited()
         assert user.failed_login_attempts == 0

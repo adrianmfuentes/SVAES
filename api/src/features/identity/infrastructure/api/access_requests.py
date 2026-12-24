@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Annotated, Optional
 from datetime import datetime, timezone
 import logging
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 _log = logging.getLogger(__name__)
@@ -17,6 +17,12 @@ from features.identity.infrastructure.api.providers import (
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_role
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from shared.infrastructure.rate_limit import rate_limit_auth
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    AccessRequestCreatedResponse,
+    AccessRequestResponse,
+)
 
 router = APIRouter(tags=["Access Requests"])
 
@@ -49,8 +55,10 @@ def _to_response(ar: AccessRequest) -> dict:
     }
 
 
-@router.post("/api/v1/access-requests", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/access-requests", status_code=status.HTTP_201_CREATED, response_model=AccessRequestCreatedResponse)
+@rate_limit_auth()
 async def create_access_request(
+    request: Request,
     payload: CreateAccessRequestPayload,
     use_case: Annotated[CreateAccessRequest, Depends(provide_create_access_request)],
 ):
@@ -70,17 +78,18 @@ async def create_access_request(
         )
 
 
-@router.get("/api/v1/access-requests")
+@router.get("/api/v1/access-requests", response_model=list[AccessRequestResponse])
 @handle_internal_errors
 async def list_access_requests(
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
     repo: Annotated[IAccessRequestRepository, Depends(get_access_request_repository)],
+    page: Annotated[Pagination, Depends()],
     status_param: Annotated[str, Query(alias="status")] = "PENDING",
 ):
     try:
         ar_status = AccessRequestStatus(status_param)
         results = await repo.list_by_status(status=ar_status)
-        return [_to_response(r) for r in results]
+        return page.slice([_to_response(r) for r in results])
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -88,7 +97,7 @@ async def list_access_requests(
         )
 
 
-@router.patch("/api/v1/access-requests/{access_request_id}")
+@router.patch("/api/v1/access-requests/{access_request_id}", response_model=AccessRequestResponse)
 async def patch_access_request(
     access_request_id: UUID,
     payload: PatchAccessRequestPayload,

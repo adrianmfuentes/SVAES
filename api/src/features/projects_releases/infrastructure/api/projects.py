@@ -28,6 +28,13 @@ from features.projects_releases.infrastructure.api.providers import (
     provide_unarchive_project,
     provide_update_project,
 )
+from shared.infrastructure.http.pagination import Pagination
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
+from shared.infrastructure.http.schemas import NamedResponse
+from features.projects_releases.infrastructure.api.schemas import (
+    ProjectArchiveResponse,
+    ProjectResponse,
+)
 
 
 router = APIRouter(tags=["Organizations"])
@@ -47,18 +54,17 @@ class ProjectUpdateRequest(BaseModel):
     profile_id: Optional[UUID] = None
 
 
-@router.get("/api/v1/projects/{project_id}")
+@router.get("/api/v1/projects/{project_id}", openapi_extra=API_KEY_ACCESS, response_model=ProjectResponse)
 async def get_project_by_id(
     project_id: UUID,
-    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
+    _: Annotated[ProjectAccess, Depends(require_project_access())],
     get_project: Annotated[GetProject, Depends(provide_get_project)],
 ):
     try:
         project = await get_project.execute(project_id=project_id)
         if not project:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proyecto no encontrado")
-        if current_user.role != UserRole.U3 and project.organization_id != current_user.organization_id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes acceso a este proyecto")
         return {
             "id": str(project.id),
             "name": project.name,
@@ -74,32 +80,26 @@ async def get_project_by_id(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/projects")
+@router.get("/api/v1/projects", openapi_extra=API_KEY_ACCESS, response_model=list[ProjectResponse])
 @handle_internal_errors
 async def list_accessible_projects(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     list_accessible_projects_use_case: Annotated[ListAccessibleProjects, Depends(provide_list_accessible_projects)],
     list_projects: Annotated[ListProjects, Depends(provide_list_projects)],
-    page: int = 1,
-    size: int = 50,
-    skip: int = 0,
-    limit: int = 0,
+    page: Annotated[Pagination, Depends()],
 ):
-    effective_skip = (page - 1) * size if limit == 0 else skip
-    effective_limit = size if limit == 0 else limit
-
     if current_user.role == UserRole.U3:
         projects = await list_accessible_projects_use_case.execute(
-            user_id=current_user.user_id, skip=effective_skip, limit=effective_limit
+            user_id=current_user.user_id, skip=page.skip, limit=page.fetch
         )
     elif current_user.organization_id:
         projects = await list_projects.execute(
-            organization_id=current_user.organization_id, skip=effective_skip, limit=effective_limit
+            organization_id=current_user.organization_id, skip=page.skip, limit=page.fetch
         )
     else:
         return []
 
-    return [
+    return page.window([
         {
             "id": str(p.id),
             "name": p.name,
@@ -110,21 +110,20 @@ async def list_accessible_projects(
             "created_at": p.created_at.isoformat() if p.created_at else None,
         }
         for p in projects
-    ]
+    ])
 
 
-@router.get("/api/v1/organizations/{org_id}/projects")
+@router.get("/api/v1/organizations/{org_id}/projects", openapi_extra=API_KEY_ACCESS, response_model=list[ProjectResponse])
 @handle_internal_errors
 async def list_org_projects(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
     list_projects: Annotated[ListProjects, Depends(provide_list_projects)],
-    skip: int = 0,
-    limit: int = 50,
+    page: Annotated[Pagination, Depends()],
 ):
-    projects = await list_projects.execute(organization_id=org_id, skip=skip, limit=limit)
-    return [
+    projects = await list_projects.execute(organization_id=org_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(p.id),
             "name": p.name,
@@ -135,39 +134,10 @@ async def list_org_projects(
             "created_at": p.created_at.isoformat() if p.created_at else None,
         }
         for p in projects
-    ]
+    ])
 
 
-@router.get("/api/v1/organizations/{org_id}/projects/{project_id}")
-async def get_project(
-    org_id: UUID,
-    project_id: UUID,
-    current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
-    _: Annotated[CurrentUser, Depends(require_org_access())],
-    use_case: Annotated[GetProject, Depends(provide_get_project)],
-):
-    try:
-        project = await use_case.execute(project_id=project_id)
-        if not project:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proyecto no encontrado")
-        if project.organization_id != org_id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_PROYECTO_NO_ORGANIZACION)
-        return {
-            "id": str(project.id),
-            "name": project.name,
-            "description": project.description,
-            "organization_id": str(project.organization_id),
-            "profile_id": str(project.profile_id) if project.profile_id else None,
-            "is_archived": project.is_archived,
-            "created_at": project.created_at.isoformat() if project.created_at else None,
-        }
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
-
-
-@router.post("/api/v1/organizations/{org_id}/projects", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations/{org_id}/projects", status_code=status.HTTP_201_CREATED, response_model=NamedResponse)
 @handle_internal_errors
 async def create_project(
     org_id: UUID,
@@ -204,7 +174,7 @@ async def create_project(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.patch("/api/v1/projects/{project_id}", status_code=status.HTTP_200_OK)
+@router.patch("/api/v1/projects/{project_id}", status_code=status.HTTP_200_OK, response_model=ProjectResponse)
 @handle_internal_errors
 async def update_project(
     project_id: UUID,
@@ -250,7 +220,7 @@ async def update_project(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.post("/api/v1/organizations/{org_id}/projects/{project_id}/archive", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/projects/{project_id}/archive", status_code=status.HTTP_200_OK, response_model=ProjectArchiveResponse)
 async def archive_project(
     org_id: UUID,
     project_id: UUID,
@@ -284,7 +254,7 @@ async def archive_project(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/organizations/{org_id}/projects/{project_id}/unarchive", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/projects/{project_id}/unarchive", status_code=status.HTTP_200_OK, response_model=ProjectArchiveResponse)
 async def unarchive_project(
     org_id: UUID,
     project_id: UUID,

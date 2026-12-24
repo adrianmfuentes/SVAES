@@ -32,6 +32,15 @@ from features.verification.infrastructure.api.providers import (
     provide_update_profile,
     provide_update_rule,
 )
+from shared.infrastructure.http.pagination import Pagination
+from features.verification.infrastructure.api.schemas import (
+    ProfileCreatedResponse,
+    ProfileDetailResponse,
+    ProfileSummary,
+    ProfileUpdatedResponse,
+    RuleCreatedResponse,
+    RuleStateResponse,
+)
 
 router = APIRouter(tags=["Profiles"])
 
@@ -65,14 +74,13 @@ class RuleUpdateRequest(BaseModel):
     is_active: Optional[bool] = None
 
 
-@router.get("/api/v1/organizations/{org_id}/profiles")
+@router.get("/api/v1/organizations/{org_id}/profiles", response_model=list[ProfileSummary])
 @handle_internal_errors
 async def list_profiles(
     current_user: Annotated[CurrentUser, Depends(require_org_access())],
     use_case: Annotated[ListProfiles, Depends(provide_list_profiles)],
     org_id: UUID,
-    skip: int = 0,
-    limit: int = 50,
+    page: Annotated[Pagination, Depends()],
 ):
     """Endpoint para listar los perfiles de una organización.
 
@@ -87,8 +95,8 @@ async def list_profiles(
         - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
-    profiles = await use_case.execute(organization_id=org_id, skip=skip, limit=limit)
-    return [
+    profiles = await use_case.execute(organization_id=org_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(p.id),
             "name": p.name,
@@ -100,10 +108,10 @@ async def list_profiles(
             "schedule_last_run_at": p.schedule_last_run_at.isoformat() if p.schedule_last_run_at else None,
         }
         for p in profiles
-    ]
+    ])
 
 
-@router.post("/api/v1/organizations/{org_id}/profiles", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations/{org_id}/profiles", status_code=status.HTTP_201_CREATED, response_model=ProfileCreatedResponse)
 @handle_internal_errors
 async def create_profile(
     org_id: UUID,
@@ -136,7 +144,7 @@ async def create_profile(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.patch("/api/v1/profiles/{profile_id}")
+@router.patch("/api/v1/profiles/{profile_id}", response_model=ProfileUpdatedResponse)
 @handle_internal_errors
 async def update_profile(
     profile_id: UUID,
@@ -209,7 +217,7 @@ async def delete_profile(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.get("/api/v1/profiles/{profile_id}")
+@router.get("/api/v1/profiles/{profile_id}", response_model=ProfileDetailResponse)
 async def get_profile(
     profile_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_PROFILES))],
@@ -263,7 +271,7 @@ async def get_profile(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/profiles/{profile_id}/rules", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/profiles/{profile_id}/rules", status_code=status.HTTP_201_CREATED, response_model=RuleCreatedResponse)
 async def add_rule(
     profile_id: UUID,
     payload: RuleCreateRequest,
@@ -304,7 +312,7 @@ async def add_rule(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
-@router.patch("/api/v1/rules/{rule_id}")
+@router.patch("/api/v1/rules/{rule_id}", response_model=RuleStateResponse)
 @handle_internal_errors
 async def update_rule(
     rule_id: UUID,

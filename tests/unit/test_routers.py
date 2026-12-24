@@ -99,10 +99,15 @@ def _make_release_service():
     service = AsyncMock()
     release = MagicMock()
     release.id = uuid4()
-    release.status = MagicMock()
-    release.status.value = "BORRADOR"
+    release.status = "BORRADOR"
     service.create_release = AsyncMock(return_value=release)
     return service
+
+
+def _make_verification_result():
+    from features.verification.domain.verification_result import VerificationResult
+    from shared.domain.enums import VerdictType
+    return VerificationResult(release_id=uuid4(), verdict=VerdictType.VALID)
 
 
 def _make_project_repo(project, operator_user_id):
@@ -393,14 +398,14 @@ class TestReleasesCoverage:
 
     def test_get_result_detail_success(self):
         from fastapi.testclient import TestClient
-        self.ver_svc.get_verification_result = AsyncMock(return_value=MagicMock())
+        self.ver_svc.get_verification_result = AsyncMock(return_value=_make_verification_result())
         client = TestClient(self.app)
         resp = client.get(f"/api/v1/releases/{self.r_id}/results/{uuid4()}", headers=self._headers())
         assert resp.status_code == 200
 
     def test_get_verification_detail_success(self):
         from fastapi.testclient import TestClient
-        self.ver_svc.get_verification_result = AsyncMock(return_value=MagicMock())
+        self.ver_svc.get_verification_result = AsyncMock(return_value=_make_verification_result())
         client = TestClient(self.app)
         resp = client.get(f"/api/v1/releases/{self.r_id}/verifications/{uuid4()}", headers=self._headers())
         assert resp.status_code in (200, 403)
@@ -463,7 +468,11 @@ class TestOrganizationsCoverage:
     def test_get_project_by_id_forbidden_403(self):
         from fastapi.testclient import TestClient
         p = _make_project(org_id=uuid4())
-        self.svc.get_project = AsyncMock(return_value=p)
+        from shared.infrastructure.http.providers import get_organization_reader
+        self.project_repo.get_by_id = AsyncMock(return_value=p)
+        orgs = AsyncMock()
+        orgs.get_by_id.return_value = None
+        self.app.dependency_overrides[get_organization_reader] = lambda: orgs
         client = TestClient(self.app)
         resp = client.get(f"/api/v1/projects/{p.id}", headers=self._headers())
         assert resp.status_code == 403
@@ -474,14 +483,6 @@ class TestOrganizationsCoverage:
         client = TestClient(self.app)
         resp = client.get("/api/v1/projects", headers=self._headers("OPERATOR"))
         assert resp.status_code == 200
-
-    def test_get_project_in_org_wrong_org_403(self):
-        from fastapi.testclient import TestClient
-        p = _make_project(org_id=uuid4())
-        self.svc.get_project = AsyncMock(return_value=p)
-        client = TestClient(self.app)
-        resp = client.get(f"/api/v1/organizations/{self.org_id}/projects/{p.id}", headers=self._headers("MANAGER"))
-        assert resp.status_code == 403
 
     def test_archive_project_not_found_404(self):
         from fastapi.testclient import TestClient

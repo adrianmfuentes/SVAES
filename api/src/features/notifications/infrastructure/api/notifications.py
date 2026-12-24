@@ -32,6 +32,16 @@ from features.notifications.infrastructure.api.providers import (
     provide_update_channel,
     provide_update_notification_preferences,
 )
+from shared.infrastructure.http.pagination import Pagination
+from features.notifications.infrastructure.api.schemas import (
+    ChannelCreatedResponse,
+    ChannelResponse,
+    ChannelStatus,
+    ChannelTypesResponse,
+    DeliveryResponse,
+    PreferencesResponse,
+    SubscriptionResponse,
+)
 
 router = APIRouter(tags=["Notifications"])
 
@@ -84,7 +94,7 @@ class SubscriptionRequest(BaseModel):
     enabled: bool = True
 
 
-@router.get("/api/v1/notifications/channel-types")
+@router.get("/api/v1/notifications/channel-types", response_model=ChannelTypesResponse)
 async def list_notification_channel_types(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ):
@@ -96,7 +106,7 @@ async def list_notification_channel_types(
     return {"channel_types": list(_CHANNEL_CONFIG_SCHEMAS.keys()), "config_schemas": _CHANNEL_CONFIG_SCHEMAS}
 
 
-@router.post("/api/v1/notifications/channels/{channel_id}/test", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/notifications/channels/{channel_id}/test", status_code=status.HTTP_200_OK, response_model=DeliveryResponse)
 @handle_internal_errors
 async def test_notification_channel(
     channel_id: UUID,
@@ -123,12 +133,13 @@ async def test_notification_channel(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/api/v1/notifications/channels")
+@router.get("/api/v1/notifications/channels", response_model=list[ChannelStatus])
 @handle_internal_errors
 async def list_notification_channels(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     list_channels: Annotated[ListChannels, Depends(provide_list_channels)],
     user_repo: Annotated[IUserDirectory, Depends(get_user_repository)],
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista los canales de notificación disponibles y su configuración.
 
@@ -147,12 +158,12 @@ async def list_notification_channels(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Se requiere organizacion")
     try:
         channels = await list_channels.execute(organization_id=organization_id)
-        return channels
+        return page.slice(channels)
     except HTTPException:
         raise
 
 
-@router.post("/api/v1/notifications/channels", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/notifications/channels", status_code=status.HTTP_201_CREATED, response_model=ChannelCreatedResponse)
 @handle_internal_errors
 async def configure_notification_channel(
     payload: NotificationChannelConfig,
@@ -191,7 +202,7 @@ async def configure_notification_channel(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.patch("/api/v1/notifications/channels/{channel_id}")
+@router.patch("/api/v1/notifications/channels/{channel_id}", response_model=ChannelResponse)
 @handle_internal_errors
 async def update_notification_channel(
     channel_id: UUID,
@@ -248,7 +259,7 @@ async def delete_notification_channel(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
-@router.get("/api/v1/notifications/preferences")
+@router.get("/api/v1/notifications/preferences", response_model=PreferencesResponse)
 @handle_internal_errors
 async def get_notification_preferences(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -267,7 +278,7 @@ async def get_notification_preferences(
     return preferences
 
 
-@router.patch("/api/v1/notifications/preferences")
+@router.patch("/api/v1/notifications/preferences", response_model=PreferencesResponse)
 @handle_internal_errors
 async def update_notification_preferences(
     payload: UserNotificationPreferences,
@@ -294,7 +305,7 @@ async def update_notification_preferences(
     return preferences
 
 
-@router.post("/api/v1/notifications/subscriptions", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/notifications/subscriptions", status_code=status.HTTP_201_CREATED, response_model=SubscriptionResponse)
 @handle_internal_errors
 async def subscribe_to_event(
     payload: SubscriptionRequest,

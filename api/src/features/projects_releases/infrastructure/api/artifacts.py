@@ -20,18 +20,25 @@ from features.projects_releases.infrastructure.api.providers import (
     provide_list_artifacts,
     provide_remove_artifact,
 )
+from shared.infrastructure.http.pagination import Pagination
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
+from features.projects_releases.infrastructure.api.schemas import (
+    ArtifactAddedResponse,
+    ArtifactResponse,
+)
 
 
 router = APIRouter(tags=["Releases"])
 
 
-@router.get("/api/v1/releases/{id}/artifacts")
+@router.get("/api/v1/releases/{id}/artifacts", openapi_extra=API_KEY_ACCESS, response_model=list[ArtifactResponse])
 @handle_internal_errors
 async def list_artifacts(
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_release_access())],
     use_case: Annotated[ListArtifacts, Depends(provide_list_artifacts)],
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista todos los artefactos asociados a una release específica por su ID.
 
@@ -47,12 +54,12 @@ async def list_artifacts(
     """
     try:
         artifacts = await use_case.execute(release_id=id)
-        return artifacts
+        return page.slice(artifacts)
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
 
 
-@router.post("/api/v1/releases/{id}/artifacts", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/releases/{id}/artifacts", status_code=status.HTTP_201_CREATED, openapi_extra=API_KEY_ACCESS, response_model=ArtifactAddedResponse)
 async def add_artifact(
     id: UUID,
     payload: ArtifactCreateRequest,
@@ -104,7 +111,7 @@ async def add_artifact(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.delete("/api/v1/releases/{id}/artifacts/{artifact_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/api/v1/releases/{id}/artifacts/{artifact_id}", status_code=status.HTTP_204_NO_CONTENT, openapi_extra=API_KEY_ACCESS)
 @handle_internal_errors
 async def remove_artifact(
     id: UUID,

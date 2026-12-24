@@ -30,6 +30,14 @@ from features.identity.infrastructure.api.providers import (
     provide_update_global_role,
     provide_update_user_role,
 )
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    AccountResponse,
+    InvitedUserResponse,
+    UserActivationResponse,
+    UserRoleResponse,
+    UserSummary,
+)
 
 
 router = APIRouter(tags=["Users"])
@@ -62,14 +70,13 @@ class AdminRoleUpdateRequest(BaseModel):
     role: UserRole
 
 
-@router.get("/api/v1/organizations/{org_id}/users")
+@router.get("/api/v1/organizations/{org_id}/users", response_model=list[UserSummary])
 async def list_organization_users(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     use_case: Annotated[ListOrganizationUsers, Depends(provide_list_organization_users)],
     membership_repo: Annotated[IUserMembershipRepository, Depends(get_user_membership_repository)],
-    skip: int = 0,
-    limit: int = 50,
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista los usuarios de una organización.
 
@@ -90,8 +97,8 @@ async def list_organization_users(
         is_member = bool(await membership_repo.get(current_user.user_id, org_id))
         if not is_member:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes acceso a esta organización")
-    users = await use_case.execute(organization_id=org_id, skip=skip, limit=limit)
-    return [
+    users = await use_case.execute(organization_id=org_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(u.id),
             "email": u.email,
@@ -100,10 +107,10 @@ async def list_organization_users(
             "is_active": u.is_active,
         }
         for u in users
-    ]
+    ])
 
 
-@router.post("/api/v1/organizations/{org_id}/users/invite", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations/{org_id}/users/invite", status_code=status.HTTP_201_CREATED, response_model=InvitedUserResponse)
 async def invite_user(
     org_id: UUID,
     payload: UserInviteRequest,
@@ -156,7 +163,7 @@ async def invite_user(
     }
 
 
-@router.patch("/api/v1/organizations/{org_id}/users/{user_id}/role")
+@router.patch("/api/v1/organizations/{org_id}/users/{user_id}/role", response_model=UserRoleResponse)
 async def update_user_role(
     org_id: UUID,
     user_id: UUID,
@@ -231,7 +238,7 @@ async def remove_user_from_org(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
 
 
-@router.post("/api/v1/admin/users", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/admin/users", status_code=status.HTTP_201_CREATED, response_model=AccountResponse)
 async def admin_create_user(
     payload: AdminUserCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
@@ -266,7 +273,7 @@ async def admin_create_user(
     }
 
 
-@router.patch("/api/v1/admin/users/{user_id}/activate")
+@router.patch("/api/v1/admin/users/{user_id}/activate", response_model=UserActivationResponse)
 async def admin_activate_user(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
@@ -292,7 +299,7 @@ async def admin_activate_user(
     }
 
 
-@router.patch("/api/v1/admin/users/{user_id}/deactivate")
+@router.patch("/api/v1/admin/users/{user_id}/deactivate", response_model=UserActivationResponse)
 async def admin_deactivate_user(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
@@ -321,7 +328,7 @@ async def admin_deactivate_user(
     }
 
 
-@router.patch("/api/v1/admin/users/{user_id}/role")
+@router.patch("/api/v1/admin/users/{user_id}/role", response_model=UserRoleResponse)
 async def admin_update_global_role(
     user_id: UUID,
     payload: AdminRoleUpdateRequest,
@@ -356,12 +363,11 @@ async def admin_update_global_role(
     }
 
 
-@router.get("/api/v1/admin/users")
+@router.get("/api/v1/admin/users", response_model=list[UserSummary])
 async def admin_list_users(
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
     list_all_users: Annotated[ListAllUsers, Depends(provide_list_all_users)],
-    skip: int = 0,
-    limit: int = 50,
+    page: Annotated[Pagination, Depends()],
     is_active: bool | None = None,
     role: UserRole | None = None,
 ):
@@ -380,12 +386,12 @@ async def admin_list_users(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     users = await list_all_users.execute(
-        skip=skip,
-        limit=limit,
+        skip=page.skip,
+        limit=page.fetch,
         is_active=is_active,
         role=role,
     )
-    return [
+    return page.window([
         {
             "id": str(u.id),
             "email": u.email,
@@ -394,4 +400,4 @@ async def admin_list_users(
             "is_active": u.is_active,
         }
         for u in users
-    ]
+    ])

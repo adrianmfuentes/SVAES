@@ -19,12 +19,19 @@ from features.organizations.infrastructure.api.providers import (
     provide_get_organization,
     provide_list_organizations,
 )
+from shared.infrastructure.http.pagination import Pagination
+from features.organizations.infrastructure.api.schemas import (
+    MeResponse,
+    OrganizationCreatedResponse,
+    OrganizationDetailResponse,
+    OrganizationResponse,
+)
 
 
 router = APIRouter(tags=["Organizations"])
 
 
-@router.get("/api/v1/me")
+@router.get("/api/v1/me", response_model=MeResponse)
 @rate_limit_api_key()
 async def get_me(
     request: Request,
@@ -47,15 +54,14 @@ class OrganizationCreateRequest(BaseModel):
     slug: str = Field(..., min_length=1, max_length=50, pattern=r"^[a-z0-9-]+$")
 
 
-@router.get("/api/v1/organizations")
+@router.get("/api/v1/organizations", response_model=list[OrganizationResponse])
 @rate_limit_api_key()
 @handle_internal_errors
 async def list_organizations(
     request: Request,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
     use_case: Annotated[ListOrganizations, Depends(provide_list_organizations)],
-    skip: int = 0,
-    limit: int = 100,
+    page: Annotated[Pagination, Depends()],
 ):
     """ Endpoint para listar las organizaciones. Solo los usuarios con rol ADMIN pueden acceder a esta información.
 
@@ -71,11 +77,11 @@ async def list_organizations(
     """
     if current_user.role != UserRole.U3:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso")
-    organizations = await use_case.execute(skip=skip, limit=limit, active_only=True)
-    return organizations
+    organizations = await use_case.execute(skip=page.skip, limit=page.fetch, active_only=True)
+    return page.window(organizations)
 
 
-@router.post("/api/v1/organizations", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations", status_code=status.HTTP_201_CREATED, response_model=OrganizationCreatedResponse)
 @rate_limit_api_key()
 @handle_internal_errors
 async def create_organization(
@@ -119,7 +125,7 @@ async def create_organization(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.get("/api/v1/organizations/{org_id}")
+@router.get("/api/v1/organizations/{org_id}", response_model=OrganizationDetailResponse)
 @rate_limit_api_key()
 async def get_organization(
     request: Request,

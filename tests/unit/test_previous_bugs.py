@@ -1,6 +1,6 @@
 """Regresiones: API key de otra organización y 4xx convertidos en 500."""
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 import pytest
@@ -46,5 +46,5 @@ async def test_key_of_foreign_org_is_rejected():
 async def test_list_templates_without_org_is_400():
     user = CurrentUser(user_id=uuid4(), role=UserRole.U2, email="a@b.c")
     with pytest.raises(HTTPException) as error:
-        await list_templates(user, AsyncMock())
+        await list_templates(user, AsyncMock(), MagicMock())
     assert error.value.status_code == 400

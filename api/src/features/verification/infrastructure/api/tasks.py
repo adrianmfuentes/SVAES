@@ -9,6 +9,7 @@ from features.verification.application.execution.get_task_status import GetTaskS
 from features.verification.infrastructure.api.providers import (
     provide_get_task_status,
 )
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
 
 router = APIRouter(tags=["Tasks"])
 
@@ -29,7 +30,7 @@ class TaskStatusResponse(BaseModel):
     progress: Optional[TaskProgressInfo] = None
 
 
-@router.get("/api/v1/tasks/{task_id}", response_model=TaskStatusResponse)
+@router.get("/api/v1/tasks/{task_id}", response_model=TaskStatusResponse, openapi_extra=API_KEY_ACCESS)
 @handle_internal_errors
 async def get_task_status(
     task_id: str,

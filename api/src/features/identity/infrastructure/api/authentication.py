@@ -37,6 +37,14 @@ from features.identity.infrastructure.api.providers import (
     provide_setup_totp,
     provide_verify_totp_login,
 )
+from shared.infrastructure.http.schemas import MessageResponse
+from features.identity.infrastructure.api.schemas import (
+    LoginResponse,
+    RegisteredResponse,
+    TokenResponse,
+    TotpSetupResponse,
+    TwoFactorChallengeResponse,
+)
 
 _PASSWORD_UPPER_MSG = "La contraseña debe contener al menos una letra mayúscula" # NOSONAR
 _PASSWORD_LOWER_MSG = "La contraseña debe contener al menos una letra minúscula" # NOSONAR
@@ -101,7 +109,7 @@ class TotpCodeRequest(BaseModel):
     code: str = Field(..., min_length=6, max_length=8)
 
 
-@router.post("/api/v1/auth/login")
+@router.post("/api/v1/auth/login", response_model=LoginResponse | TwoFactorChallengeResponse)
 @rate_limit_auth()
 async def login(
     request: Request,
@@ -133,7 +141,7 @@ async def login(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/auth/2fa/verify")
+@router.post("/api/v1/auth/2fa/verify", response_model=LoginResponse)
 @rate_limit_auth()
 async def verify_2fa(
     request: Request,
@@ -160,7 +168,7 @@ async def verify_2fa(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/auth/2fa/setup")
+@router.get("/api/v1/auth/2fa/setup", response_model=TotpSetupResponse)
 async def setup_2fa(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     setup_totp: Annotated[SetupTotp, Depends(provide_setup_totp)],
@@ -179,8 +187,10 @@ async def setup_2fa(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/auth/2fa/enable")
+@router.post("/api/v1/auth/2fa/enable", response_model=MessageResponse)
+@rate_limit_auth()
 async def enable_2fa(
+    request: Request,
     payload: TotpCodeRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     enable_totp: Annotated[EnableTotp, Depends(provide_enable_totp)],
@@ -195,8 +205,10 @@ async def enable_2fa(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/auth/2fa/disable")
+@router.post("/api/v1/auth/2fa/disable", response_model=MessageResponse)
+@rate_limit_auth()
 async def disable_2fa(
+    request: Request,
     payload: TotpCodeRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     disable_totp: Annotated[DisableTotp, Depends(provide_disable_totp)],
@@ -211,7 +223,7 @@ async def disable_2fa(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/auth/register", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/auth/register", status_code=status.HTTP_201_CREATED, response_model=RegisteredResponse)
 @rate_limit_auth()
 async def register(
     request: Request,
@@ -249,7 +261,7 @@ async def register(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/auth/refresh")
+@router.post("/api/v1/auth/refresh", response_model=TokenResponse)
 @rate_limit_auth()
 async def refresh(
     request: Request,
@@ -297,8 +309,10 @@ class ActivateRequest(BaseModel):
         return self
 
 
-@router.post("/api/v1/auth/activate")
+@router.post("/api/v1/auth/activate", response_model=TokenResponse)
+@rate_limit_auth()
 async def activate_account(
+    request: Request,
     payload: ActivateRequest,
     use_case: Annotated[ActivateAccount, Depends(provide_activate_account)],
     authenticate_user: Annotated[AuthenticateUser, Depends(provide_authenticate_user)],
@@ -357,7 +371,7 @@ class ResetPasswordRequest(BaseModel):
         return self
 
 
-@router.post("/api/v1/auth/forgot-password")
+@router.post("/api/v1/auth/forgot-password", response_model=MessageResponse)
 @rate_limit_auth()
 async def forgot_password(
     request: Request,
@@ -368,8 +382,10 @@ async def forgot_password(
     return {"message": "Si el correo est? registrado, recibir?s un enlace para restablecer tu contrase?a."}
 
 
-@router.post("/api/v1/auth/reset-password")
+@router.post("/api/v1/auth/reset-password", response_model=MessageResponse)
+@rate_limit_auth()
 async def reset_password(
+    request: Request,
     payload: ResetPasswordRequest,
     use_case: Annotated[ResetPassword, Depends(provide_reset_password)],
 ):

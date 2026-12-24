@@ -8,6 +8,7 @@ from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_role
 from shared.domain.enums import UserRole
 from features.audit.application.logs.list_audit_logs import ListAuditLogs
+from shared.infrastructure.http.pagination import Pagination
 
 router = APIRouter(tags=["Audit"])
 
@@ -34,9 +35,10 @@ class AuditLogsResponse(BaseModel):
 async def get_audit_logs(
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
     use_case: Annotated[ListAuditLogs, Depends(provide_list_audit_logs)],
+    page: Annotated[Pagination, Depends()],
     category: Annotated[Optional[str], Query(description="Filtrar por categoría: auth, admin, release, connector, config")] = None,
     result: Annotated[Optional[str], Query(description="Filtrar por resultado: success, failure")] = None,
-    limit: Annotated[int, Query(ge=1, le=1000, description="Máximo de registros a retornar")] = 500,
-    skip: Annotated[int, Query(ge=0, description="Registros a omitir para paginación")] = 0,
 ):
-    return await use_case.execute(category, result, limit, skip)
+    data = await use_case.execute(category, result, page.fetch, page.skip)
+    data["logs"] = page.window(data["logs"])
+    return data

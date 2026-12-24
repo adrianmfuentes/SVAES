@@ -25,7 +25,7 @@ class DashboardMetricsResponse(BaseModel):
     top_failed_rules: List[Any] = []
 
 
-@router.get("/api/v1/dashboard/metrics")
+@router.get("/api/v1/dashboard/metrics", response_model=DashboardMetricsResponse)
 async def get_dashboard_metrics(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     release_repo: Annotated[IReleaseSource, Depends(get_release_repository)],

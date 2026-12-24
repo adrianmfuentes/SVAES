@@ -1,6 +1,219 @@
 {
   "components": {
     "schemas": {
+      "APIKeyResponse": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "organization_id",
+          "name",
+          "prefix",
+          "is_active",
+          "created_at"
+        ],
+        "title": "APIKeyResponse",
+        "type": "object"
+      },
+      "AccessRequestCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "AccessRequestCreatedResponse",
+        "type": "object"
+      },
+      "AccessRequestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "organization_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Description"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "requester_email": {
+            "title": "Requester Email",
+            "type": "string"
+          },
+          "requester_name": {
+            "title": "Requester Name",
+            "type": "string"
+          },
+          "slug_preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug Preview"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requester_name",
+          "requester_email",
+          "organization_name",
+          "organization_description",
+          "slug_preview",
+          "status",
+          "rejection_reason",
+          "created_at"
+        ],
+        "title": "AccessRequestResponse",
+        "type": "object"
+      },
+      "AccountResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role"
+        ],
+        "title": "AccountResponse",
+        "type": "object"
+      },
       "ActivateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -77,6 +290,79 @@
         "title": "AdminUserCreateRequest",
         "type": "object"
       },
+      "ApiKeySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "is_active",
+          "expires_at",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "ApiKeySummary",
+        "type": "object"
+      },
+      "ArtifactAddedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ArtifactAddedResponse",
+        "type": "object"
+      },
       "ArtifactCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -121,6 +407,94 @@
           "external_ref"
         ],
         "title": "ArtifactCreateRequest",
+        "type": "object"
+      },
+      "ArtifactImportResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "imported": {
+            "items": {
+              "$ref": "#/components/schemas/ImportedArtifact"
+            },
+            "title": "Imported",
+            "type": "array"
+          }
+        },
+        "required": [
+          "imported",
+          "count"
+        ],
+        "title": "ArtifactImportResponse",
+        "type": "object"
+      },
+      "ArtifactResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_type": {
+            "title": "Artifact Type",
+            "type": "string"
+          },
+          "connector_implementation": {
+            "title": "Connector Implementation",
+            "type": "string"
+          },
+          "connector_instance_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Instance Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "external_ref": {
+            "title": "External Ref",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "release_id",
+          "connector_instance_id",
+          "connector_implementation",
+          "artifact_type",
+          "external_ref",
+          "description",
+          "metadata",
+          "created_at"
+        ],
+        "title": "ArtifactResponse",
         "type": "object"
       },
       "ArtifactType": {
@@ -231,6 +605,187 @@
         "title": "AuditLogsResponse",
         "type": "object"
       },
+      "CancellationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cancelled"
+        ],
+        "title": "CancellationResponse",
+        "type": "object"
+      },
+      "ChannelCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "enabled"
+        ],
+        "title": "ChannelCreatedResponse",
+        "type": "object"
+      },
+      "ChannelResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_type": {
+            "title": "Channel Type",
+            "type": "string"
+          },
+          "config_data": {
+            "additionalProperties": true,
+            "title": "Config Data",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "channel_type",
+          "enabled",
+          "config_data",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ChannelResponse",
+        "type": "object"
+      },
+      "ChannelStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_type": {
+            "title": "Channel Type",
+            "type": "string"
+          },
+          "config_data": {
+            "additionalProperties": true,
+            "title": "Config Data",
+            "type": "object"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "channel_type",
+          "enabled",
+          "config_data",
+          "configured",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ChannelStatus",
+        "type": "object"
+      },
+      "ChannelTypesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channel Types",
+            "type": "array"
+          },
+          "config_schemas": {
+            "additionalProperties": true,
+            "title": "Config Schemas",
+            "type": "object"
+          }
+        },
+        "required": [
+          "channel_types",
+          "config_schemas"
+        ],
+        "title": "ChannelTypesResponse",
+        "type": "object"
+      },
       "ConnectorCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -268,6 +823,74 @@
         "title": "ConnectorCreateRequest",
         "type": "object"
       },
+      "ConnectorImplementation": {
+        "additionalProperties": false,
+        "properties": {
+          "config_schema": {
+            "title": "Config Schema"
+          },
+          "implementation": {
+            "title": "Implementation",
+            "type": "string"
+          },
+          "metadata": {
+            "title": "Metadata"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "implementation",
+          "type",
+          "metadata",
+          "config_schema"
+        ],
+        "title": "ConnectorImplementation",
+        "type": "object"
+      },
+      "ConnectorStateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_type": {
+            "title": "Connector Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_tested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Tested At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "connector_type",
+          "status",
+          "last_tested_at"
+        ],
+        "title": "ConnectorStateResponse",
+        "type": "object"
+      },
       "ConnectorStatus": {
         "enum": [
           "ACTIVO",
@@ -276,6 +899,62 @@
         ],
         "title": "ConnectorStatus",
         "type": "string"
+      },
+      "ConnectorSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_implementation": {
+            "title": "Connector Implementation",
+            "type": "string"
+          },
+          "connector_type": {
+            "title": "Connector Type",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_tested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Tested At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "webhook_enabled": {
+            "title": "Webhook Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "connector_type",
+          "status",
+          "last_tested_at",
+          "connector_implementation",
+          "created_at",
+          "webhook_enabled"
+        ],
+        "title": "ConnectorSummary",
+        "type": "object"
       },
       "ConnectorToggleRequest": {
         "additionalProperties": false,
@@ -288,6 +967,29 @@
           "status"
         ],
         "title": "ConnectorToggleRequest",
+        "type": "object"
+      },
+      "ConnectorTypesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "by_type": {
+            "additionalProperties": true,
+            "title": "By Type",
+            "type": "object"
+          },
+          "implementations": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectorImplementation"
+            },
+            "title": "Implementations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "implementations",
+          "by_type"
+        ],
+        "title": "ConnectorTypesResponse",
         "type": "object"
       },
       "ConnectorUpdateRequest": {
@@ -481,6 +1183,56 @@
         "title": "CustomRoleUpdateRequest",
         "type": "object"
       },
+      "DashboardMetricsResponse": {
+        "properties": {
+          "invalid_releases": {
+            "title": "Invalid Releases",
+            "type": "integer"
+          },
+          "pass_rate": {
+            "title": "Pass Rate",
+            "type": "number"
+          },
+          "pending_releases": {
+            "title": "Pending Releases",
+            "type": "integer"
+          },
+          "temporal_data": {
+            "default": [],
+            "items": {},
+            "title": "Temporal Data",
+            "type": "array"
+          },
+          "top_failed_rules": {
+            "default": [],
+            "items": {},
+            "title": "Top Failed Rules",
+            "type": "array"
+          },
+          "total_releases": {
+            "title": "Total Releases",
+            "type": "integer"
+          },
+          "total_verifications": {
+            "title": "Total Verifications",
+            "type": "integer"
+          },
+          "valid_releases": {
+            "title": "Valid Releases",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_releases",
+          "valid_releases",
+          "invalid_releases",
+          "pending_releases",
+          "total_verifications",
+          "pass_rate"
+        ],
+        "title": "DashboardMetricsResponse",
+        "type": "object"
+      },
       "DeleteAccountRequest": {
         "additionalProperties": false,
         "properties": {
@@ -495,6 +1247,117 @@
           "password"
         ],
         "title": "DeleteAccountRequest",
+        "type": "object"
+      },
+      "DeliveryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "delivered": {
+            "title": "Delivered",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "delivered"
+        ],
+        "title": "DeliveryResponse",
+        "type": "object"
+      },
+      "ExportedUser": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "organization_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Organization Ids",
+            "type": "array"
+          },
+          "privacy_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Accepted At"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "terms_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Accepted At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "is_active",
+          "created_at",
+          "updated_at",
+          "terms_accepted_at",
+          "privacy_accepted_at",
+          "organization_ids"
+        ],
+        "title": "ExportedUser",
         "type": "object"
       },
       "FeedbackPayload": {
@@ -533,6 +1396,20 @@
         "title": "FeedbackPayload",
         "type": "object"
       },
+      "FeedbackStatusResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FeedbackStatusResponse",
+        "type": "object"
+      },
       "ForgotPasswordRequest": {
         "additionalProperties": false,
         "properties": {
@@ -549,6 +1426,54 @@
         "title": "ForgotPasswordRequest",
         "type": "object"
       },
+      "GlobalReleaseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "verdict",
+          "created_at",
+          "created_by"
+        ],
+        "title": "GlobalReleaseSummary",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -560,6 +1485,30 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "title": "HealthResponse",
         "type": "object"
       },
       "ImportArtifactsRequest": {
@@ -577,6 +1526,54 @@
           "artifacts"
         ],
         "title": "ImportArtifactsRequest",
+        "type": "object"
+      },
+      "ImportedArtifact": {
+        "additionalProperties": false,
+        "properties": {
+          "external_ref": {
+            "title": "External Ref",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "external_ref"
+        ],
+        "title": "ImportedArtifact",
+        "type": "object"
+      },
+      "InvitedUserResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "message"
+        ],
+        "title": "InvitedUserResponse",
         "type": "object"
       },
       "LoginRequest": {
@@ -600,6 +1597,143 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "LoginResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "token_type": {
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "user_id",
+          "role"
+        ],
+        "title": "LoginResponse",
+        "type": "object"
+      },
+      "MeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_via_api_key": {
+            "title": "Auth Via Api Key",
+            "type": "boolean"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "organization_id",
+          "role",
+          "auth_via_api_key"
+        ],
+        "title": "MeResponse",
+        "type": "object"
+      },
+      "MessageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "MessageResponse",
+        "type": "object"
+      },
+      "MyOrganization": {
+        "additionalProperties": false,
+        "properties": {
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id",
+          "name",
+          "slug",
+          "role",
+          "is_active"
+        ],
+        "title": "MyOrganization",
+        "type": "object"
+      },
+      "NamedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NamedResponse",
         "type": "object"
       },
       "NotificationChannelConfig": {
@@ -650,6 +1784,193 @@
           "slug"
         ],
         "title": "OrganizationCreateRequest",
+        "type": "object"
+      },
+      "OrganizationCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "title": "OrganizationCreatedResponse",
+        "type": "object"
+      },
+      "OrganizationDetailResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "owner_id",
+          "is_active",
+          "created_at"
+        ],
+        "title": "OrganizationDetailResponse",
+        "type": "object"
+      },
+      "OrganizationOwnerResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner_id"
+        ],
+        "title": "OrganizationOwnerResponse",
+        "type": "object"
+      },
+      "OrganizationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "owner_id",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrganizationResponse",
+        "type": "object"
+      },
+      "OrganizationStateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "is_active"
+        ],
+        "title": "OrganizationStateResponse",
         "type": "object"
       },
       "PasswordChangeRequest": {
@@ -706,6 +2027,35 @@
         "title": "PatchAccessRequestPayload",
         "type": "object"
       },
+      "PreferencesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "release_invalidated": {
+            "title": "Release Invalidated",
+            "type": "boolean"
+          },
+          "release_pending_reminder": {
+            "title": "Release Pending Reminder",
+            "type": "boolean"
+          },
+          "release_validated": {
+            "title": "Release Validated",
+            "type": "boolean"
+          },
+          "weekly_digest": {
+            "title": "Weekly Digest",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "release_validated",
+          "release_invalidated",
+          "release_pending_reminder",
+          "weekly_digest"
+        ],
+        "title": "PreferencesResponse",
+        "type": "object"
+      },
       "ProfileCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -731,6 +2081,280 @@
           "name"
         ],
         "title": "ProfileCreateRequest",
+        "type": "object"
+      },
+      "ProfileCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "is_default"
+        ],
+        "title": "ProfileCreatedResponse",
+        "type": "object"
+      },
+      "ProfileDetailResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "is_system": {
+            "title": "Is System",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "schedule": {
+            "title": "Schedule"
+          },
+          "schedule_last_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Last Run At"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "is_default",
+          "is_system",
+          "schedule",
+          "schedule_last_run_at",
+          "rules"
+        ],
+        "title": "ProfileDetailResponse",
+        "type": "object"
+      },
+      "ProfileResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "totp_enabled": {
+            "title": "Totp Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "organization_id",
+          "totp_enabled"
+        ],
+        "title": "ProfileResponse",
+        "type": "object"
+      },
+      "ProfileRule": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector Instance Id"
+          },
+          "connector_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Connector Types",
+            "type": "array"
+          },
+          "connector_types_mode": {
+            "title": "Connector Types Mode",
+            "type": "string"
+          },
+          "display_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Order"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "params": {
+            "title": "Params"
+          },
+          "rule_template": {
+            "title": "Rule Template",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule_template",
+          "severity",
+          "connector_instance_id",
+          "params",
+          "display_order",
+          "is_active",
+          "connector_types",
+          "connector_types_mode"
+        ],
+        "title": "ProfileRule",
+        "type": "object"
+      },
+      "ProfileSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "is_system": {
+            "title": "Is System",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rules_count": {
+            "title": "Rules Count",
+            "type": "integer"
+          },
+          "schedule": {
+            "title": "Schedule"
+          },
+          "schedule_last_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Last Run At"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "is_default",
+          "is_system",
+          "rules_count",
+          "schedule",
+          "schedule_last_run_at"
+        ],
+        "title": "ProfileSummary",
         "type": "object"
       },
       "ProfileUpdateRequest": {
@@ -789,6 +2413,58 @@
         "title": "ProfileUpdateRequest",
         "type": "object"
       },
+      "ProfileUpdatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "schedule": {
+            "title": "Schedule"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "is_default",
+          "schedule"
+        ],
+        "title": "ProfileUpdatedResponse",
+        "type": "object"
+      },
+      "ProjectArchiveResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "is_archived"
+        ],
+        "title": "ProjectArchiveResponse",
+        "type": "object"
+      },
       "ProjectCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -815,6 +2491,71 @@
           "profile_id"
         ],
         "title": "ProjectCreateRequest",
+        "type": "object"
+      },
+      "ProjectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "organization_id",
+          "profile_id",
+          "is_archived",
+          "created_at"
+        ],
+        "title": "ProjectResponse",
         "type": "object"
       },
       "ProjectUpdateRequest": {
@@ -859,6 +2600,35 @@
           }
         },
         "title": "ProjectUpdateRequest",
+        "type": "object"
+      },
+      "PublicFeedback": {
+        "additionalProperties": false,
+        "properties": {
+          "comments": {
+            "title": "Comments",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "rating",
+          "comments",
+          "created_at"
+        ],
+        "title": "PublicFeedback",
         "type": "object"
       },
       "RefreshRequest": {
@@ -915,6 +2685,28 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "RegisteredResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "links": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Links",
+            "type": "object"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "links"
+        ],
+        "title": "RegisteredResponse",
+        "type": "object"
+      },
       "ReleaseCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -954,6 +2746,171 @@
         "title": "ReleaseCreateRequest",
         "type": "object"
       },
+      "ReleaseCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReleaseStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "ReleaseCreatedResponse",
+        "type": "object"
+      },
+      "ReleaseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactResponse"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "organization_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name"
+          },
+          "pending_task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Task Id"
+          },
+          "previous_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReleaseStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "project_id",
+          "profile_id",
+          "version",
+          "created_by",
+          "description",
+          "status",
+          "artifacts",
+          "created_at",
+          "updated_at",
+          "organization_id",
+          "organization_name",
+          "project_name",
+          "pending_task_id",
+          "previous_status"
+        ],
+        "title": "ReleaseResponse",
+        "type": "object"
+      },
       "ReleaseStatus": {
         "enum": [
           "BORRADOR",
@@ -967,6 +2924,71 @@
         ],
         "title": "ReleaseStatus",
         "type": "string"
+      },
+      "ReleaseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "status",
+          "verdict",
+          "created_at",
+          "project_name"
+        ],
+        "title": "ReleaseSummary",
+        "type": "object"
       },
       "ReleaseUpdateRequest": {
         "additionalProperties": false,
@@ -1050,6 +3072,65 @@
         "title": "ResetPasswordRequest",
         "type": "object"
       },
+      "RoleResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "permissions"
+        ],
+        "title": "RoleResponse",
+        "type": "object"
+      },
+      "RoleStateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "permissions",
+          "is_active"
+        ],
+        "title": "RoleStateResponse",
+        "type": "object"
+      },
       "RuleCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1090,6 +3171,44 @@
           "rule_template"
         ],
         "title": "RuleCreateRequest",
+        "type": "object"
+      },
+      "RuleCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "rule_template": {
+            "title": "Rule Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule_template"
+        ],
+        "title": "RuleCreatedResponse",
+        "type": "object"
+      },
+      "RuleStateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "is_active"
+        ],
+        "title": "RuleStateResponse",
         "type": "object"
       },
       "RuleUpdateRequest": {
@@ -1209,6 +3328,40 @@
         "title": "SubscriptionRequest",
         "type": "object"
       },
+      "SubscriptionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "event_type",
+          "enabled",
+          "created_at"
+        ],
+        "title": "SubscriptionResponse",
+        "type": "object"
+      },
       "SwitchOrganizationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1222,6 +3375,40 @@
           "organization_id"
         ],
         "title": "SwitchOrganizationRequest",
+        "type": "object"
+      },
+      "SwitchOrganizationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "token_type": {
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "organization_id",
+          "role"
+        ],
+        "title": "SwitchOrganizationResponse",
         "type": "object"
       },
       "TaskProgressInfo": {
@@ -1354,6 +3541,99 @@
         "title": "TemplateCreateRequest",
         "type": "object"
       },
+      "TemplateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "project_name_template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name Template"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "name",
+          "description",
+          "profile_id",
+          "created_by",
+          "project_name_template",
+          "is_archived",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TemplateResponse",
+        "type": "object"
+      },
       "TemplateUpdateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1397,6 +3677,30 @@
         "title": "TemplateUpdateRequest",
         "type": "object"
       },
+      "TokenResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
       "TotpCodeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1411,6 +3715,30 @@
           "code"
         ],
         "title": "TotpCodeRequest",
+        "type": "object"
+      },
+      "TotpSetupResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "qr_data_url": {
+            "title": "Qr Data Url",
+            "type": "string"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          },
+          "totp_uri": {
+            "title": "Totp Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "totp_uri",
+          "secret",
+          "qr_data_url"
+        ],
+        "title": "TotpSetupResponse",
         "type": "object"
       },
       "TotpVerifyRequest": {
@@ -1448,6 +3776,72 @@
           "new_owner_id"
         ],
         "title": "TransferOwnershipRequest",
+        "type": "object"
+      },
+      "TwoFactorChallengeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "requires_2fa": {
+            "title": "Requires 2Fa",
+            "type": "boolean"
+          },
+          "totp_token": {
+            "title": "Totp Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requires_2fa",
+          "totp_token"
+        ],
+        "title": "TwoFactorChallengeResponse",
+        "type": "object"
+      },
+      "UserActivationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "is_active"
+        ],
+        "title": "UserActivationResponse",
+        "type": "object"
+      },
+      "UserDataExport": {
+        "additionalProperties": false,
+        "properties": {
+          "export_format": {
+            "title": "Export Format",
+            "type": "string"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ExportedUser"
+          }
+        },
+        "required": [
+          "schema_version",
+          "export_format",
+          "user"
+        ],
+        "title": "UserDataExport",
         "type": "object"
       },
       "UserInviteRequest": {
@@ -1506,6 +3900,30 @@
         "title": "UserRole",
         "type": "string"
       },
+      "UserRoleResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role"
+        ],
+        "title": "UserRoleResponse",
+        "type": "object"
+      },
       "UserRoleUpdateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1517,6 +3935,47 @@
           "role"
         ],
         "title": "UserRoleUpdateRequest",
+        "type": "object"
+      },
+      "UserSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "is_active"
+        ],
+        "title": "UserSummary",
         "type": "object"
       },
       "UserUpdateRequest": {
@@ -1578,9 +4037,161 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VerdictType": {
+        "enum": [
+          "VALID",
+          "VALID_WITH_WARNINGS",
+          "INVALID",
+          "INCOMPLETE"
+        ],
+        "title": "VerdictType",
+        "type": "string"
+      },
+      "VerificationLaunchedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "status"
+        ],
+        "title": "VerificationLaunchedResponse",
+        "type": "object"
+      },
+      "VerificationResultResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "executed_at": {
+            "format": "date-time",
+            "title": "Executed At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "profile_snapshot": {
+            "additionalProperties": true,
+            "title": "Profile Snapshot",
+            "type": "object"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "rule_results": {
+            "items": {},
+            "title": "Rule Results",
+            "type": "array"
+          },
+          "summary": {
+            "additionalProperties": true,
+            "title": "Summary",
+            "type": "object"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/VerdictType"
+          }
+        },
+        "required": [
+          "id",
+          "release_id",
+          "verdict",
+          "rule_results",
+          "summary",
+          "profile_snapshot",
+          "duration_ms",
+          "executed_at"
+        ],
+        "title": "VerificationResultResponse",
+        "type": "object"
+      },
+      "WebhookConfigResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "webhook_enabled": {
+            "title": "Webhook Enabled",
+            "type": "boolean"
+          },
+          "webhook_path": {
+            "title": "Webhook Path",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Secret"
+          }
+        },
+        "required": [
+          "id",
+          "webhook_enabled",
+          "webhook_path",
+          "webhook_secret"
+        ],
+        "title": "WebhookConfigResponse",
+        "type": "object"
+      },
+      "WebhookReceivedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id"
+          }
+        },
+        "required": [
+          "release_id"
+        ],
+        "title": "WebhookReceivedResponse",
+        "type": "object"
       }
     },
     "securitySchemes": {
+      "ApiKeyAuth": {
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      },
       "HTTPBearer": {
         "scheme": "bearer",
         "type": "http"
@@ -1600,6 +4211,29 @@
         "parameters": [
           {
             "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "status",
             "required": false,
             "schema": {
@@ -1613,7 +4247,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessRequestResponse"
+                  },
+                  "title": "Response List Access Requests Api V1 Access Requests Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -1655,7 +4295,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestCreatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -1706,7 +4348,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -1786,7 +4430,9 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 50,
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -1813,6 +4459,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -1822,7 +4469,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserSummary"
+                  },
+                  "title": "Response Admin List Users Api V1 Admin Users Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -1865,7 +4518,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -1912,7 +4567,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivationResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -1959,7 +4616,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivationResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2016,7 +4675,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2066,14 +4727,12 @@
             }
           },
           {
-            "description": "Máximo de registros a retornar",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 500,
-              "description": "Máximo de registros a retornar",
-              "maximum": 1000,
+              "default": 100,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -2098,13 +4757,11 @@
             }
           },
           {
-            "description": "Registros a omitir para paginación",
             "in": "query",
             "name": "skip",
             "required": false,
             "schema": {
               "default": 0,
-              "description": "Registros a omitir para paginación",
               "minimum": 0,
               "title": "Skip",
               "type": "integer"
@@ -2161,7 +4818,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2205,7 +4864,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2239,7 +4900,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TotpSetupResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2273,7 +4936,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2312,7 +4977,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2351,7 +5018,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2390,7 +5059,17 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LoginResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TwoFactorChallengeResponse"
+                    }
+                  ],
+                  "title": "Response Login Api V1 Auth Login Post"
+                }
               }
             },
             "description": "Successful Response"
@@ -2448,7 +5127,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2487,7 +5168,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RegisteredResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2526,7 +5209,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2556,7 +5241,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorTypesResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2602,7 +5289,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardMetricsResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2646,7 +5335,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackStatusResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2687,13 +5378,42 @@
               ],
               "title": "X-Feedback-Sync-Key"
             }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PublicFeedback"
+                  },
+                  "title": "Response List Public Feedback Api V1 Feedback Public Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -2723,12 +5443,19 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
               }
             },
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
         "summary": "Get Me",
         "tags": [
           "Organizations"
@@ -2743,7 +5470,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelTypesResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2764,14 +5493,55 @@
       "get": {
         "description": "Lista los canales de notificación disponibles y su configuración.\n\nAtributos:\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Lista de canales de notificación configurados para la organización.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "list_notification_channels_api_v1_notifications_channels_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChannelStatus"
+                  },
+                  "title": "Response List Notification Channels Api V1 Notifications Channels Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -2801,7 +5571,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelCreatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2898,7 +5670,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2945,7 +5719,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -2980,7 +5756,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3013,7 +5791,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3058,7 +5838,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3137,6 +5919,8 @@
             "required": false,
             "schema": {
               "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -3147,6 +5931,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -3156,7 +5941,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationResponse"
+                  },
+                  "title": "Response List Organizations Api V1 Organizations Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -3172,6 +5963,14 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Organizations",
         "tags": [
           "Organizations"
@@ -3194,7 +5993,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationCreatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3210,6 +6011,14 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Organization",
         "tags": [
           "Organizations"
@@ -3236,7 +6045,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDetailResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3252,6 +6063,14 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Organization",
         "tags": [
           "Organizations"
@@ -3282,13 +6101,42 @@
               "title": "Active Only",
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectorSummary"
+                  },
+                  "title": "Response List Connectors Api V1 Organizations  Org Id  Connectors Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -3343,7 +6191,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3474,7 +6324,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3548,7 +6400,14 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Browse Connector Items Api V1 Organizations  Org Id  Connectors  Connector Id  Browse Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -3612,7 +6471,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3686,7 +6547,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3760,7 +6623,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookConfigResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3807,7 +6672,9 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 50,
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -3818,6 +6685,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -3827,7 +6695,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileSummary"
+                  },
+                  "title": "Response List Profiles Api V1 Organizations  Org Id  Profiles Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -3882,7 +6756,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileCreatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3928,7 +6804,9 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 50,
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -3939,6 +6817,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -3948,7 +6827,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectResponse"
+                  },
+                  "title": "Response List Org Projects Api V1 Organizations  Org Id  Projects Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -3967,12 +6852,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "List Org Projects",
         "tags": [
           "Organizations"
-        ]
+        ],
+        "x-api-key": true
       },
       "post": {
         "description": "Endpoint para crear un nuevo proyecto dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ProjectCreateRequest - El cuerpo de la solicitud con los datos del proyecto a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información del proyecto creado (id, name).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
@@ -4003,7 +6892,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/NamedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4025,62 +6916,6 @@
           }
         ],
         "summary": "Create Project",
-        "tags": [
-          "Organizations"
-        ]
-      }
-    },
-    "/api/v1/organizations/{org_id}/projects/{project_id}": {
-      "get": {
-        "operationId": "get_project_api_v1_organizations__org_id__projects__project_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Project Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Project",
         "tags": [
           "Organizations"
         ]
@@ -4123,7 +6958,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectArchiveResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4187,7 +7024,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectArchiveResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4234,7 +7073,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4275,13 +7116,42 @@
               "title": "Org Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoleStateResponse"
+                  },
+                  "title": "Response List Custom Roles Api V1 Organizations  Org Id  Roles Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -4336,7 +7206,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4393,7 +7265,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationOwnerResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4440,7 +7314,9 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 50,
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -4451,6 +7327,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -4460,7 +7337,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserSummary"
+                  },
+                  "title": "Response List Organization Users Api V1 Organizations  Org Id  Users Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -4517,7 +7400,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/InvitedUserResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4636,7 +7521,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4723,7 +7610,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDetailResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4778,7 +7667,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileUpdatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4835,7 +7726,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RuleCreatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4871,28 +7764,10 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 0,
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "title": "Page",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "title": "Size",
               "type": "integer"
             }
           },
@@ -4902,6 +7777,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -4911,7 +7787,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectResponse"
+                  },
+                  "title": "Response List Accessible Projects Api V1 Projects Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -4930,12 +7812,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "List Accessible Projects",
         "tags": [
           "Organizations"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/projects/{project_id}": {
@@ -4951,13 +7837,32 @@
               "title": "Project Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "org_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org Id"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -4976,12 +7881,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Get Project By Id",
         "tags": [
           "Organizations"
-        ]
+        ],
+        "x-api-key": true
       },
       "patch": {
         "description": "Endpoint para actualizar los datos editables de un proyecto (nombre, descripción y perfil de verificación).\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a actualizar.\n    - payload: ProjectUpdateRequest - Campos a actualizar (todos opcionales).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - project_access: Acceso validado al proyecto.\n\nRetorna:\n    - Un diccionario con los datos actualizados del proyecto.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación (e.g., perfil inexistente).\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
@@ -5029,7 +7938,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5073,6 +7984,18 @@
           },
           {
             "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "org_id",
             "required": false,
             "schema": {
@@ -5087,13 +8010,30 @@
               ],
               "title": "Org Id"
             }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseSummary"
+                  },
+                  "title": "Response List Releases Api V1 Projects  Project Id  Releases Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -5112,12 +8052,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "List Releases",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       },
       "post": {
         "description": "Crea una nueva release dentro del proyecto especificado.\n\nAtributos:\n    - project_id: ID del proyecto al que pertenece la release.\n    - payload: Datos de la release a crear (nombre, versión, descripción).\n    - project_access: Acceso validado al proyecto con datos del usuario autenticado.\n\nRetorna:\n    - 201 Created con el ID y estado inicial de la release si se crea exitosamente\n    - 403 Forbidden si el usuario no tiene permisos en el proyecto\n    - 422 Unprocessable Entity si los datos de entrada no son válidos\n    - 500 Internal Server Error para cualquier otro error inesperado",
@@ -5165,7 +8109,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCreatedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5184,12 +8130,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Create Release",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/projects/{project_id}/results/export": {
@@ -5241,8 +8191,75 @@
         "responses": {
           "200": {
             "content": {
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Export Project Results Csv",
+        "tags": [
+          "Releases"
+        ],
+        "x-api-key": true
+      }
+    },
+    "/api/v1/releases": {
+      "get": {
+        "operationId": "list_global_releases_api_v1_releases_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GlobalReleaseSummary"
+                  },
+                  "title": "Response List Global Releases Api V1 Releases Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -5261,36 +8278,16 @@
         "security": [
           {
             "HTTPBearer": []
-          }
-        ],
-        "summary": "Export Project Results Csv",
-        "tags": [
-          "Releases"
-        ]
-      }
-    },
-    "/api/v1/releases": {
-      "get": {
-        "operationId": "list_global_releases_api_v1_releases_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
+          },
           {
-            "HTTPBearer": []
+            "ApiKeyAuth": []
           }
         ],
         "summary": "List Global Releases",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}": {
@@ -5353,7 +8350,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5372,12 +8371,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Get Release",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       },
       "patch": {
         "operationId": "update_release_api_v1_releases__id__patch",
@@ -5407,7 +8410,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5426,12 +8431,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Update Release",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/archive": {
@@ -5454,7 +8463,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5495,13 +8506,42 @@
               "title": "Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArtifactResponse"
+                  },
+                  "title": "Response List Artifacts Api V1 Releases  Id  Artifacts Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -5520,12 +8560,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "List Artifacts",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       },
       "post": {
         "description": "Agrega un nuevo artefacto a una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a la que se quiere agregar el artefacto.\n    - payload: Datos del artefacto a agregar (tipo, conector, referencia externa\n        y descripción).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 201 Created con el ID del artefacto creado si se agrega exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 422 Unprocessable Entity si los datos de entrada no son válidos\n    - 500 Internal Server Error para cualquier otro error inesperado",
@@ -5556,7 +8600,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactAddedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5575,12 +8621,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Add Artifact",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/artifacts/import": {
@@ -5613,7 +8663,9 @@
           "202": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactImportResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5632,12 +8684,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Import Artifacts",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/artifacts/{artifact_id}": {
@@ -5684,12 +8740,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Remove Artifact",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/cancel": {
@@ -5712,7 +8772,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5731,12 +8793,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Cancel Verification",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/restore": {
@@ -5759,7 +8825,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5800,13 +8868,42 @@
               "title": "Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VerificationResultResponse"
+                  },
+                  "title": "Response Get Results Api V1 Releases  Id  Results Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -5825,12 +8922,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Get Results",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/results/{rid}": {
@@ -5863,7 +8964,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationResultResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -5882,12 +8985,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Get Result Detail",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/results/{rid}/export": {
@@ -5944,9 +9051,7 @@
         "responses": {
           "200": {
             "content": {
-              "application/json": {
-                "schema": {}
-              }
+              "application/pdf": {}
             },
             "description": "Successful Response"
           },
@@ -5964,12 +9069,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Export Verification Result Pdf",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/verifications/{verification_id}": {
@@ -6002,7 +9111,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationResultResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6021,12 +9132,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Get Verification Detail",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/releases/{id}/verify": {
@@ -6049,7 +9164,9 @@
           "202": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationLaunchedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6068,12 +9185,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Verify Release",
         "tags": [
           "Releases"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/roles/{role_id}": {
@@ -6146,7 +9267,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RoleStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6243,7 +9366,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RuleStateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6309,12 +9434,16 @@
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ],
         "summary": "Get Task Status",
         "tags": [
           "Tasks"
-        ]
+        ],
+        "x-api-key": true
       }
     },
     "/api/v1/templates": {
@@ -6337,7 +9466,9 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 50,
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -6348,6 +9479,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "Skip",
               "type": "integer"
             }
@@ -6357,7 +9489,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateResponse"
+                  },
+                  "title": "Response List Templates Api V1 Templates Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -6400,7 +9538,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/NamedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6447,7 +9587,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6502,7 +9644,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6549,7 +9693,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6606,7 +9752,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/NamedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6641,7 +9789,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6674,7 +9824,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6748,7 +9900,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UserDataExport"
+                }
               }
             },
             "description": "Successful Response"
@@ -6769,14 +9923,55 @@
       "get": {
         "description": "Lista todas las organizaciones a las que pertenece el usuario autenticado, con su rol en cada una.\n\nPermite a un usuario que pertenece a varias organizaciones (ej. un técnico que\ntrabaja para varios clientes) descubrir entre qué organizaciones puede cambiar.\n\nRetorna:\n    - Lista de organizaciones con id, name, slug, role y si es la organización activa.",
         "operationId": "list_my_organizations_api_v1_users_me_organizations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyOrganization"
+                  },
+                  "title": "Response List My Organizations Api V1 Users Me Organizations Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -6808,7 +10003,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6853,7 +10050,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchOrganizationResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -6894,13 +10093,42 @@
               "title": "User Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeySummary"
+                  },
+                  "title": "Response List Api Keys Api V1 Users  User Id  Api Keys Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -6955,7 +10183,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/APIKeyResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -7064,7 +10294,9 @@
           "202": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookReceivedResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -7093,7 +10325,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
               }
             },
             "description": "Successful Response"

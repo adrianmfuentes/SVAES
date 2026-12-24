@@ -15,6 +15,10 @@ from features.organizations.infrastructure.api.providers import (
     provide_restore_organization,
     provide_transfer_ownership,
 )
+from features.organizations.infrastructure.api.schemas import (
+    OrganizationOwnerResponse,
+    OrganizationStateResponse,
+)
 
 
 router = APIRouter(tags=["Organizations"])
@@ -25,7 +29,7 @@ class TransferOwnershipRequest(BaseModel):
     new_owner_id: UUID
 
 
-@router.post("/api/v1/organizations/{org_id}/restore", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/restore", status_code=status.HTTP_200_OK, response_model=OrganizationStateResponse)
 @handle_internal_errors
 async def restore_organization(
     org_id: UUID,
@@ -53,7 +57,7 @@ async def restore_organization(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.post("/api/v1/organizations/{org_id}/transfer-ownership", status_code=status.HTTP_200_OK)
+@router.post("/api/v1/organizations/{org_id}/transfer-ownership", status_code=status.HTTP_200_OK, response_model=OrganizationOwnerResponse)
 async def transfer_ownership(
     org_id: UUID,
     payload: TransferOwnershipRequest,

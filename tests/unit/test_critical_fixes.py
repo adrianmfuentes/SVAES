@@ -144,6 +144,7 @@ class TestGlobalReleaseListing:
         user = MagicMock(role=role, organization_id=organization_id)
         result = await list_global_releases(
             current_user=user, list_organization_releases=MagicMock(execute=service.list_org_releases),
+            page=MagicMock(slice=list),
         )
         return result, service
 

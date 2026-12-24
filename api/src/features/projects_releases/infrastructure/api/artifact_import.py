@@ -18,6 +18,10 @@ from features.projects_releases.infrastructure.api.providers import (
     provide_add_artifact,
     provide_get_release,
 )
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
+from features.projects_releases.infrastructure.api.schemas import (
+    ArtifactImportResponse,
+)
 
 router = APIRouter(tags=["Releases"])
 
@@ -29,7 +33,7 @@ class ImportArtifactsRequest(BaseModel):
     artifacts: List[ArtifactCreateRequest]
 
 
-@router.post("/api/v1/releases/{id}/artifacts/import", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/api/v1/releases/{id}/artifacts/import", status_code=status.HTTP_202_ACCEPTED, openapi_extra=API_KEY_ACCESS, response_model=ArtifactImportResponse)
 async def import_artifacts(
     id: UUID,
     payload: ImportArtifactsRequest,
