@@ -1,10 +1,12 @@
-"""Puertos de `organizations` sobre los repositorios de `identity`."""
+"""Puertos de `organizations` sobre `identity`, y de `identity` sobre `organizations`."""
 from uuid import UUID, uuid4
 
 from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
 from features.identity.application.ports.i_user_repository import IUserRepository
 from features.identity.domain.user import UserMembership
+from features.organizations.application.lifecycle.provision_organization import ProvisionOrganization
 from features.organizations.application.ports.i_organization_members import Member
+from features.organizations.domain.organization import Organization
 from shared.domain.enums import UserRole
 
 
@@ -47,3 +49,13 @@ class OrganizationMembers:
         await self._memberships.create(UserMembership(
             id=uuid4(), user_id=user_id, organization_id=organization_id, role=role,
         ))
+
+
+class OrganizationProvisioner:
+    """Puerto `IOrganizationProvisioner` de `identity`."""
+
+    def __init__(self, provision: ProvisionOrganization) -> None:
+        self._provision = provision
+
+    async def create_organization(self, name: str, slug: str, owner_id: UUID) -> Organization:
+        return await self._provision.execute(name, slug, owner_id)

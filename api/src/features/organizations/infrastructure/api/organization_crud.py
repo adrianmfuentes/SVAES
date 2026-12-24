@@ -1,8 +1,3 @@
-from features.organizations.application.use_cases.create_organization import CreateOrganization
-from features.organizations.infrastructure.api.providers import (
-    get_create_organization,
-    get_organization_service,
-)
 from shared.infrastructure.http.authentication import (
     get_current_user_or_api_key,
     get_current_user_api_key_only,
@@ -12,11 +7,18 @@ from uuid import UUID
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.organizations.application.ports.i_organization_service import IOrganizationService
 from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import UserRole
 from shared.domain.exceptions import ValidationError, DuplicateEntityError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from features.organizations.application.lifecycle.create_organization import CreateOrganization
+from features.organizations.application.directory.get_organization import GetOrganization
+from features.organizations.application.directory.list_organizations import ListOrganizations
+from features.organizations.infrastructure.api.providers import (
+    provide_create_organization,
+    provide_get_organization,
+    provide_list_organizations,
+)
 
 
 router = APIRouter(tags=["Organizations"])
@@ -51,7 +53,7 @@ class OrganizationCreateRequest(BaseModel):
 async def list_organizations(
     request: Request,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    use_case: Annotated[ListOrganizations, Depends(provide_list_organizations)],
     skip: int = 0,
     limit: int = 100,
 ):
@@ -70,7 +72,7 @@ async def list_organizations(
     """
     if current_user.role != UserRole.U3:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso")
-    organizations = await service.list_organizations(skip=skip, limit=limit, active_only=True)
+    organizations = await use_case.execute(skip=skip, limit=limit, active_only=True)
     return organizations
 
 
@@ -81,7 +83,7 @@ async def create_organization(
     request: Request,
     payload: OrganizationCreateRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
-    service: Annotated[CreateOrganization, Depends(get_create_organization)],
+    use_case: Annotated[CreateOrganization, Depends(provide_create_organization)],
 ):
     """ Endpoint para crear una nueva organización. Usuarios OPERATOR y MANAGER pueden crear organizaciones.
         Los usuarios ADMIN deben usar las rutas de administración.
@@ -107,7 +109,7 @@ async def create_organization(
             detail="Los administradores deben crear organizaciones desde el panel de administración.",
         )
     try:
-        org = await service.execute(
+        org = await use_case.execute(
             name=payload.name,
             slug=payload.slug,
             owner_id=current_user.user_id,
@@ -125,7 +127,7 @@ async def get_organization(
     request: Request,
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    use_case: Annotated[GetOrganization, Depends(provide_get_organization)],
 ):
     """ Endpoint para obtener los detalles de una organización.
 
@@ -141,7 +143,7 @@ async def get_organization(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        org = await service.get_organization(organization_id=org_id)
+        org = await use_case.execute(organization_id=org_id)
         if not org:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organización no encontrada")
         api_key_blocked = current_user.auth_via_api_key and current_user.organization_id != org_id

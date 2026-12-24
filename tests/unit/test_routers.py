@@ -16,6 +16,7 @@ import pytest
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
+from use_case_facades import override_use_cases
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
 os.environ.setdefault("ENVIRONMENT", "test")
@@ -437,7 +438,6 @@ class TestOrganizationsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.organizations.infrastructure.api.providers import get_organization_service
         from features.projects_releases.infrastructure.api.providers import get_project_service
         from shared.infrastructure.http.providers import get_project_reader
         self.app = app
@@ -449,7 +449,7 @@ class TestOrganizationsCoverage:
         # a project in this test's org so existing "MANAGER" tests keep working.
         self.project_repo = AsyncMock()
         self.project_repo.get_by_id = AsyncMock(return_value=_make_project(org_id=self.org_id))
-        app.dependency_overrides[get_organization_service] = lambda: self.svc
+        override_use_cases(app, "organization", lambda: self.svc)
         app.dependency_overrides[get_project_service] = lambda: self.svc
         app.dependency_overrides[get_project_reader] = lambda: self.project_repo
         yield
@@ -529,13 +529,12 @@ class TestOrganizationsRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from features.organizations.infrastructure.api.providers import get_organization_service
         from shared.infrastructure.http.authentication import get_current_user_api_key_only, get_current_user
-        from features.organizations.infrastructure.api.providers import get_create_organization
+        from features.organizations.infrastructure.api.providers import provide_create_organization
         self.app = app
         self.org_svc = AsyncMock()
-        app.dependency_overrides[get_organization_service] = lambda: self.org_svc
-        app.dependency_overrides[get_create_organization] = lambda: self.org_svc
+        override_use_cases(app, "organization", lambda: self.org_svc)
+        app.dependency_overrides[provide_create_organization] = lambda: self.org_svc
         app.dependency_overrides[get_current_user_api_key_only] = get_current_user
 
         self.user_id = uuid4()

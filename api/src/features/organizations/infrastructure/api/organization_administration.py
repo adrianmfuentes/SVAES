@@ -2,13 +2,19 @@ from uuid import UUID
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
-from features.organizations.application.ports.i_organization_service import IOrganizationService
-from features.organizations.infrastructure.api.providers import get_organization_service
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_org_access, require_role
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from features.organizations.application.directory.get_organization import GetOrganization
+from features.organizations.application.lifecycle.restore_organization import RestoreOrganization
+from features.organizations.application.ownership.transfer_ownership import TransferOwnership
+from features.organizations.infrastructure.api.providers import (
+    provide_get_organization,
+    provide_restore_organization,
+    provide_transfer_ownership,
+)
 
 
 router = APIRouter(tags=["Organizations"])
@@ -24,7 +30,7 @@ class TransferOwnershipRequest(BaseModel):
 async def restore_organization(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    use_case: Annotated[RestoreOrganization, Depends(provide_restore_organization)],
 ):
     """Endpoint para restaurar (desarchivar) una organización marcada como inactiva.
 
@@ -40,7 +46,7 @@ async def restore_organization(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        org = await service.restore_organization(organization_id=org_id)
+        org = await use_case.execute(organization_id=org_id)
         return {"id": str(org.id), "name": org.name, "is_active": org.is_active}
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
@@ -54,7 +60,8 @@ async def transfer_ownership(
     payload: TransferOwnershipRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.TRANSFER_OWNERSHIP))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    get_organization: Annotated[GetOrganization, Depends(provide_get_organization)],
+    transfer_ownership_use_case: Annotated[TransferOwnership, Depends(provide_transfer_ownership)],
 ):
     """Endpoint para transferir la propiedad de una organización a otro usuario.
 
@@ -71,12 +78,12 @@ async def transfer_ownership(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        existing_org = await service.get_organization(org_id)
+        existing_org = await get_organization.execute(org_id)
         if not existing_org:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Organización no encontrada: {org_id}")
         if current_user.role != UserRole.U3 and existing_org.owner_id != current_user.user_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo el propietario actual puede transferir la organización")
-        org = await service.transfer_ownership(
+        org = await transfer_ownership_use_case.execute(
             organization_id=org_id,
             new_owner_id=payload.new_owner_id,
             requested_by=current_user.user_id,

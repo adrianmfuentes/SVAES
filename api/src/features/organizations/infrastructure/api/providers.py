@@ -1,13 +1,9 @@
-"""Casos de uso y puertos que consumen los routers de `organizations`; `bootstrap` rellena `app.state`."""
-from fastapi import Request
-
-from features.organizations.application.ports.i_organization_service import IOrganizationService
-from features.organizations.application.use_cases.create_organization import CreateOrganization
+"""Casos de uso que consumen los routers de `organizations`; `bootstrap` rellena `app.state`."""
+from shared.infrastructure.http.providers import use_case
 
 
-def get_organization_service(request: Request) -> IOrganizationService:
-    return request.app.state.organization_service()
-
-
-def get_create_organization(request: Request) -> CreateOrganization:
-    return request.app.state.create_organization()
+provide_create_organization = use_case("create_organization")
+provide_get_organization = use_case("get_organization")
+provide_list_organizations = use_case("list_organizations")
+provide_restore_organization = use_case("restore_organization")
+provide_transfer_ownership = use_case("transfer_ownership")

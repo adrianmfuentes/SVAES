@@ -381,12 +381,12 @@ class TestReleaseServiceUnit:
 class TestOrganizationService:
     @pytest.fixture
     def svc(self):
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from use_case_facades import organization_use_cases
         from bootstrap.adapters.organizations import OrganizationMembers
         org_repo = AsyncMock()
         proj_repo = AsyncMock()
         user_repo = AsyncMock()
-        return OrganizationService(org_repo, OrganizationMembers(user_repo), audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
+        return organization_use_cases(org_repo, OrganizationMembers(user_repo), audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
 
     @pytest.fixture
     def projects(self):
@@ -1540,13 +1540,13 @@ class TestUserServiceMultiOrg:
 class TestOrganizationServiceMultiOrg:
     @pytest.fixture
     def svc(self):
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from use_case_facades import organization_use_cases
         from bootstrap.adapters.organizations import OrganizationMembers
         org_repo = AsyncMock()
         project_repo = AsyncMock()
         user_repo = AsyncMock()
         membership_repo = AsyncMock()
-        service = OrganizationService(
+        service = organization_use_cases(
             organization_repository=org_repo,
             members=OrganizationMembers(user_repo, membership_repo),
             audit_logger=get_audit_logger(),

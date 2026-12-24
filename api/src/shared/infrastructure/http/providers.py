@@ -1,4 +1,7 @@
 """Providers de los puertos que usan los guards; `bootstrap` rellena `app.state`."""
+from collections.abc import Callable
+from typing import Any
+
 from fastapi import Depends, Request
 
 from shared.application.i_access_readers import (
@@ -17,6 +20,15 @@ from shared.application.i_access_readers import (
     IUserReader,
 )
 from shared.infrastructure.config import Settings, get_settings
+
+
+def use_case(name: str) -> Callable[[Request], Any]:
+    """Provider del caso de uso que `bootstrap` publica como `app.state.<name>`."""
+    def provider(request: Request) -> Any:
+        return getattr(request.app.state, name)()
+
+    provider.__name__ = f"provide_{name}"
+    return provider
 
 
 def get_settings_dependency() -> Settings:

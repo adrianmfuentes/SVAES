@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from bootstrap.adapters.identity import OrganizationDirectory
-from bootstrap.containers.organizations import transactional_organization_service
+from bootstrap.adapters.organizations import OrganizationProvisioner
+from bootstrap.containers.organizations import transactional_provision_organization
 from bootstrap.repositories import get_api_key_repository, get_custom_role_repository, get_organization_repository, get_user_membership_repository, get_user_repository
 from functools import lru_cache
 
@@ -85,7 +86,7 @@ def get_create_access_request() -> CreateAccessRequest:
     return CreateAccessRequest(
         requests=SqlAccessRequestRepository(unit_of_work.session),
         users=SqlUserRepository(unit_of_work.session),
-        organizations=transactional_organization_service(unit_of_work),
+        organizations=OrganizationProvisioner(transactional_provision_organization(unit_of_work)),
         password_hasher=get_password_hasher(),
         mailer=email_service,
         clock=SystemClock(),

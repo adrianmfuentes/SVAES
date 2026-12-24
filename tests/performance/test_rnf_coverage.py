@@ -782,14 +782,14 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
     Verifica que los casos de uso principales existen en el código fuente
     y que las reglas de verificación están definidas en rule_names.py.
     """
-    use_cases_dirs = list((_API_SRC / "features").glob("*/application/use_cases"))
-    assert use_cases_dirs, f"features/*/application/use_cases no encontrado en {_API_SRC}"
+    use_cases_dirs = list((_API_SRC / "features").glob("*/application"))
+    assert use_cases_dirs, f"features/*/application no encontrado en {_API_SRC}"
 
     # Key functional requirements → expected use case files
     rf_to_uc_map = {
         "RF-01 (Registrar usuario)": "auth_service.py",
         "RF-02 (Login)": "auth_service.py",
-        "RF-03 (Gestionar organización)": "organization_service.py",
+        "RF-03 (Gestionar organización)": "create_organization.py",
         "RF-04 (Lanzar verificación)": "verification_service.py",
         "RF-05 (Consultar historial)": "verification_service.py",
         "RF-06 (Dashboard)": "get_dashboard_metrics.py",
