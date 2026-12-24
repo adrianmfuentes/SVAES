@@ -63,7 +63,6 @@ async def list_organizations(
         - skip: int - Número de registros a omitir para paginación.
         - limit: int - Número máximo de registros a retornar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Una lista de diccionarios con la información de cada organización.
@@ -91,7 +90,6 @@ async def create_organization(
     Atributos:
         - payload: OrganizationCreateRequest - El cuerpo de la solicitud con los datos de la organización a crear.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la organización creada (id, name, slug).
@@ -134,7 +132,6 @@ async def get_organization(
     Atributos:
         - org_id: UUID - El ID de la organización.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la organización (id, name, slug, owner_id, etc.).

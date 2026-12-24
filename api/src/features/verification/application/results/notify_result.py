@@ -91,7 +91,7 @@ class NotifyResult:
             return
 
         # DRIFT_DETECTED no tiene preferencia propia (ver PREFERENCE_EVENT_MAP en
-        # notification_service.py): para el email al propietario se trata como una
+        # `notifications`): para el email al propietario se trata como una
         # invalidación normal, la distinción "drift" queda en el mensaje a los canales de equipo.
         subscription_event = "RELEASE_INVALIDATED" if drift else event_type
         subscription = await self._notifications.get_subscription(user.id, subscription_event)

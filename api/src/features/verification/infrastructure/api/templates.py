@@ -57,7 +57,6 @@ async def create_template(
     Atributos:
         - payload: Datos de la plantilla a crear (nombre, descripción, profile_id).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de plantillas inyectado mediante dependencias.
 
     Retorna:
         - 201 Created con el ID de la plantilla creada.
@@ -97,7 +96,6 @@ async def list_templates(
         - limit: int - Número máximo de registros a retornar.
         - include_archived: bool - Incluir plantillas archivadas.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de plantillas inyectado mediante dependencias.
 
     Retorna:
         - Lista de plantillas con su información.
@@ -128,7 +126,6 @@ async def get_template(
     Atributos:
         - template_id: UUID - El ID de la plantilla.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de plantillas inyectado mediante dependencias.
 
     Retorna:
         - Detalles de la plantilla.
@@ -163,7 +160,6 @@ async def update_template(
         - template_id: UUID - El ID de la plantilla a actualizar.
         - payload: Datos actualizados de la plantilla.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de plantillas inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con la plantilla actualizada.
@@ -202,7 +198,6 @@ async def archive_template(
     Atributos:
         - template_id: UUID - El ID de la plantilla a archivar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de plantillas inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con mensaje de éxito.
@@ -240,7 +235,6 @@ async def clone_template(
         - template_id: UUID - El ID de la plantilla a clonar.
         - payload: Datos para la clonación (nombre destino, organización destino).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de plantillas inyectado mediante dependencias.
 
     Retorna:
         - 201 Created con el ID de la nueva plantilla clonada.

@@ -33,7 +33,6 @@ async def get_results(
     Atributos:
         - id: UUID - ID de la release de la que se quieren obtener las verificaciones.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
 
     Retorna:
         - 200 OK con la lista paginada de verificaciones si se encuentran
@@ -63,7 +62,6 @@ async def get_result_detail(
         - id: UUID - ID de la release a la que pertenece la verificación.
         - rid: UUID - ID de la verificación individual de la que se quieren obtener los detalles.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
 
     Retorna:
         - 200 OK con el informe detallado de la verificación si se encuentra exitosamente
@@ -93,7 +91,6 @@ async def get_verification_detail(
         - id: ID de la release a la que pertenece la verificación.
         - verification_id: ID de la verificación individual de la que se quieren obtener los detalles.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
 
     Retorna:
         - 200 OK con el informe detallado de la verificación si se encuentra exitosamente

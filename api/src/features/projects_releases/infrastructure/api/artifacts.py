@@ -38,7 +38,6 @@ async def list_artifacts(
     Atributos:
         - id: ID de la release de la que se quieren listar los artefactos.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de artefactos (inyección de dependencias).
 
     Retorna:
         - 200 OK con la lista de artefactos si se encuentran exitosamente
@@ -70,7 +69,6 @@ async def add_artifact(
         - payload: Datos del artefacto a agregar (tipo, conector, referencia externa
             y descripción).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de artefactos (inyección de dependencias).
 
     Retorna:
         - 201 Created con el ID del artefacto creado si se agrega exitosamente
@@ -121,7 +119,6 @@ async def remove_artifact(
         - id: ID de la release de la que se quiere eliminar el artefacto.
         - artifact_id: ID del artefacto a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de artefactos (inyección de dependencias).
 
     Retorna:
         - 204 No Content si se elimina exitosamente

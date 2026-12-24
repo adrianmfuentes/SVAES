@@ -44,8 +44,6 @@ async def export_verification_result_pdf(
         - rid: ID de la verificación individual a exportar.
         - format: Formato de exportación (solo PDF soportado actualmente).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
-        - export_service: Instancia del servicio de exportación (inyección de dependencias).
 
     Retorna:
         - 200 OK con el archivo PDF si se exporta exitosamente
@@ -86,8 +84,6 @@ async def export_project_results_csv(
         - project_id: ID del proyecto cuyas verificaciones se exportarán.
         - format: Formato de exportación (solo CSV soportado actualmente).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
-        - export_service: Instancia del servicio de exportación (inyección de dependencias).
 
     Retorna:
         - 200 OK con el archivo CSV si se exporta exitosamente

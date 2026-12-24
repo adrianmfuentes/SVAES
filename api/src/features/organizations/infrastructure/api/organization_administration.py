@@ -37,7 +37,6 @@ async def restore_organization(
     Atributos:
         - org_id: UUID - El ID de la organización a restaurar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con el ID y nombre de la organización restaurada.
@@ -69,7 +68,6 @@ async def transfer_ownership(
         - org_id: UUID - El ID de la organización.
         - payload: TransferOwnershipRequest - El cuerpo de la solicitud con el ID del nuevo propietario.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la organización actualizada.

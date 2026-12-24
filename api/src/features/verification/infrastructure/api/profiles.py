@@ -81,7 +81,6 @@ async def list_profiles(
         - skip: int - Número de registros a omitir para paginación.
         - limit: int - Número máximo de registros a retornar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias
 
     Retorna:
         - Una lista de diccionarios con la información de cada perfil, incluyendo el conteo de reglas asociadas.
@@ -118,7 +117,6 @@ async def create_profile(
         - org_id: UUID - El ID de la organización.
         - payload: ProfileCreateRequest - El cuerpo de la solicitud con los datos del perfil a crear.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información del perfil creado (id, name, is_default).
@@ -153,7 +151,6 @@ async def update_profile(
         - profile_id: UUID - El ID del perfil a actualizar.
         - payload: ProfileUpdateRequest - El cuerpo de la solicitud con los datos del perfil a actualizar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información del perfil actualizado (id, name, is_default).
@@ -198,7 +195,6 @@ async def delete_profile(
     Atributos:
         - profile_id: UUID - El ID del perfil a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.
     Retorna:
         - No retorna contenido (204 No Content) si la eliminación es exitosa.
         - Lanza HTTPException con status 403 si el usuario no tiene acceso.
@@ -225,7 +221,6 @@ async def get_profile(
     Atributos:
         - profile_id: UUID - El ID del perfil a obtener.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información del perfil y sus reglas.
@@ -280,7 +275,6 @@ async def add_rule(
         - profile_id: UUID - El ID del perfil al que se agregará la regla.
         - payload: RuleCreateRequest - El cuerpo de la solicitud con los datos de la regla a crear.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la regla creada (id, rule_template).
@@ -323,7 +317,6 @@ async def update_rule(
         - rule_id: UUID - El ID de la regla a actualizar.
         - payload: RuleUpdateRequest - El cuerpo de la solicitud con los datos de la regla a actualizar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la regla actualizada (id, is_active).
@@ -361,7 +354,6 @@ async def delete_rule(
     Atributos:
         - rule_id: UUID - El ID de la regla a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias
 
     Retorna:
         - No retorna contenido (204 No Content) si la eliminación es exitosa.

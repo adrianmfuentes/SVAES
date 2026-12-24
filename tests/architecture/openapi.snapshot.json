@@ -1735,7 +1735,7 @@
     },
     "/api/v1/admin/rules/reload": {
       "post": {
-        "description": "Recarga en caliente las reglas personalizadas (solo U3).\n\nEste endpoint permite a los administradores recargar las reglas personalizadas\nsin necesidad de reiniciar el sistema, tal como exige el requisito MV6.2.1.\n\nAtributos:\n    - current_user: Usuario autenticado con rol U3.\n    - service: Servicio de reglas inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con el resultado de la recarga.\n    - 403 Forbidden si el usuario no es U3.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Recarga en caliente las reglas personalizadas (solo U3).\n\nEste endpoint permite a los administradores recargar las reglas personalizadas\nsin necesidad de reiniciar el sistema, tal como exige el requisito MV6.2.1.\n\nAtributos:\n    - current_user: Usuario autenticado con rol U3.\n\nRetorna:\n    - 200 OK con el resultado de la recarga.\n    - 403 Forbidden si el usuario no es U3.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "reload_custom_rules_api_v1_admin_rules_reload_post",
         "responses": {
           "200": {
@@ -1762,7 +1762,7 @@
     },
     "/api/v1/admin/users": {
       "get": {
-        "description": "Lista todos los usuarios del sistema con filtros (solo U3).\n\nAtributos:\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - is_active: bool - Filtrar por estado de activación.\n    - role: UserRole - Filtrar por rol global.\n    - current_user: Usuario autenticado con rol U3.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Lista de usuarios con su información.\n    - 403 Forbidden si el usuario no es U3.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Lista todos los usuarios del sistema con filtros (solo U3).\n\nAtributos:\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - is_active: bool - Filtrar por estado de activación.\n    - role: UserRole - Filtrar por rol global.\n    - current_user: Usuario autenticado con rol U3.\n\nRetorna:\n    - Lista de usuarios con su información.\n    - 403 Forbidden si el usuario no es U3.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "admin_list_users_api_v1_admin_users_get",
         "parameters": [
           {
@@ -1849,7 +1849,7 @@
         ]
       },
       "post": {
-        "description": "Crea un nuevo usuario en el sistema (solo U3).\n\nAtributos:\n    - payload: Datos del usuario a crear.\n    - current_user: Usuario autenticado con rol U3.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - 201 Created con la información del usuario creado.\n    - 403 Forbidden si el usuario no es U3.\n    - 409 Conflict si el email ya existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Crea un nuevo usuario en el sistema (solo U3).\n\nAtributos:\n    - payload: Datos del usuario a crear.\n    - current_user: Usuario autenticado con rol U3.\n\nRetorna:\n    - 201 Created con la información del usuario creado.\n    - 403 Forbidden si el usuario no es U3.\n    - 409 Conflict si el email ya existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "admin_create_user_api_v1_admin_users_post",
         "requestBody": {
           "content": {
@@ -1894,7 +1894,7 @@
     },
     "/api/v1/admin/users/{user_id}/activate": {
       "patch": {
-        "description": "Activa una cuenta de usuario (solo U3).\n\nAtributos:\n    - user_id: UUID - El ID del usuario a activar.\n    - current_user: Usuario autenticado con rol U3.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con el usuario activado.\n    - 403 Forbidden si el usuario no es U3.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Activa una cuenta de usuario (solo U3).\n\nAtributos:\n    - user_id: UUID - El ID del usuario a activar.\n    - current_user: Usuario autenticado con rol U3.\n\nRetorna:\n    - 200 OK con el usuario activado.\n    - 403 Forbidden si el usuario no es U3.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "admin_activate_user_api_v1_admin_users__user_id__activate_patch",
         "parameters": [
           {
@@ -1941,7 +1941,7 @@
     },
     "/api/v1/admin/users/{user_id}/deactivate": {
       "patch": {
-        "description": "Desactiva una cuenta de usuario (solo U3).\n\nAtributos:\n    - user_id: UUID - El ID del usuario a desactivar.\n    - current_user: Usuario autenticado con rol U3.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con el usuario desactivado.\n    - 403 Forbidden si el usuario no es U3 o intenta desactivarse a sí mismo.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Desactiva una cuenta de usuario (solo U3).\n\nAtributos:\n    - user_id: UUID - El ID del usuario a desactivar.\n    - current_user: Usuario autenticado con rol U3.\n\nRetorna:\n    - 200 OK con el usuario desactivado.\n    - 403 Forbidden si el usuario no es U3 o intenta desactivarse a sí mismo.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "admin_deactivate_user_api_v1_admin_users__user_id__deactivate_patch",
         "parameters": [
           {
@@ -1988,7 +1988,7 @@
     },
     "/api/v1/admin/users/{user_id}/role": {
       "patch": {
-        "description": "Actualiza el rol global de un usuario (solo U3).\n\nAtributos:\n    - user_id: UUID - El ID del usuario cuyo rol se actualizará.\n    - payload: Nuevo rol global para el usuario.\n    - current_user: Usuario autenticado con rol U3.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con el usuario actualizado.\n    - 403 Forbidden si el usuario no es U3 o intenta cambiar su propio rol.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Actualiza el rol global de un usuario (solo U3).\n\nAtributos:\n    - user_id: UUID - El ID del usuario cuyo rol se actualizará.\n    - payload: Nuevo rol global para el usuario.\n    - current_user: Usuario autenticado con rol U3.\n\nRetorna:\n    - 200 OK con el usuario actualizado.\n    - 403 Forbidden si el usuario no es U3 o intenta cambiar su propio rol.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "admin_update_global_role_api_v1_admin_users__user_id__role_patch",
         "parameters": [
           {
@@ -2762,7 +2762,7 @@
     },
     "/api/v1/notifications/channels": {
       "get": {
-        "description": "Lista los canales de notificación disponibles y su configuración.\n\nAtributos:\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - Lista de canales de notificación configurados para la organización.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Lista los canales de notificación disponibles y su configuración.\n\nAtributos:\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Lista de canales de notificación configurados para la organización.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "list_notification_channels_api_v1_notifications_channels_get",
         "responses": {
           "200": {
@@ -2785,7 +2785,7 @@
         ]
       },
       "post": {
-        "description": "Configura un nuevo canal de notificación para la organización.\n\nAtributos:\n    - payload: Configuración del canal (tipo, habilitado, datos específicos).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - 201 Created con el ID del canal configurado.\n    - 403 Forbidden si el usuario no tiene permisos.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Configura un nuevo canal de notificación para la organización.\n\nAtributos:\n    - payload: Configuración del canal (tipo, habilitado, datos específicos).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 201 Created con el ID del canal configurado.\n    - 403 Forbidden si el usuario no tiene permisos.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "configure_notification_channel_api_v1_notifications_channels_post",
         "requestBody": {
           "content": {
@@ -2830,7 +2830,7 @@
     },
     "/api/v1/notifications/channels/{channel_id}": {
       "delete": {
-        "description": "Elimina un canal de notificación.\n\nAtributos:\n    - channel_id: UUID - El ID del canal a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - 204 No Content si el canal fue eliminado correctamente.\n    - 404 Not Found si el canal no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Elimina un canal de notificación.\n\nAtributos:\n    - channel_id: UUID - El ID del canal a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 204 No Content si el canal fue eliminado correctamente.\n    - 404 Not Found si el canal no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "delete_notification_channel_api_v1_notifications_channels__channel_id__delete",
         "parameters": [
           {
@@ -2870,7 +2870,7 @@
         ]
       },
       "patch": {
-        "description": "Actualiza la configuración de un canal de notificación.\n\nAtributos:\n    - channel_id: UUID - El ID del canal a actualizar.\n    - payload: Nueva configuración del canal.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con el canal actualizado.\n    - 404 Not Found si el canal no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Actualiza la configuración de un canal de notificación.\n\nAtributos:\n    - channel_id: UUID - El ID del canal a actualizar.\n    - payload: Nueva configuración del canal.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con el canal actualizado.\n    - 404 Not Found si el canal no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "update_notification_channel_api_v1_notifications_channels__channel_id__patch",
         "parameters": [
           {
@@ -2974,7 +2974,7 @@
     },
     "/api/v1/notifications/preferences": {
       "get": {
-        "description": "Obtiene las preferencias de notificación del usuario actual.\n\nAtributos:\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - Preferencias de notificación del usuario.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Obtiene las preferencias de notificación del usuario actual.\n\nAtributos:\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Preferencias de notificación del usuario.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "get_notification_preferences_api_v1_notifications_preferences_get",
         "responses": {
           "200": {
@@ -2997,7 +2997,7 @@
         ]
       },
       "patch": {
-        "description": "Actualiza las preferencias de notificación del usuario actual.\n\nAtributos:\n    - payload: Nuevas preferencias de notificación.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con las preferencias actualizadas.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Actualiza las preferencias de notificación del usuario actual.\n\nAtributos:\n    - payload: Nuevas preferencias de notificación.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con las preferencias actualizadas.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "update_notification_preferences_api_v1_notifications_preferences_patch",
         "requestBody": {
           "content": {
@@ -3042,7 +3042,7 @@
     },
     "/api/v1/notifications/subscriptions": {
       "post": {
-        "description": "Suscribe al usuario a un tipo de evento de notificación.\n\nAtributos:\n    - payload: Tipo de evento y habilitación.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - 201 Created con la suscripción creada.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Suscribe al usuario a un tipo de evento de notificación.\n\nAtributos:\n    - payload: Tipo de evento y habilitación.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 201 Created con la suscripción creada.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "subscribe_to_event_api_v1_notifications_subscriptions_post",
         "requestBody": {
           "content": {
@@ -3087,7 +3087,7 @@
     },
     "/api/v1/notifications/subscriptions/{event_type}": {
       "delete": {
-        "description": "Cancela la suscripción del usuario a un tipo de evento.\n\nAtributos:\n    - event_type: str - El tipo de evento al que desea desuscribirse.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de notificaciones inyectado mediante dependencias.\n\nRetorna:\n    - 204 No Content si la suscripción fue cancelada.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Cancela la suscripción del usuario a un tipo de evento.\n\nAtributos:\n    - event_type: str - El tipo de evento al que desea desuscribirse.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 204 No Content si la suscripción fue cancelada.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "unsubscribe_from_event_api_v1_notifications_subscriptions__event_type__delete",
         "parameters": [
           {
@@ -3128,7 +3128,7 @@
     },
     "/api/v1/organizations": {
       "get": {
-        "description": "Endpoint para listar las organizaciones. Solo los usuarios con rol ADMIN pueden acceder a esta información.\n\nAtributos:\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Una lista de diccionarios con la información de cada organización.\n    - Lanza HTTPException con status 403 si el usuario no tiene rol ADMIN.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para listar las organizaciones. Solo los usuarios con rol ADMIN pueden acceder a esta información.\n\nAtributos:\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Una lista de diccionarios con la información de cada organización.\n    - Lanza HTTPException con status 403 si el usuario no tiene rol ADMIN.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "list_organizations_api_v1_organizations_get",
         "parameters": [
           {
@@ -3178,7 +3178,7 @@
         ]
       },
       "post": {
-        "description": "Endpoint para crear una nueva organización. Usuarios OPERATOR y MANAGER pueden crear organizaciones.\n    Los usuarios ADMIN deben usar las rutas de administración.\n\nAtributos:\n    - payload: OrganizationCreateRequest - El cuerpo de la solicitud con los datos de la organización a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información de la organización creada (id, name, slug).\n    - Lanza HTTPException con status 409 si hay un error de validación (e.g., slug ya existe).\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para crear una nueva organización. Usuarios OPERATOR y MANAGER pueden crear organizaciones.\n    Los usuarios ADMIN deben usar las rutas de administración.\n\nAtributos:\n    - payload: OrganizationCreateRequest - El cuerpo de la solicitud con los datos de la organización a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información de la organización creada (id, name, slug).\n    - Lanza HTTPException con status 409 si hay un error de validación (e.g., slug ya existe).\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "create_organization_api_v1_organizations_post",
         "requestBody": {
           "content": {
@@ -3218,7 +3218,7 @@
     },
     "/api/v1/organizations/{org_id}": {
       "get": {
-        "description": "Endpoint para obtener los detalles de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información de la organización (id, name, slug, owner_id, etc.).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para obtener los detalles de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información de la organización (id, name, slug, owner_id, etc.).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "get_organization_api_v1_organizations__org_id__get",
         "parameters": [
           {
@@ -3260,7 +3260,7 @@
     },
     "/api/v1/organizations/{org_id}/connectors": {
       "get": {
-        "description": "Endpoint para listar los conectores de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - active_only: bool - Si se deben mostrar solo los conectores activos.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.\n\nRetorna:\n    - Una lista de diccionarios con la información de cada conector.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para listar los conectores de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - active_only: bool - Si se deben mostrar solo los conectores activos.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Una lista de diccionarios con la información de cada conector.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "list_connectors_api_v1_organizations__org_id__connectors_get",
         "parameters": [
           {
@@ -3315,7 +3315,7 @@
         ]
       },
       "post": {
-        "description": "Endpoint para registrar un nuevo conector en una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ConnectorCreateRequest - El cuerpo de la solicitud, que incluye el tipo, nombre y configuración del conector.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del conector registrado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 422 si los datos de entrada son inválidos.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
+        "description": "Endpoint para registrar un nuevo conector en una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ConnectorCreateRequest - El cuerpo de la solicitud, que incluye el tipo, nombre y configuración del conector.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del conector registrado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 422 si los datos de entrada son inválidos.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
         "operationId": "register_connector_api_v1_organizations__org_id__connectors_post",
         "parameters": [
           {
@@ -3372,7 +3372,7 @@
     },
     "/api/v1/organizations/{org_id}/connectors/{connector_id}": {
       "delete": {
-        "description": "Endpoint para eliminar un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.\n\nRetorna:\n    - No retorna contenido (204) si la eliminación es exitosa.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
+        "description": "Endpoint para eliminar un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - No retorna contenido (204) si la eliminación es exitosa.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
         "operationId": "delete_connector_api_v1_organizations__org_id__connectors__connector_id__delete",
         "parameters": [
           {
@@ -3429,7 +3429,7 @@
         ]
       },
       "patch": {
-        "description": "Endpoint para actualizar un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector a actualizar.\n    - payload: ConnectorUpdateRequest - El cuerpo de la solicitud, que incluye el nombre y configuración actualizados del conector.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del conector actualizado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 422 si los datos de entrada son inválidos.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
+        "description": "Endpoint para actualizar un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector a actualizar.\n    - payload: ConnectorUpdateRequest - El cuerpo de la solicitud, que incluye el nombre y configuración actualizados del conector.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del conector actualizado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 422 si los datos de entrada son inválidos.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
         "operationId": "update_connector_api_v1_organizations__org_id__connectors__connector_id__patch",
         "parameters": [
           {
@@ -3577,7 +3577,7 @@
     },
     "/api/v1/organizations/{org_id}/connectors/{connector_id}/test": {
       "post": {
-        "description": "Endpoint para probar la conexión de un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector a probar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con el resultado de la prueba y un mensaje informativo.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 409 si la conexión falla.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
+        "description": "Endpoint para probar la conexión de un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector a probar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el resultado de la prueba y un mensaje informativo.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 409 si la conexión falla.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
         "operationId": "test_connector_api_v1_organizations__org_id__connectors__connector_id__test_post",
         "parameters": [
           {
@@ -3641,7 +3641,7 @@
     },
     "/api/v1/organizations/{org_id}/connectors/{connector_id}/toggle": {
       "post": {
-        "description": "Endpoint para cambiar el estado de un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector cuyo estado se quiere cambiar.\n    - payload: ConnectorToggleRequest - El nuevo estado (ACTIVO o INACTIVO).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: El servicio de conectores.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del conector actualizado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 422 si los datos de entrada son inválidos.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
+        "description": "Endpoint para cambiar el estado de un conector existente.\n\nAtributos:\n    - connector_id: UUID - El ID del conector cuyo estado se quiere cambiar.\n    - payload: ConnectorToggleRequest - El nuevo estado (ACTIVO o INACTIVO).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del conector actualizado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 422 si los datos de entrada son inválidos.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
         "operationId": "toggle_connector_status_api_v1_organizations__org_id__connectors__connector_id__toggle_post",
         "parameters": [
           {
@@ -3715,7 +3715,7 @@
     },
     "/api/v1/organizations/{org_id}/connectors/{connector_id}/webhook": {
       "post": {
-        "description": "Habilita/deshabilita la verificación automática vía webhook entrante\npara un conector de tipo REPO_CODIGO (GitHub/GitLab/Bitbucket/Gitea).\n\nAtributos:\n    - connector_id: UUID - El ID del conector a configurar.\n    - payload: ConnectorWebhookConfigRequest - enabled + regenerate_secret opcional.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IConnectorService, inyectado mediante dependencias.\n\nRetorna:\n    - webhook_path: ruta relativa a la que el proveedor externo debe apuntar\n      (el origen ya lo sirve el mismo nginx que la SPA).\n    - webhook_secret: solo se devuelve la vez que se genera (primera activación\n      o regenerate_secret=True); no se puede recuperar después, solo regenerar.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 422 si el conector no es de tipo REPO_CODIGO.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
+        "description": "Habilita/deshabilita la verificación automática vía webhook entrante\npara un conector de tipo REPO_CODIGO (GitHub/GitLab/Bitbucket/Gitea).\n\nAtributos:\n    - connector_id: UUID - El ID del conector a configurar.\n    - payload: ConnectorWebhookConfigRequest - enabled + regenerate_secret opcional.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - webhook_path: ruta relativa a la que el proveedor externo debe apuntar\n      (el origen ya lo sirve el mismo nginx que la SPA).\n    - webhook_secret: solo se devuelve la vez que se genera (primera activación\n      o regenerate_secret=True); no se puede recuperar después, solo regenerar.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el conector no es encontrado.\n    - Lanza HTTPException con status 422 si el conector no es de tipo REPO_CODIGO.\n    - Lanza HTTPException con status 500 para cualquier otro error inesperado.",
         "operationId": "configure_connector_webhook_api_v1_organizations__org_id__connectors__connector_id__webhook_post",
         "parameters": [
           {
@@ -3789,7 +3789,7 @@
     },
     "/api/v1/organizations/{org_id}/profiles": {
       "get": {
-        "description": "Endpoint para listar los perfiles de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias\n\nRetorna:\n    - Una lista de diccionarios con la información de cada perfil, incluyendo el conteo de reglas asociadas.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para listar los perfiles de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Una lista de diccionarios con la información de cada perfil, incluyendo el conteo de reglas asociadas.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "list_profiles_api_v1_organizations__org_id__profiles_get",
         "parameters": [
           {
@@ -3854,7 +3854,7 @@
         ]
       },
       "post": {
-        "description": "Endpoint para crear un nuevo perfil dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ProfileCreateRequest - El cuerpo de la solicitud con los datos del perfil a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información del perfil creado (id, name, is_default).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para crear un nuevo perfil dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ProfileCreateRequest - El cuerpo de la solicitud con los datos del perfil a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información del perfil creado (id, name, is_default).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "create_profile_api_v1_organizations__org_id__profiles_post",
         "parameters": [
           {
@@ -3975,7 +3975,7 @@
         ]
       },
       "post": {
-        "description": "Endpoint para crear un nuevo proyecto dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ProjectCreateRequest - El cuerpo de la solicitud con los datos del proyecto a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información del proyecto creado (id, name).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para crear un nuevo proyecto dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: ProjectCreateRequest - El cuerpo de la solicitud con los datos del proyecto a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información del proyecto creado (id, name).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "create_project_api_v1_organizations__org_id__projects_post",
         "parameters": [
           {
@@ -4088,7 +4088,7 @@
     },
     "/api/v1/organizations/{org_id}/projects/{project_id}/archive": {
       "post": {
-        "description": "Endpoint para archivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con el ID y nombre del proyecto archivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para archivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre del proyecto archivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "archive_project_api_v1_organizations__org_id__projects__project_id__archive_post",
         "parameters": [
           {
@@ -4152,7 +4152,7 @@
     },
     "/api/v1/organizations/{org_id}/projects/{project_id}/unarchive": {
       "post": {
-        "description": "Endpoint para desarchivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a desarchivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del proyecto desarchivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para desarchivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a desarchivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del proyecto desarchivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "unarchive_project_api_v1_organizations__org_id__projects__project_id__unarchive_post",
         "parameters": [
           {
@@ -4216,7 +4216,7 @@
     },
     "/api/v1/organizations/{org_id}/restore": {
       "post": {
-        "description": "Endpoint para restaurar (desarchivar) una organización marcada como inactiva.\n\nAtributos:\n    - org_id: UUID - El ID de la organización a restaurar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con el ID y nombre de la organización restaurada.\n    - Lanza HTTPException con status 403 si el usuario no tiene rol U3.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para restaurar (desarchivar) una organización marcada como inactiva.\n\nAtributos:\n    - org_id: UUID - El ID de la organización a restaurar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre de la organización restaurada.\n    - Lanza HTTPException con status 403 si el usuario no tiene rol U3.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "restore_organization_api_v1_organizations__org_id__restore_post",
         "parameters": [
           {
@@ -4263,7 +4263,7 @@
     },
     "/api/v1/organizations/{org_id}/roles": {
       "get": {
-        "description": "Lista los roles personalizados de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de roles personalizado inyectado.\n\nRetorna:\n    - Lista de roles personalizados con sus permisos.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Lista los roles personalizados de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Lista de roles personalizados con sus permisos.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "list_custom_roles_api_v1_organizations__org_id__roles_get",
         "parameters": [
           {
@@ -4308,7 +4308,7 @@
         ]
       },
       "post": {
-        "description": "Crea un rol personalizado dentro de una organización.\n\nLos roles personalizados permiten definir combinaciones específicas de permisos\nque pueden asignarse a usuarios dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: Datos del rol a crear (nombre y lista de permisos).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de roles personalizado inyectado.\n\nRetorna:\n    - El rol personalizado creado con sus permisos.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 409 Conflict si ya existe un rol con ese nombre.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Crea un rol personalizado dentro de una organización.\n\nLos roles personalizados permiten definir combinaciones específicas de permisos\nque pueden asignarse a usuarios dentro de una organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: Datos del rol a crear (nombre y lista de permisos).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - El rol personalizado creado con sus permisos.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 409 Conflict si ya existe un rol con ese nombre.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "create_custom_role_api_v1_organizations__org_id__roles_post",
         "parameters": [
           {
@@ -4365,7 +4365,7 @@
     },
     "/api/v1/organizations/{org_id}/transfer-ownership": {
       "post": {
-        "description": "Endpoint para transferir la propiedad de una organización a otro usuario.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: TransferOwnershipRequest - El cuerpo de la solicitud con el ID del nuevo propietario.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información de la organización actualizada.\n    - Lanza HTTPException con status 403 si el usuario no es el propietario actual.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para transferir la propiedad de una organización a otro usuario.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: TransferOwnershipRequest - El cuerpo de la solicitud con el ID del nuevo propietario.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información de la organización actualizada.\n    - Lanza HTTPException con status 403 si el usuario no es el propietario actual.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "transfer_ownership_api_v1_organizations__org_id__transfer_ownership_post",
         "parameters": [
           {
@@ -4422,7 +4422,7 @@
     },
     "/api/v1/organizations/{org_id}/users": {
       "get": {
-        "description": "Lista los usuarios de una organización.\n\nSolo accesible por usuarios con rol MANAGER o superior que pertenezcan a la organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Lista de usuarios con su id, email, display_name y role.\n    - 403 Forbidden si el usuario no tiene acceso a la organización.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Lista los usuarios de una organización.\n\nSolo accesible por usuarios con rol MANAGER o superior que pertenezcan a la organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Lista de usuarios con su id, email, display_name y role.\n    - 403 Forbidden si el usuario no tiene acceso a la organización.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "list_organization_users_api_v1_organizations__org_id__users_get",
         "parameters": [
           {
@@ -4489,7 +4489,7 @@
     },
     "/api/v1/organizations/{org_id}/users/invite": {
       "post": {
-        "description": "Invita a un usuario a unirse a una organización.\n\nSolo accesible por usuarios con rol MANAGER o superior. El usuario recibe\nun email con un enlace para completar su registro.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: Datos del usuario a invitar (email y rol).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Mensaje de éxito con el email del usuario invitado.\n    - 403 Forbidden si el usuario no tiene permisos.\n    - 409 Conflict si el email ya está registrado.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Invita a un usuario a unirse a una organización.\n\nSolo accesible por usuarios con rol MANAGER o superior. El usuario recibe\nun email con un enlace para completar su registro.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - payload: Datos del usuario a invitar (email y rol).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Mensaje de éxito con el email del usuario invitado.\n    - 403 Forbidden si el usuario no tiene permisos.\n    - 409 Conflict si el email ya está registrado.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "invite_user_api_v1_organizations__org_id__users_invite_post",
         "parameters": [
           {
@@ -4546,7 +4546,7 @@
     },
     "/api/v1/organizations/{org_id}/users/{user_id}": {
       "delete": {
-        "description": "Elimina a un usuario de una organización.\n\nEl usuario podrá seguir usando el sistema pero perderá acceso a la organización.\nNo es posible eliminar al Owner de la organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - user_id: UUID - El ID del usuario a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - 204 No Content si el usuario fue eliminado correctamente.\n    - 403 Forbidden si el usuario no tiene permisos o es el Owner.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Elimina a un usuario de una organización.\n\nEl usuario podrá seguir usando el sistema pero perderá acceso a la organización.\nNo es posible eliminar al Owner de la organización.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - user_id: UUID - El ID del usuario a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 204 No Content si el usuario fue eliminado correctamente.\n    - 403 Forbidden si el usuario no tiene permisos o es el Owner.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "remove_user_from_org_api_v1_organizations__org_id__users__user_id__delete",
         "parameters": [
           {
@@ -4598,7 +4598,7 @@
     },
     "/api/v1/organizations/{org_id}/users/{user_id}/role": {
       "patch": {
-        "description": "Actualiza el rol de un usuario dentro de una organización.\n\nSolo accesible por usuarios con rol MANAGER o superior.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - user_id: UUID - El ID del usuario cuyo rol se actualizará.\n    - payload: Nuevo rol para el usuario.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Usuario actualizado con su nuevo rol.\n    - 403 Forbidden si el usuario no tiene permisos o intenta cambiar el rol del Owner.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Actualiza el rol de un usuario dentro de una organización.\n\nSolo accesible por usuarios con rol MANAGER o superior.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - user_id: UUID - El ID del usuario cuyo rol se actualizará.\n    - payload: Nuevo rol para el usuario.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Usuario actualizado con su nuevo rol.\n    - 403 Forbidden si el usuario no tiene permisos o intenta cambiar el rol del Owner.\n    - 404 Not Found si el usuario no existe.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "update_user_role_api_v1_organizations__org_id__users__user_id__role_patch",
         "parameters": [
           {
@@ -4665,7 +4665,7 @@
     },
     "/api/v1/profiles/{profile_id}": {
       "delete": {
-        "description": "Endpoint para eliminar un perfil existente.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.\nRetorna:\n    - No retorna contenido (204 No Content) si la eliminación es exitosa.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para eliminar un perfil existente.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\nRetorna:\n    - No retorna contenido (204 No Content) si la eliminación es exitosa.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "delete_profile_api_v1_profiles__profile_id__delete",
         "parameters": [
           {
@@ -4705,7 +4705,7 @@
         ]
       },
       "get": {
-        "description": "Endpoint para obtener un perfil con sus reglas.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil a obtener.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información del perfil y sus reglas.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para obtener un perfil con sus reglas.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil a obtener.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información del perfil y sus reglas.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "get_profile_api_v1_profiles__profile_id__get",
         "parameters": [
           {
@@ -4750,7 +4750,7 @@
         ]
       },
       "patch": {
-        "description": "Endpoint para actualizar un perfil existente.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil a actualizar.\n    - payload: ProfileUpdateRequest - El cuerpo de la solicitud con los datos del perfil a actualizar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información del perfil actualizado (id, name, is_default).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para actualizar un perfil existente.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil a actualizar.\n    - payload: ProfileUpdateRequest - El cuerpo de la solicitud con los datos del perfil a actualizar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información del perfil actualizado (id, name, is_default).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "update_profile_api_v1_profiles__profile_id__patch",
         "parameters": [
           {
@@ -4807,7 +4807,7 @@
     },
     "/api/v1/profiles/{profile_id}/rules": {
       "post": {
-        "description": "Endpoint para agregar una nueva regla a un perfil existente.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil al que se agregará la regla.\n    - payload: RuleCreateRequest - El cuerpo de la solicitud con los datos de la regla a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información de la regla creada (id, rule_template).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para agregar una nueva regla a un perfil existente.\n\nAtributos:\n    - profile_id: UUID - El ID del perfil al que se agregará la regla.\n    - payload: RuleCreateRequest - El cuerpo de la solicitud con los datos de la regla a crear.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información de la regla creada (id, rule_template).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si el perfil no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "add_rule_api_v1_profiles__profile_id__rules_post",
         "parameters": [
           {
@@ -4984,7 +4984,7 @@
         ]
       },
       "patch": {
-        "description": "Endpoint para actualizar los datos editables de un proyecto (nombre, descripción y perfil de verificación).\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a actualizar.\n    - payload: ProjectUpdateRequest - Campos a actualizar (todos opcionales).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - project_access: Acceso validado al proyecto.\n    - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con los datos actualizados del proyecto.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación (e.g., perfil inexistente).\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para actualizar los datos editables de un proyecto (nombre, descripción y perfil de verificación).\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a actualizar.\n    - payload: ProjectUpdateRequest - Campos a actualizar (todos opcionales).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - project_access: Acceso validado al proyecto.\n\nRetorna:\n    - Un diccionario con los datos actualizados del proyecto.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 409 si hay un error de validación (e.g., perfil inexistente).\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "update_project_api_v1_projects__project_id__patch",
         "parameters": [
           {
@@ -5058,7 +5058,7 @@
     },
     "/api/v1/projects/{project_id}/releases": {
       "get": {
-        "description": "Lista todas las releases asociadas al proyecto especificado.\n\nAtributos:\n    - project_id: ID del proyecto del que se quieren listar las releases.\n    - project_access: Acceso validado al proyecto con datos del usuario autenticado.\n    - service: Instancia del servicio de releases (inyección de dependencias).\n\nRetorna:\n    - 200 OK con la lista de releases si se encuentran exitosamente\n    - 403 Forbidden si el usuario no tiene acceso al proyecto\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Lista todas las releases asociadas al proyecto especificado.\n\nAtributos:\n    - project_id: ID del proyecto del que se quieren listar las releases.\n    - project_access: Acceso validado al proyecto con datos del usuario autenticado.\n\nRetorna:\n    - 200 OK con la lista de releases si se encuentran exitosamente\n    - 403 Forbidden si el usuario no tiene acceso al proyecto\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "list_releases_api_v1_projects__project_id__releases_get",
         "parameters": [
           {
@@ -5120,7 +5120,7 @@
         ]
       },
       "post": {
-        "description": "Crea una nueva release dentro del proyecto especificado.\n\nAtributos:\n    - project_id: ID del proyecto al que pertenece la release.\n    - payload: Datos de la release a crear (nombre, versión, descripción).\n    - project_access: Acceso validado al proyecto con datos del usuario autenticado.\n    - service: Instancia del servicio de releases (inyección de dependencias).\n\nRetorna:\n    - 201 Created con el ID y estado inicial de la release si se crea exitosamente\n    - 403 Forbidden si el usuario no tiene permisos en el proyecto\n    - 422 Unprocessable Entity si los datos de entrada no son válidos\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Crea una nueva release dentro del proyecto especificado.\n\nAtributos:\n    - project_id: ID del proyecto al que pertenece la release.\n    - payload: Datos de la release a crear (nombre, versión, descripción).\n    - project_access: Acceso validado al proyecto con datos del usuario autenticado.\n\nRetorna:\n    - 201 Created con el ID y estado inicial de la release si se crea exitosamente\n    - 403 Forbidden si el usuario no tiene permisos en el proyecto\n    - 422 Unprocessable Entity si los datos de entrada no son válidos\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "create_release_api_v1_projects__project_id__releases_post",
         "parameters": [
           {
@@ -5194,7 +5194,7 @@
     },
     "/api/v1/projects/{project_id}/results/export": {
       "get": {
-        "description": "Exporta el historial de verificaciones de un proyecto a formato CSV.\n\nAtributos:\n    - project_id: ID del proyecto cuyas verificaciones se exportarán.\n    - format: Formato de exportación (solo CSV soportado actualmente).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n    - export_service: Instancia del servicio de exportación (inyección de dependencias).\n\nRetorna:\n    - 200 OK con el archivo CSV si se exporta exitosamente\n    - 400 Bad Request si el formato no es soportado\n    - 403 Forbidden si el usuario no tiene acceso al proyecto\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Exporta el historial de verificaciones de un proyecto a formato CSV.\n\nAtributos:\n    - project_id: ID del proyecto cuyas verificaciones se exportarán.\n    - format: Formato de exportación (solo CSV soportado actualmente).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con el archivo CSV si se exporta exitosamente\n    - 400 Bad Request si el formato no es soportado\n    - 403 Forbidden si el usuario no tiene acceso al proyecto\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "export_project_results_csv_api_v1_projects__project_id__results_export_get",
         "parameters": [
           {
@@ -5295,7 +5295,7 @@
     },
     "/api/v1/releases/{id}": {
       "delete": {
-        "description": "Elimina una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de releases (inyección de dependencias).\n\nRetorna:\n    - 204 No Content si se elimina exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Elimina una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 204 No Content si se elimina exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "delete_release_api_v1_releases__id__delete",
         "parameters": [
           {
@@ -5335,7 +5335,7 @@
         ]
       },
       "get": {
-        "description": "Obtiene los detalles de una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a obtener.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de releases (inyección de dependencias).\n\nRetorna:\n    - 200 OK con los detalles de la release si se encuentra exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Obtiene los detalles de una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a obtener.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con los detalles de la release si se encuentra exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "get_release_api_v1_releases__id__get",
         "parameters": [
           {
@@ -5436,7 +5436,7 @@
     },
     "/api/v1/releases/{id}/archive": {
       "post": {
-        "description": "Archiva una release específica por su ID, cambiando su estado a 'ARCHIVADA'.\n\nAtributos:\n    - id: ID de la release a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de releases (inyección de dependencias).\n\nRetorna:\n    - 200 OK con un mensaje de éxito si se archiva exitosamente\n    - 403 Forbidden si el usuario no tiene permiso para archivar\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Archiva una release específica por su ID, cambiando su estado a 'ARCHIVADA'.\n\nAtributos:\n    - id: ID de la release a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con un mensaje de éxito si se archiva exitosamente\n    - 403 Forbidden si el usuario no tiene permiso para archivar\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "archive_release_api_v1_releases__id__archive_post",
         "parameters": [
           {
@@ -5483,7 +5483,7 @@
     },
     "/api/v1/releases/{id}/artifacts": {
       "get": {
-        "description": "Lista todos los artefactos asociados a una release específica por su ID.\n\nAtributos:\n    - id: ID de la release de la que se quieren listar los artefactos.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de artefactos (inyección de dependencias).\n\nRetorna:\n    - 200 OK con la lista de artefactos si se encuentran exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Lista todos los artefactos asociados a una release específica por su ID.\n\nAtributos:\n    - id: ID de la release de la que se quieren listar los artefactos.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con la lista de artefactos si se encuentran exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "list_artifacts_api_v1_releases__id__artifacts_get",
         "parameters": [
           {
@@ -5528,7 +5528,7 @@
         ]
       },
       "post": {
-        "description": "Agrega un nuevo artefacto a una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a la que se quiere agregar el artefacto.\n    - payload: Datos del artefacto a agregar (tipo, conector, referencia externa\n        y descripción).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de artefactos (inyección de dependencias).\n\nRetorna:\n    - 201 Created con el ID del artefacto creado si se agrega exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 422 Unprocessable Entity si los datos de entrada no son válidos\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Agrega un nuevo artefacto a una release específica por su ID.\n\nAtributos:\n    - id: ID de la release a la que se quiere agregar el artefacto.\n    - payload: Datos del artefacto a agregar (tipo, conector, referencia externa\n        y descripción).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 201 Created con el ID del artefacto creado si se agrega exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release no se encuentra\n    - 422 Unprocessable Entity si los datos de entrada no son válidos\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "add_artifact_api_v1_releases__id__artifacts_post",
         "parameters": [
           {
@@ -5585,7 +5585,7 @@
     },
     "/api/v1/releases/{id}/artifacts/import": {
       "post": {
-        "description": "Importa múltiples artefactos a una release desde un fichero CSV.\n\nPermite la importación masiva de artefactos a partir de un archivo CSV\nproporcionado en la solicitud. La operación se ejecuta de forma asíncrona.\n\nAtributos:\n    - id: ID de la release a la que se importarán los artefactos.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de artefactos (inyección de dependencias).\n\nRetorna:\n    - 202 Accepted si la importación se inicia exitosamente.\n    - 403 Forbidden si el usuario no tiene acceso a la release.\n    - 404 Not Found si la release no se encuentra.\n    - 422 Unprocessable Entity si el fichero CSV no es válido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Importa múltiples artefactos a una release desde un fichero CSV.\n\nPermite la importación masiva de artefactos a partir de un archivo CSV\nproporcionado en la solicitud. La operación se ejecuta de forma asíncrona.\n\nAtributos:\n    - id: ID de la release a la que se importarán los artefactos.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 202 Accepted si la importación se inicia exitosamente.\n    - 403 Forbidden si el usuario no tiene acceso a la release.\n    - 404 Not Found si la release no se encuentra.\n    - 422 Unprocessable Entity si el fichero CSV no es válido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "import_artifacts_api_v1_releases__id__artifacts_import_post",
         "parameters": [
           {
@@ -5642,7 +5642,7 @@
     },
     "/api/v1/releases/{id}/artifacts/{artifact_id}": {
       "delete": {
-        "description": "Elimina un artefacto específico de una release por sus IDs.\n\nAtributos:\n    - id: ID de la release de la que se quiere eliminar el artefacto.\n    - artifact_id: ID del artefacto a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de artefactos (inyección de dependencias).\n\nRetorna:\n    - 204 No Content si se elimina exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release o el artefacto no se encuentran\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Elimina un artefacto específico de una release por sus IDs.\n\nAtributos:\n    - id: ID de la release de la que se quiere eliminar el artefacto.\n    - artifact_id: ID del artefacto a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 204 No Content si se elimina exitosamente\n    - 403 Forbidden si el usuario no tiene acceso a la release\n    - 404 Not Found si la release o el artefacto no se encuentran\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "remove_artifact_api_v1_releases__id__artifacts__artifact_id__delete",
         "parameters": [
           {
@@ -5694,7 +5694,7 @@
     },
     "/api/v1/releases/{id}/cancel": {
       "post": {
-        "description": "Cancela una verificación en curso y revierte la release a su estado anterior.\n\nAtributos:\n    - id: ID de la release cuya verificación se quiere cancelar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n\nRetorna:\n    - 200 OK si la verificación se cancela exitosamente\n    - 403 Forbidden si el usuario no tiene permiso\n    - 404 Not Found si la release no se encuentra\n    - 409 Conflict si la release no está en verificación",
+        "description": "Cancela una verificación en curso y revierte la release a su estado anterior.\n\nAtributos:\n    - id: ID de la release cuya verificación se quiere cancelar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK si la verificación se cancela exitosamente\n    - 403 Forbidden si el usuario no tiene permiso\n    - 404 Not Found si la release no se encuentra\n    - 409 Conflict si la release no está en verificación",
         "operationId": "cancel_verification_api_v1_releases__id__cancel_post",
         "parameters": [
           {
@@ -5741,7 +5741,7 @@
     },
     "/api/v1/releases/{id}/restore": {
       "post": {
-        "description": "Restaura una release archivada, cambiando su estado al anterior (BORRADOR).\n\nAtributos:\n    - id: ID de la release a restaurar.\n    - current_user: Usuario autenticado con rol U3 (reservado a administrador global).\n    - service: Instancia del servicio de releases (inyección de dependencias).\n\nRetorna:\n    - 200 OK con un mensaje de éxito si se restaura exitosamente\n    - 403 Forbidden si el usuario no tiene rol U3\n    - 404 Not Found si la release no se encuentra o no está archivada\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Restaura una release archivada, cambiando su estado al anterior (BORRADOR).\n\nAtributos:\n    - id: ID de la release a restaurar.\n    - current_user: Usuario autenticado con rol U3 (reservado a administrador global).\n\nRetorna:\n    - 200 OK con un mensaje de éxito si se restaura exitosamente\n    - 403 Forbidden si el usuario no tiene rol U3\n    - 404 Not Found si la release no se encuentra o no está archivada\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "restore_release_api_v1_releases__id__restore_post",
         "parameters": [
           {
@@ -5788,7 +5788,7 @@
     },
     "/api/v1/releases/{id}/results": {
       "get": {
-        "description": "Obtiene el historial paginado de verificaciones de esta release.\n\nAtributos:\n    - id: UUID - ID de la release de la que se quieren obtener las verificaciones.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n\nRetorna:\n    - 200 OK con la lista paginada de verificaciones si se encuentran\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier error inesperado",
+        "description": "Obtiene el historial paginado de verificaciones de esta release.\n\nAtributos:\n    - id: UUID - ID de la release de la que se quieren obtener las verificaciones.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con la lista paginada de verificaciones si se encuentran\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release no se encuentra\n    - 500 Internal Server Error para cualquier error inesperado",
         "operationId": "get_results_api_v1_releases__id__results_get",
         "parameters": [
           {
@@ -5835,7 +5835,7 @@
     },
     "/api/v1/releases/{id}/results/{rid}": {
       "get": {
-        "description": "Obtiene el informe detallado de una verificación individual.\n\nAtributos:\n    - id: UUID - ID de la release a la que pertenece la verificación.\n    - rid: UUID - ID de la verificación individual de la que se quieren obtener los detalles.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n\nRetorna:\n    - 200 OK con el informe detallado de la verificación si se encuentra exitosamente\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release o la verificación no se encuentran\n    - 500 Internal Server Error para cualquier error inesperado",
+        "description": "Obtiene el informe detallado de una verificación individual.\n\nAtributos:\n    - id: UUID - ID de la release a la que pertenece la verificación.\n    - rid: UUID - ID de la verificación individual de la que se quieren obtener los detalles.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con el informe detallado de la verificación si se encuentra exitosamente\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release o la verificación no se encuentran\n    - 500 Internal Server Error para cualquier error inesperado",
         "operationId": "get_result_detail_api_v1_releases__id__results__rid__get",
         "parameters": [
           {
@@ -5892,7 +5892,7 @@
     },
     "/api/v1/releases/{id}/results/{rid}/export": {
       "get": {
-        "description": "Exporta el resultado de una verificación a formato PDF.\n\nAtributos:\n    - id: ID de la release a la que pertenece la verificación.\n    - rid: ID de la verificación individual a exportar.\n    - format: Formato de exportación (solo PDF soportado actualmente).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n    - export_service: Instancia del servicio de exportación (inyección de dependencias).\n\nRetorna:\n    - 200 OK con el archivo PDF si se exporta exitosamente\n    - 400 Bad Request si el formato no es soportado\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release o la verificación no se encuentran\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Exporta el resultado de una verificación a formato PDF.\n\nAtributos:\n    - id: ID de la release a la que pertenece la verificación.\n    - rid: ID de la verificación individual a exportar.\n    - format: Formato de exportación (solo PDF soportado actualmente).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con el archivo PDF si se exporta exitosamente\n    - 400 Bad Request si el formato no es soportado\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release o la verificación no se encuentran\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "export_verification_result_pdf_api_v1_releases__id__results__rid__export_get",
         "parameters": [
           {
@@ -5974,7 +5974,7 @@
     },
     "/api/v1/releases/{id}/verifications/{verification_id}": {
       "get": {
-        "description": "Obtiene el informe detallado de una verificación individual.\n\nAtributos:\n    - id: ID de la release a la que pertenece la verificación.\n    - verification_id: ID de la verificación individual de la que se quieren obtener los detalles.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n\nRetorna:\n    - 200 OK con el informe detallado de la verificación si se encuentra exitosamente\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release o la verificación no se encuentran\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Obtiene el informe detallado de una verificación individual.\n\nAtributos:\n    - id: ID de la release a la que pertenece la verificación.\n    - verification_id: ID de la verificación individual de la que se quieren obtener los detalles.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con el informe detallado de la verificación si se encuentra exitosamente\n    - 403 Forbidden si el usuario no tiene acceso\n    - 404 Not Found si la release o la verificación no se encuentran\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "get_verification_detail_api_v1_releases__id__verifications__verification_id__get",
         "parameters": [
           {
@@ -6031,7 +6031,7 @@
     },
     "/api/v1/releases/{id}/verify": {
       "post": {
-        "description": "Lanza la verificación asíncrona.\n\nAtributos:\n    - id: ID de la release a verificar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Instancia del servicio de verificaciones (inyección de dependencias).\n\nRetorna:\n    - 202 Accepted con el ID de la tarea de verificación y el nuevo estado de\n        la release si se lanza exitosamente\n    - 403 Forbidden si el usuario no tiene permiso para verificar\n    - 404 Not Found si la release no se encuentra\n    - 409 Conflict si la release no se encuentra en un estado válido para iniciar la verificación\n    - 500 Internal Server Error para cualquier otro error inesperado",
+        "description": "Lanza la verificación asíncrona.\n\nAtributos:\n    - id: ID de la release a verificar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 202 Accepted con el ID de la tarea de verificación y el nuevo estado de\n        la release si se lanza exitosamente\n    - 403 Forbidden si el usuario no tiene permiso para verificar\n    - 404 Not Found si la release no se encuentra\n    - 409 Conflict si la release no se encuentra en un estado válido para iniciar la verificación\n    - 500 Internal Server Error para cualquier otro error inesperado",
         "operationId": "verify_release_api_v1_releases__id__verify_post",
         "parameters": [
           {
@@ -6078,7 +6078,7 @@
     },
     "/api/v1/roles/{role_id}": {
       "delete": {
-        "description": "Elimina un rol personalizado.\n\nLos usuarios que tengan este rol asignado conservarán sus permisos base\npero perderán los permisos específicos del rol eliminado.\n\nAtributos:\n    - role_id: UUID - El ID del rol a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de roles personalizado inyectado.\n\nRetorna:\n    - 204 No Content si el rol fue eliminado correctamente.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 404 Not Found si el rol no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Elimina un rol personalizado.\n\nLos usuarios que tengan este rol asignado conservarán sus permisos base\npero perderán los permisos específicos del rol eliminado.\n\nAtributos:\n    - role_id: UUID - El ID del rol a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 204 No Content si el rol fue eliminado correctamente.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 404 Not Found si el rol no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "delete_custom_role_api_v1_roles__role_id__delete",
         "parameters": [
           {
@@ -6118,7 +6118,7 @@
         ]
       },
       "patch": {
-        "description": "Actualiza un rol personalizado existente.\n\nAtributos:\n    - role_id: UUID - El ID del rol a actualizar.\n    - payload: Datos actualizados del rol.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de roles personalizado inyectado.\n\nRetorna:\n    - El rol personalizado actualizado.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 404 Not Found si el rol no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Actualiza un rol personalizado existente.\n\nAtributos:\n    - role_id: UUID - El ID del rol a actualizar.\n    - payload: Datos actualizados del rol.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - El rol personalizado actualizado.\n    - 403 Forbidden si el usuario no tiene acceso.\n    - 404 Not Found si el rol no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "update_custom_role_api_v1_roles__role_id__patch",
         "parameters": [
           {
@@ -6175,7 +6175,7 @@
     },
     "/api/v1/rules/{rule_id}": {
       "delete": {
-        "description": "Endpoint para eliminar una regla existente.\n\nAtributos:\n    - rule_id: UUID - El ID de la regla a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias\n\nRetorna:\n    - No retorna contenido (204 No Content) si la eliminación es exitosa.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si la regla no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para eliminar una regla existente.\n\nAtributos:\n    - rule_id: UUID - El ID de la regla a eliminar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - No retorna contenido (204 No Content) si la eliminación es exitosa.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si la regla no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "delete_rule_api_v1_rules__rule_id__delete",
         "parameters": [
           {
@@ -6215,7 +6215,7 @@
         ]
       },
       "patch": {
-        "description": "Endpoint para actualizar una regla existente.\n\nAtributos:\n    - rule_id: UUID - El ID de la regla a actualizar.\n    - payload: RuleUpdateRequest - El cuerpo de la solicitud con los datos de la regla a actualizar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: IProfileService - El servicio de perfiles, inyectado mediante dependencias.\n\nRetorna:\n    - Un diccionario con la información de la regla actualizada (id, is_active).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si la regla no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "description": "Endpoint para actualizar una regla existente.\n\nAtributos:\n    - rule_id: UUID - El ID de la regla a actualizar.\n    - payload: RuleUpdateRequest - El cuerpo de la solicitud con los datos de la regla a actualizar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con la información de la regla actualizada (id, is_active).\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso.\n    - Lanza HTTPException con status 404 si la regla no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
         "operationId": "update_rule_api_v1_rules__rule_id__patch",
         "parameters": [
           {
@@ -6319,7 +6319,7 @@
     },
     "/api/v1/templates": {
       "get": {
-        "description": "Lista las plantillas de release accesibles por el usuario.\n\nAtributos:\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - include_archived: bool - Incluir plantillas archivadas.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de plantillas inyectado mediante dependencias.\n\nRetorna:\n    - Lista de plantillas con su información.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Lista las plantillas de release accesibles por el usuario.\n\nAtributos:\n    - skip: int - Número de registros a omitir para paginación.\n    - limit: int - Número máximo de registros a retornar.\n    - include_archived: bool - Incluir plantillas archivadas.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Lista de plantillas con su información.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "list_templates_api_v1_templates_get",
         "parameters": [
           {
@@ -6384,7 +6384,7 @@
         ]
       },
       "post": {
-        "description": "Crea una nueva plantilla de release.\n\nAtributos:\n    - payload: Datos de la plantilla a crear (nombre, descripción, profile_id).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de plantillas inyectado mediante dependencias.\n\nRetorna:\n    - 201 Created con el ID de la plantilla creada.\n    - 403 Forbidden si el usuario no tiene permisos.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Crea una nueva plantilla de release.\n\nAtributos:\n    - payload: Datos de la plantilla a crear (nombre, descripción, profile_id).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 201 Created con el ID de la plantilla creada.\n    - 403 Forbidden si el usuario no tiene permisos.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "create_template_api_v1_templates_post",
         "requestBody": {
           "content": {
@@ -6429,7 +6429,7 @@
     },
     "/api/v1/templates/{template_id}": {
       "get": {
-        "description": "Obtiene los detalles de una plantilla específica.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de plantillas inyectado mediante dependencias.\n\nRetorna:\n    - Detalles de la plantilla.\n    - 403 Forbidden si el usuario no pertenece a la organización de la plantilla.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Obtiene los detalles de una plantilla específica.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Detalles de la plantilla.\n    - 403 Forbidden si el usuario no pertenece a la organización de la plantilla.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "get_template_api_v1_templates__template_id__get",
         "parameters": [
           {
@@ -6474,7 +6474,7 @@
         ]
       },
       "patch": {
-        "description": "Actualiza una plantilla de release.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla a actualizar.\n    - payload: Datos actualizados de la plantilla.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de plantillas inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con la plantilla actualizada.\n    - 403 Forbidden si el usuario no pertenece a la organización de la plantilla.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Actualiza una plantilla de release.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla a actualizar.\n    - payload: Datos actualizados de la plantilla.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con la plantilla actualizada.\n    - 403 Forbidden si el usuario no pertenece a la organización de la plantilla.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "update_template_api_v1_templates__template_id__patch",
         "parameters": [
           {
@@ -6531,7 +6531,7 @@
     },
     "/api/v1/templates/{template_id}/archive": {
       "post": {
-        "description": "Archiva una plantilla de release.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de plantillas inyectado mediante dependencias.\n\nRetorna:\n    - 200 OK con mensaje de éxito.\n    - 403 Forbidden si el usuario no pertenece a la organización de la plantilla.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Archiva una plantilla de release.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 200 OK con mensaje de éxito.\n    - 403 Forbidden si el usuario no pertenece a la organización de la plantilla.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "archive_template_api_v1_templates__template_id__archive_post",
         "parameters": [
           {
@@ -6578,7 +6578,7 @@
     },
     "/api/v1/templates/{template_id}/clone": {
       "post": {
-        "description": "Clona una plantilla de release a otra organización.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla a clonar.\n    - payload: Datos para la clonación (nombre destino, organización destino).\n    - current_user: Usuario autenticado con permisos del token JWT.\n    - service: Servicio de plantillas inyectado mediante dependencias.\n\nRetorna:\n    - 201 Created con el ID de la nueva plantilla clonada.\n    - 403 Forbidden si el usuario no tiene acceso a la plantilla origen o a la organización destino.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
+        "description": "Clona una plantilla de release a otra organización.\n\nAtributos:\n    - template_id: UUID - El ID de la plantilla a clonar.\n    - payload: Datos para la clonación (nombre destino, organización destino).\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - 201 Created con el ID de la nueva plantilla clonada.\n    - 403 Forbidden si el usuario no tiene acceso a la plantilla origen o a la organización destino.\n    - 404 Not Found si la plantilla no existe.\n    - 500 Internal Server Error para cualquier error inesperado.",
         "operationId": "clone_template_api_v1_templates__template_id__clone_post",
         "parameters": [
           {
@@ -6635,7 +6635,7 @@
     },
     "/api/v1/users/me": {
       "get": {
-        "description": "Obtiene el perfil del usuario autenticado actualmente.\n\nAtributos:\n    - current_user: Usuario autenticado (del token JWT).\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Perfil del usuario con id, email, display_name, role y organization_id.\n    - 401 Unauthorized si el token es inválido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Obtiene el perfil del usuario autenticado actualmente.\n\nAtributos:\n    - current_user: Usuario autenticado (del token JWT).\n\nRetorna:\n    - Perfil del usuario con id, email, display_name, role y organization_id.\n    - 401 Unauthorized si el token es inválido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "get_current_user_profile_api_v1_users_me_get",
         "responses": {
           "200": {
@@ -6658,7 +6658,7 @@
         ]
       },
       "patch": {
-        "description": "Actualiza el perfil del usuario autenticado (display_name).\n\nAtributos:\n    - payload: Datos a actualizar (display_name).\n    - current_user: Usuario autenticado (del token JWT).\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Perfil actualizado del usuario.\n    - 400 Bad Request si los datos son inválidos.\n    - 401 Unauthorized si el token es inválido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Actualiza el perfil del usuario autenticado (display_name).\n\nAtributos:\n    - payload: Datos a actualizar (display_name).\n    - current_user: Usuario autenticado (del token JWT).\n\nRetorna:\n    - Perfil actualizado del usuario.\n    - 400 Bad Request si los datos son inválidos.\n    - 401 Unauthorized si el token es inválido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "update_current_user_profile_api_v1_users_me_patch",
         "requestBody": {
           "content": {
@@ -6792,7 +6792,7 @@
     },
     "/api/v1/users/me/password": {
       "post": {
-        "description": "Cambia la contraseña del usuario autenticado.\n\nAtributos:\n    - payload: Contraseña actual y nueva contraseña.\n    - current_user: Usuario autenticado (del token JWT).\n    - service: Servicio de usuarios inyectado mediante dependencias.\n\nRetorna:\n    - Mensaje de éxito si la contraseña se cambió correctamente.\n    - 400 Bad Request si la contraseña actual es incorrecta.\n    - 401 Unauthorized si el token es inválido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
+        "description": "Cambia la contraseña del usuario autenticado.\n\nAtributos:\n    - payload: Contraseña actual y nueva contraseña.\n    - current_user: Usuario autenticado (del token JWT).\n\nRetorna:\n    - Mensaje de éxito si la contraseña se cambió correctamente.\n    - 400 Bad Request si la contraseña actual es incorrecta.\n    - 401 Unauthorized si el token es inválido.\n    - 500 Internal Server Error para cualquier otro error inesperado.",
         "operationId": "change_password_api_v1_users_me_password_post",
         "requestBody": {
           "content": {

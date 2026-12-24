@@ -47,7 +47,6 @@ async def import_artifacts(
     Atributos:
         - id: ID de la release a la que se importarán los artefactos.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de artefactos (inyección de dependencias).
 
     Retorna:
         - 202 Accepted si la importación se inicia exitosamente.

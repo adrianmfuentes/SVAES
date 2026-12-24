@@ -80,7 +80,6 @@ async def list_organization_users(
         - skip: int - Número de registros a omitir para paginación.
         - limit: int - Número máximo de registros a retornar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Lista de usuarios con su id, email, display_name y role.
@@ -121,7 +120,6 @@ async def invite_user(
         - org_id: UUID - El ID de la organización.
         - payload: Datos del usuario a invitar (email y rol).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Mensaje de éxito con el email del usuario invitado.
@@ -176,7 +174,6 @@ async def update_user_role(
         - user_id: UUID - El ID del usuario cuyo rol se actualizará.
         - payload: Nuevo rol para el usuario.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Usuario actualizado con su nuevo rol.
@@ -217,7 +214,6 @@ async def remove_user_from_org(
         - org_id: UUID - El ID de la organización.
         - user_id: UUID - El ID del usuario a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 204 No Content si el usuario fue eliminado correctamente.
@@ -246,7 +242,6 @@ async def admin_create_user(
     Atributos:
         - payload: Datos del usuario a crear.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 201 Created con la información del usuario creado.
@@ -282,7 +277,6 @@ async def admin_activate_user(
     Atributos:
         - user_id: UUID - El ID del usuario a activar.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el usuario activado.
@@ -309,7 +303,6 @@ async def admin_deactivate_user(
     Atributos:
         - user_id: UUID - El ID del usuario a desactivar.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el usuario desactivado.
@@ -341,7 +334,6 @@ async def admin_update_global_role(
         - user_id: UUID - El ID del usuario cuyo rol se actualizará.
         - payload: Nuevo rol global para el usuario.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el usuario actualizado.
@@ -381,7 +373,6 @@ async def admin_list_users(
         - is_active: bool - Filtrar por estado de activación.
         - role: UserRole - Filtrar por rol global.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Lista de usuarios con su información.

@@ -66,7 +66,6 @@ async def get_current_user_profile(
 
     Atributos:
         - current_user: Usuario autenticado (del token JWT).
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Perfil del usuario con id, email, display_name, role y organization_id.
@@ -97,7 +96,6 @@ async def update_current_user_profile(
     Atributos:
         - payload: Datos a actualizar (display_name).
         - current_user: Usuario autenticado (del token JWT).
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Perfil actualizado del usuario.
@@ -128,7 +126,6 @@ async def change_password(
     Atributos:
         - payload: Contraseña actual y nueva contraseña.
         - current_user: Usuario autenticado (del token JWT).
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Mensaje de éxito si la contraseña se cambió correctamente.

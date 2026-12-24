@@ -74,7 +74,6 @@ async def create_release(
         - project_id: ID del proyecto al que pertenece la release.
         - payload: Datos de la release a crear (nombre, versión, descripción).
         - project_access: Acceso validado al proyecto con datos del usuario autenticado.
-        - service: Instancia del servicio de releases (inyección de dependencias).
 
     Retorna:
         - 201 Created con el ID y estado inicial de la release si se crea exitosamente
@@ -116,7 +115,6 @@ async def list_releases(
     Atributos:
         - project_id: ID del proyecto del que se quieren listar las releases.
         - project_access: Acceso validado al proyecto con datos del usuario autenticado.
-        - service: Instancia del servicio de releases (inyección de dependencias).
 
     Retorna:
         - 200 OK con la lista de releases si se encuentran exitosamente
@@ -173,7 +171,6 @@ async def get_release(
     Atributos:
         - id: ID de la release a obtener.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de releases (inyección de dependencias).
 
     Retorna:
         - 200 OK con los detalles de la release si se encuentra exitosamente
@@ -222,7 +219,6 @@ async def delete_release(
     Atributos:
         - id: ID de la release a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de releases (inyección de dependencias).
 
     Retorna:
         - 204 No Content si se elimina exitosamente
@@ -246,7 +242,6 @@ async def archive_release(
     Atributos:
         - id: ID de la release a archivar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de releases (inyección de dependencias).
 
     Retorna:
         - 200 OK con un mensaje de éxito si se archiva exitosamente
@@ -274,7 +269,6 @@ async def restore_release(
     Atributos:
         - id: ID de la release a restaurar.
         - current_user: Usuario autenticado con rol U3 (reservado a administrador global).
-        - service: Instancia del servicio de releases (inyección de dependencias).
 
     Retorna:
         - 200 OK con un mensaje de éxito si se restaura exitosamente

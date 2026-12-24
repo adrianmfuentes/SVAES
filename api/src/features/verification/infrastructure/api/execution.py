@@ -30,7 +30,6 @@ async def verify_release(
     Atributos:
         - id: ID de la release a verificar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
 
     Retorna:
         - 202 Accepted con el ID de la tarea de verificación y el nuevo estado de
@@ -66,7 +65,6 @@ async def cancel_verification(
     Atributos:
         - id: ID de la release cuya verificación se quiere cancelar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Instancia del servicio de verificaciones (inyección de dependencias).
 
     Retorna:
         - 200 OK si la verificación se cancela exitosamente

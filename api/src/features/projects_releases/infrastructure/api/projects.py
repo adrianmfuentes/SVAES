@@ -182,7 +182,6 @@ async def create_project(
         - org_id: UUID - El ID de la organización.
         - payload: ProjectCreateRequest - El cuerpo de la solicitud con los datos del proyecto a crear.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información del proyecto creado (id, name).
@@ -221,7 +220,6 @@ async def update_project(
         - payload: ProjectUpdateRequest - Campos a actualizar (todos opcionales).
         - current_user: Usuario autenticado con permisos del token JWT.
         - project_access: Acceso validado al proyecto.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con los datos actualizados del proyecto.
@@ -266,7 +264,6 @@ async def archive_project(
         - org_id: UUID - El ID de la organización.
         - project_id: UUID - El ID del proyecto a archivar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con el ID y nombre del proyecto archivado.
@@ -301,7 +298,6 @@ async def unarchive_project(
         - org_id: UUID - El ID de la organización.
         - project_id: UUID - El ID del proyecto a desarchivar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con el ID, nombre y estado del proyecto desarchivado.

@@ -52,7 +52,6 @@ async def list_custom_roles(
     Atributos:
         - org_id: UUID - El ID de la organización.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de roles personalizado inyectado.
 
     Retorna:
         - Lista de roles personalizados con sus permisos.
@@ -89,7 +88,6 @@ async def create_custom_role(
         - org_id: UUID - El ID de la organización.
         - payload: Datos del rol a crear (nombre y lista de permisos).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de roles personalizado inyectado.
 
     Retorna:
         - El rol personalizado creado con sus permisos.
@@ -130,7 +128,6 @@ async def update_custom_role(
         - role_id: UUID - El ID del rol a actualizar.
         - payload: Datos actualizados del rol.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de roles personalizado inyectado.
 
     Retorna:
         - El rol personalizado actualizado.
@@ -175,7 +172,6 @@ async def delete_custom_role(
     Atributos:
         - role_id: UUID - El ID del rol a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de roles personalizado inyectado.
 
     Retorna:
         - 204 No Content si el rol fue eliminado correctamente.

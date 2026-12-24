@@ -134,7 +134,6 @@ async def list_notification_channels(
 
     Atributos:
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - Lista de canales de notificación configurados para la organización.
@@ -166,7 +165,6 @@ async def configure_notification_channel(
     Atributos:
         - payload: Configuración del canal (tipo, habilitado, datos específicos).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - 201 Created con el ID del canal configurado.
@@ -208,7 +206,6 @@ async def update_notification_channel(
         - channel_id: UUID - El ID del canal a actualizar.
         - payload: Nueva configuración del canal.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el canal actualizado.
@@ -239,7 +236,6 @@ async def delete_notification_channel(
     Atributos:
         - channel_id: UUID - El ID del canal a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - 204 No Content si el canal fue eliminado correctamente.
@@ -262,7 +258,6 @@ async def get_notification_preferences(
 
     Atributos:
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - Preferencias de notificación del usuario.
@@ -284,7 +279,6 @@ async def update_notification_preferences(
     Atributos:
         - payload: Nuevas preferencias de notificación.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con las preferencias actualizadas.
@@ -312,7 +306,6 @@ async def subscribe_to_event(
     Atributos:
         - payload: Tipo de evento y habilitación.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - 201 Created con la suscripción creada.
@@ -341,7 +334,6 @@ async def unsubscribe_from_event(
     Atributos:
         - event_type: str - El tipo de evento al que desea desuscribirse.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de notificaciones inyectado mediante dependencias.
 
     Retorna:
         - 204 No Content si la suscripción fue cancelada.

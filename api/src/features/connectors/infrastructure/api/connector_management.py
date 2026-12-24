@@ -73,7 +73,6 @@ async def list_connectors(
         - org_id: UUID - El ID de la organización.
         - active_only: bool - Si se deben mostrar solo los conectores activos.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.
 
     Retorna:
         - Una lista de diccionarios con la información de cada conector.
@@ -111,7 +110,6 @@ async def register_connector(
         - org_id: UUID - El ID de la organización.
         - payload: ConnectorCreateRequest - El cuerpo de la solicitud, que incluye el tipo, nombre y configuración del conector.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con el ID, nombre y estado del conector registrado.
@@ -158,7 +156,6 @@ async def update_connector(
         - connector_id: UUID - El ID del conector a actualizar.
         - payload: ConnectorUpdateRequest - El cuerpo de la solicitud, que incluye el nombre y configuración actualizados del conector.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con el ID, nombre y estado del conector actualizado.
@@ -209,7 +206,6 @@ async def toggle_connector_status(
         - connector_id: UUID - El ID del conector cuyo estado se quiere cambiar.
         - payload: ConnectorToggleRequest - El nuevo estado (ACTIVO o INACTIVO).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: El servicio de conectores.
 
     Retorna:
         - Un diccionario con el ID, nombre y estado del conector actualizado.
@@ -255,7 +251,6 @@ async def configure_connector_webhook(
         - connector_id: UUID - El ID del conector a configurar.
         - payload: ConnectorWebhookConfigRequest - enabled + regenerate_secret opcional.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IConnectorService, inyectado mediante dependencias.
 
     Retorna:
         - webhook_path: ruta relativa a la que el proveedor externo debe apuntar
@@ -301,7 +296,6 @@ async def delete_connector(
     Atributos:
         - connector_id: UUID - El ID del conector a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.
 
     Retorna:
         - No retorna contenido (204) si la eliminación es exitosa.
@@ -334,7 +328,6 @@ async def test_connector(
     Atributos:
         - connector_id: UUID - El ID del conector a probar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IConnectorService - El servicio de conectores, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con el resultado de la prueba y un mensaje informativo.

@@ -31,7 +31,6 @@ async def reload_custom_rules(
 
     Atributos:
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de reglas inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el resultado de la recarga.
