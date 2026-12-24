@@ -439,18 +439,6 @@ class TestOrganizationService:
         result = await service.restore_organization(uuid4())
         assert org.is_active is True
 
-    async def test_delete_organization_success(self, svc):
-        """Branch: org found → delete called"""
-        service, org_repo, *_ = svc
-        org_id = uuid4()
-        org = MagicMock()
-        org.name = "test-org"
-        org_repo.get_by_id = AsyncMock(return_value=org)
-        org_repo.delete = AsyncMock()
-        await service.delete_organization(org_id)
-        org_repo.delete.assert_awaited_once_with(org_id)
-
-
 # ── NotificationService ───────────────────────────────────────────────────────
 
 class TestNotificationService:
@@ -768,22 +756,6 @@ class TestManageProfile:
         assert rule.display_order == 5
         assert rule.is_active is False
 
-    async def test_reorder_rules_success(self, svc):
-        """Branch: profile found, rules match → display_order updated"""
-        service, profile_repo, rule_repo = svc
-        from features.verification.domain.verification_profile import VerificationProfile
-        from features.verification.domain.verification_rule import VerificationRule
-        from shared.domain.enums import SeverityType
-        p = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="p")
-        rule_id = uuid4()
-        rule = VerificationRule(profile_id=p.id, rule_template="RV01", severity=SeverityType.HIGH)
-        profile_repo.get_by_id = AsyncMock(return_value=p)
-        rule_repo.get_by_id = AsyncMock(return_value=rule)
-        rule_repo.update = AsyncMock(return_value=rule)
-        result = await service.reorder_rules(p.id, [rule_id])
-        assert result[0].display_order == 0
-
-
 # ── AuditLogger ───────────────────────────────────────────────────────────────
 
 # ── EmailService ──────────────────────────────────────────────────────────────
@@ -854,17 +826,16 @@ class TestCustomRoleService:
 
 class TestVerificationService:
     @pytest.fixture
-    def svc(self, credential_encryptor):
+    def svc(self):
         from use_case_facades import verification_use_cases
         rel_repo = AsyncMock()
         ver_repo = AsyncMock()
         task_queue = AsyncMock()
-        registry = MagicMock()
-        return verification_use_cases(rel_repo, ver_repo, task_queue, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger()), rel_repo, ver_repo, task_queue, registry
+        return verification_use_cases(rel_repo, ver_repo, task_queue, audit_logger=get_audit_logger()), rel_repo, ver_repo, task_queue
 
     async def test_launch_success_returns_task_id(self, svc):
         """Branch: valid release with artifacts → task enqueued"""
-        service, rel_repo, _, task_queue, _ = svc
+        service, rel_repo, _, task_queue = svc
         from shared.domain.enums import ReleaseStatus
         release = MagicMock()
         release.status = ReleaseStatus.BORRADOR
@@ -874,20 +845,6 @@ class TestVerificationService:
         task_queue.enqueue_verification_task = AsyncMock(return_value="task-123")
         result = await service.launch_verification(uuid4(), uuid4())
         assert result == "task-123"
-
-    async def test_fetch_artifacts_connector_exception_silent(self, svc):
-        """Branch: connector raises → exception silently caught"""
-        service, rel_repo, _, _, registry = svc
-        release = MagicMock()
-        artifact = MagicMock()
-        artifact.connector_implementation = "JIRA"
-        release.artifacts = [artifact]
-        rel_repo.get_by_id = AsyncMock(return_value=release)
-        conn_impl = AsyncMock()
-        conn_impl.fetch_artifact = AsyncMock(side_effect=Exception("conn error"))
-        registry.get_by_implementation = MagicMock(return_value=conn_impl)
-        result = await service.fetch_artifacts_via_connectors(uuid4())
-        assert result == []
 
     async def test_get_verification_result_wrong_release(self, svc):
         """Branch: result belongs to different release → ValidationError"""
@@ -1283,23 +1240,6 @@ class TestProfileServiceWrappers:
 
         result = await service.update_profile(p.id, name="updated-name")
         assert result.name == "updated-name"
-
-    async def test_duplicate_profile_success(self, svc):
-        """Branch: ProfileService.duplicate_profile → delegates"""
-        service, profile_repo, rule_repo = svc
-        from features.verification.domain.verification_profile import VerificationProfile
-        from features.verification.domain.verification_rule import VerificationRule
-        from shared.domain.enums import SeverityType
-
-        rule = VerificationRule(profile_id=uuid4(), rule_template="RV01", severity=SeverityType.HIGH)
-        original = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="orig", rules=[rule])
-        copy = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="copy")
-        profile_repo.get_by_id = AsyncMock(side_effect=[original, copy])
-        profile_repo.create = AsyncMock(return_value=copy)
-        rule_repo.create = AsyncMock(return_value=rule)
-
-        result = await service.duplicate_profile(original.id, "copy")
-        assert result.name == "copy"
 
     async def test_delete_profile_success(self, svc):
         """Branch: ProfileService.delete_profile found → deletes + audits"""

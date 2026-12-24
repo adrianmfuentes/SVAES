@@ -24,7 +24,6 @@ from features.projects_releases.infrastructure.persistence.release_repository im
 from features.verification.application.results.notify_result import NotifyResult
 from features.verification.application.execution.run_verification import RunVerification
 from features.verification.application.execution.cancel_verification import CancelVerification
-from features.verification.application.execution.fetch_release_artifacts import FetchReleaseArtifacts
 from features.verification.application.execution.get_task_status import GetTaskStatus
 from features.verification.application.execution.launch_verification import LaunchVerification
 from features.verification.application.profiles.create_profile import CreateProfile
@@ -63,15 +62,6 @@ def build_launch_verification() -> LaunchVerification:
 
 def build_cancel_verification() -> CancelVerification:
     return CancelVerification(VerifiableReleases(get_release_repository()), get_task_queue())
-
-
-def build_fetch_release_artifacts() -> FetchReleaseArtifacts:
-    return FetchReleaseArtifacts(
-        VerifiableReleases(get_release_repository()),
-        get_connector_registry(),
-        VerificationConnectors(get_connector_repository()),
-        credential_encryptor=create_credential_encryptor(),
-    )
 
 
 def build_get_task_status() -> GetTaskStatus:

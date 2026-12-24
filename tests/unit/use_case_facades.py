@@ -15,7 +15,6 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "get_organization": "directory.get_organization:GetOrganization",
         "list_organizations": "directory.list_organizations:ListOrganizations",
         "restore_organization": "lifecycle.restore_organization:RestoreOrganization",
-        "delete_organization": "lifecycle.delete_organization:DeleteOrganization",
         "transfer_ownership": "ownership.transfer_ownership:TransferOwnership",
     }),
     "auth": ("identity", {
@@ -111,14 +110,12 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "cancel_verification": "execution.cancel_verification:CancelVerification",
         "get_verification_result": "results.get_verification_result:GetVerificationResult",
         "get_verification_history": "results.get_verification_history:GetVerificationHistory",
-        "fetch_artifacts_via_connectors": "execution.fetch_release_artifacts:FetchReleaseArtifacts",
     }),
     "profile": ("verification", {
         "create_profile": "profiles.create_profile:CreateProfile",
         "update_profile": "profiles.update_profile:UpdateProfile",
         "get_profile": "profiles.get_profile:GetProfile",
         "list_profiles": "profiles.list_profiles:ListProfiles",
-        "duplicate_profile": "profiles.duplicate_profile:DuplicateProfile",
         "delete_profile": "profiles.delete_profile:DeleteProfile",
         "add_rule": "rules.add_rule:AddRule",
         "update_rule": "rules.update_rule:UpdateRule",
@@ -129,12 +126,10 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
         "update_profile": "profiles.update_profile:UpdateProfile",
         "get_profile": "profiles.get_profile:GetProfile",
         "list_profiles": "profiles.list_profiles:ListProfiles",
-        "duplicate_profile": "profiles.duplicate_profile:DuplicateProfile",
         "delete_profile": "profiles.delete_profile:DeleteProfile",
         "add_rule": "rules.add_rule:AddRule",
         "update_rule": "rules.update_rule:UpdateRule",
         "delete_rule": "rules.delete_rule:DeleteRule",
-        "reorder_rules": "rules.reorder_rules:ReorderRules",
     }),
     "template": ("verification", {
         "create_template": "templates.create_template:CreateTemplate",
@@ -155,11 +150,9 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
 
 # Intenciones sin endpoint, y por tanto sin `provide_<intención>`, de cada grupo.
 _UNWIRED: dict[str, tuple[str, ...]] = {
-    "organization": ("provision_organization", "delete_organization"),
+    "organization": ("provision_organization",),
     "api_key": ("validate_api_key",),
     "connector": ("verify_artifact_ref",),
-    "verification": ("fetch_release_artifacts",),
-    "profile": ("duplicate_profile",),
 }
 
 
@@ -249,7 +242,7 @@ artifact_use_cases = _facade(
 )
 verification_use_cases = _facade(
     "verification",
-    ("release_repository", "verification_repository", "task_queue", "connector_registry", "connector_repository"),
+    ("release_repository", "verification_repository", "task_queue"),
 )
 profile_use_cases = _facade("profile", ("profile_repository", "rule_repository"))
 template_use_cases = _facade("template", ("template_repository", "profile_repository"))

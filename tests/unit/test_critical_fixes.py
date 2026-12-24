@@ -217,8 +217,7 @@ class TestReleaseWithoutProfile:
         releases = AsyncMock()
         releases.get_by_id = AsyncMock(return_value=_release(profile_id=None))
         service = verification_use_cases(
-            releases, AsyncMock(), AsyncMock(), MagicMock(),
-            credential_encryptor=MagicMock(), audit_logger=MagicMock(),
+            releases, AsyncMock(), AsyncMock(), audit_logger=MagicMock(),
         )
         with pytest.raises(ValidationError, match="perfil"):
             await service.launch_verification(uuid4(), uuid4())
