@@ -153,6 +153,16 @@ _CATALOG: dict[str, tuple[str, dict[str, str]]] = {
 }
 
 
+# Intenciones sin endpoint, y por tanto sin `provide_<intención>`, de cada grupo.
+_UNWIRED: dict[str, tuple[str, ...]] = {
+    "organization": ("provision_organization", "delete_organization"),
+    "api_key": ("validate_api_key",),
+    "connector": ("verify_artifact_ref",),
+    "verification": ("fetch_release_artifacts",),
+    "profile": ("duplicate_profile",),
+}
+
+
 def _load(feature: str, target: str) -> type:
     module, cls = target.split(":")
     return getattr(importlib.import_module(f"features.{feature}.application.{module}"), cls)
@@ -161,14 +171,19 @@ def _load(feature: str, target: str) -> type:
 def _facade(group: str, parameters: tuple[str, ...]):
     """Factoría con los mismos argumentos que necesitan los casos de uso del grupo."""
     def build(*args, **kwargs):
+        assert len(args) <= len(parameters), f"{group}: sobran argumentos posicionales"
         dependencies = dict(zip(parameters, args), **kwargs)
         facade = SimpleNamespace(**{f"_{name}": value for name, value in dependencies.items()})
         feature, operations = _CATALOG[group]
+        used = set()
         for operation, target in operations.items():
             use_case = _load(feature, target)
             accepted = inspect.signature(use_case).parameters
-            instance = use_case(**{k: v for k, v in dependencies.items() if k in accepted})
-            setattr(facade, operation, instance.execute)
+            injected = {k: v for k, v in dependencies.items() if k in accepted}
+            used.update(injected)
+            setattr(facade, operation, use_case(**injected).execute)
+        unused = sorted(set(dependencies) - used)
+        assert not unused, f"{group}: ningún caso de uso acepta {unused}"
         return facade
 
     return build
@@ -185,16 +200,27 @@ def assert_factories(group: str, container: str, *, unwired: tuple[str, ...] = (
 
 
 def override_use_cases(app, group: str, factory) -> None:
-    """Sustituye los providers del grupo: cada caso de uso delega en `factory().<operación>`."""
+    """Sustituye los providers del grupo: cada caso de uso delega en `factory().<operación>`.
+
+    Solo pueden carecer de `provide_<intención>` las intenciones declaradas en `_UNWIRED`.
+    """
     feature, operations = _CATALOG[group]
     providers = importlib.import_module(f"features.{feature}.infrastructure.api.providers")
+    missing = set()
     for operation, target in operations.items():
         intent = target.split(":")[0].split(".")[1]
         provider = getattr(providers, f"provide_{intent}", None)
-        if provider is not None:
-            app.dependency_overrides[provider] = (
-                lambda name=operation: SimpleNamespace(execute=getattr(factory(), name))
-            )
+        if provider is None:
+            missing.add(intent)
+            continue
+        app.dependency_overrides[provider] = (
+            lambda name=operation: SimpleNamespace(execute=getattr(factory(), name))
+        )
+    unwired = set(_UNWIRED.get(group, ()))
+    assert missing == unwired, (
+        f"{group}: sin provider y fuera de _UNWIRED {sorted(missing - unwired)}; "
+        f"en _UNWIRED y con provider {sorted(unwired - missing)}"
+    )
 
 
 organization_use_cases = _facade(

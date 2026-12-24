@@ -1,0 +1,632 @@
+{
+  "DELETE /api/v1/notifications/channels/{channel_id}": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_notification_channel_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/notifications/subscriptions/{event_type}": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/organizations/{org_id}/connectors/{connector_id}": [
+    "require_permission(permission=Permission.MANAGE_CONNECTORS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_connector_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/organizations/{org_id}/users/{user_id}": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/profiles/{profile_id}": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_profile_access(write=True)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/releases/{id}": [
+    "require_permission(permission=Permission.UPDATE_OWN_RELEASES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/releases/{id}/artifacts/{artifact_id}": [
+    "require_permission(permission=Permission.UPDATE_OWN_RELEASES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/roles/{role_id}": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_custom_role_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/rules/{rule_id}": [
+    "require_permission(permission=Permission.MANAGE_RULES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_rule_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/users/me/account": [
+    "HTTPBearer(auto_error=True)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "DELETE /api/v1/users/{user_id}/api-keys/{key_id}": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/access-requests": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/admin/users": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/audit/logs": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/auth/2fa/setup": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/connectors/types": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/dashboard/metrics": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/feedback/public": [],
+  "GET /api/v1/me": [
+    "get_current_user_api_key_only()"
+  ],
+  "GET /api/v1/notifications/channel-types": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/notifications/channels": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/notifications/preferences": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations": [
+    "get_current_user_or_api_key()"
+  ],
+  "GET /api/v1/organizations/{org_id}": [
+    "get_current_user_or_api_key()"
+  ],
+  "GET /api/v1/organizations/{org_id}/connectors": [
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations/{org_id}/connectors/{connector_id}/browse": [
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_connector_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations/{org_id}/profiles": [
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations/{org_id}/projects": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations/{org_id}/projects/{project_id}": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations/{org_id}/roles": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/organizations/{org_id}/users": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/profiles/{profile_id}": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_profile_access(write=False)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/projects": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/projects/{project_id}": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/projects/{project_id}/releases": [
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/projects/{project_id}/results/export": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases/{id}": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases/{id}/artifacts": [
+    "require_permission(permission=Permission.VIEW_ORG_PROJECTS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases/{id}/results": [
+    "require_permission(permission=Permission.VIEW_OWN_HISTORY)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases/{id}/results/{rid}": [
+    "require_permission(permission=Permission.VIEW_OWN_HISTORY)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases/{id}/results/{rid}/export": [
+    "require_permission(permission=Permission.VIEW_OWN_HISTORY)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/releases/{id}/verifications/{verification_id}": [
+    "require_permission(permission=Permission.VIEW_OWN_HISTORY)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/tasks/{task_id}": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_task_access(release_check=require_release_access)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/templates": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/templates/{template_id}": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/users/me": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/users/me/export": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/users/me/organizations": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /api/v1/users/{user_id}/api-keys": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "GET /health": [],
+  "PATCH /api/v1/access-requests/{access_request_id}": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/admin/users/{user_id}/activate": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/admin/users/{user_id}/deactivate": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/admin/users/{user_id}/role": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/notifications/channels/{channel_id}": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_notification_channel_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/notifications/preferences": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/organizations/{org_id}/connectors/{connector_id}": [
+    "require_permission(permission=Permission.MANAGE_CONNECTORS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_connector_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/organizations/{org_id}/users/{user_id}/role": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/profiles/{profile_id}": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_profile_access(write=True)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/projects/{project_id}": [
+    "require_permission(permission=Permission.UPDATE_PROJECT)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/releases/{id}": [
+    "require_permission(permission=Permission.UPDATE_OWN_RELEASES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/roles/{role_id}": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_custom_role_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/rules/{rule_id}": [
+    "require_permission(permission=Permission.MANAGE_RULES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_rule_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/templates/{template_id}": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "PATCH /api/v1/users/me": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/access-requests": [],
+  "POST /api/v1/admin/rules/reload": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/admin/users": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/auth/2fa/disable": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/auth/2fa/enable": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/auth/2fa/verify": [],
+  "POST /api/v1/auth/activate": [],
+  "POST /api/v1/auth/forgot-password": [],
+  "POST /api/v1/auth/login": [],
+  "POST /api/v1/auth/logout": [
+    "HTTPBearer(auto_error=True)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/auth/refresh": [],
+  "POST /api/v1/auth/register": [],
+  "POST /api/v1/auth/reset-password": [],
+  "POST /api/v1/feedback": [],
+  "POST /api/v1/notifications/channels": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/notifications/channels/{channel_id}/test": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_notification_channel_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/notifications/subscriptions": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations": [
+    "get_current_user_or_api_key()"
+  ],
+  "POST /api/v1/organizations/{org_id}/connectors": [
+    "require_permission(permission=Permission.MANAGE_CONNECTORS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/connectors/{connector_id}/test": [
+    "require_permission(permission=Permission.MANAGE_CONNECTORS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_connector_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/connectors/{connector_id}/toggle": [
+    "require_permission(permission=Permission.MANAGE_CONNECTORS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_connector_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/connectors/{connector_id}/webhook": [
+    "require_permission(permission=Permission.MANAGE_CONNECTORS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_connector_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/profiles": [
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/projects": [
+    "require_permission(permission=Permission.CREATE_PROJECT)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/projects/{project_id}/archive": [
+    "require_permission(permission=Permission.ARCHIVE_PROJECT)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/projects/{project_id}/unarchive": [
+    "require_permission(permission=Permission.ARCHIVE_PROJECT)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/restore": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/roles": [
+    "require_permission(permission=Permission.MANAGE_ROLES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/transfer-ownership": [
+    "require_permission(permission=Permission.TRANSFER_OWNERSHIP)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/organizations/{org_id}/users/invite": [
+    "require_permission(permission=Permission.INVITE_USERS)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_org_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/profiles/{profile_id}/rules": [
+    "require_permission(permission=Permission.MANAGE_RULES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_profile_access(write=True)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/projects/{project_id}/releases": [
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/releases/{id}/archive": [
+    "require_permission(permission=Permission.ARCHIVE_RELEASE)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/releases/{id}/artifacts": [
+    "require_permission(permission=Permission.UPDATE_OWN_RELEASES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/releases/{id}/artifacts/import": [
+    "require_permission(permission=Permission.UPDATE_OWN_RELEASES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/releases/{id}/cancel": [
+    "require_permission(permission=Permission.EXECUTE_VERIFICATION)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/releases/{id}/restore": [
+    "require_role(min_role=UserRole.U3)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/releases/{id}/verify": [
+    "require_permission(permission=Permission.EXECUTE_VERIFICATION)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_release_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/templates": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/templates/{template_id}/archive": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/templates/{template_id}/clone": [
+    "require_permission(permission=Permission.MANAGE_PROFILES)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/users/me/password": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/users/me/switch-organization": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/users/{user_id}/api-keys": [
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/webhooks/source-control/{project_id}/{connector_id}": []
+}
