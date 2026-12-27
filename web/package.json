@@ -22,7 +22,7 @@
     "@angular/platform-server": "^22.3.3",
     "@angular/router": "^22.3.3",
     "@angular/ssr": "^22.3.2",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "ng2-charts": "^11.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.9.1"
