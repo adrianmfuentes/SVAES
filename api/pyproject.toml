@@ -24,7 +24,7 @@ dependencies = [
     "pyotp>=2.12.5",
     "segno>=1.6.6",
     "starlette>=1.11.2",
-    "croniter>=8.0.0",
+    "croniter>=8.0.1",
 ]
 
 [project.optional-dependencies]
