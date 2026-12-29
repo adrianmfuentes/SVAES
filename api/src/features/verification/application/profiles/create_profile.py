@@ -26,11 +26,8 @@ class CreateProfile:
         is_default: bool = False,
         requested_by: Optional[UUID] = None,
     ) -> VerificationProfile:
-        if is_default:
-            existing_default = await self._profile_repo.get_default_for_organization(organization_id)
-            if existing_default:
-                existing_default.is_default = False
-                await self._profile_repo.update(existing_default)
+        # El anterior por defecto solo se desmarca si la creación prospera (nombre libre).
+        previous = await self._profile_repo.get_default_for_organization(organization_id) if is_default else None
 
         profile = VerificationProfile(
             id=uuid4(),
@@ -41,6 +38,9 @@ class CreateProfile:
             rules=[],
         )
         created = await self._profile_repo.create(profile)
+        if previous:
+            previous.is_default = False
+            await self._profile_repo.update(previous)
         self._audit_logger.log(AuditEntry(
             event=AuditEvent.PROFILE_CREATED,
             user_id=requested_by or uuid4(),

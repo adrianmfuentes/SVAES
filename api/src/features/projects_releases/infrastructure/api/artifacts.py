@@ -1,8 +1,9 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from typing import Annotated
 from starlette.responses import Response
 from features.projects_releases.application.ports.i_connector_gateway import IArtifactRefVerifier
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import require_permission, require_release_access
 from shared.domain.enums import Permission
@@ -32,8 +33,10 @@ router = APIRouter(tags=["Releases"])
 
 
 @router.get("/api/v1/releases/{id}/artifacts", openapi_extra=API_KEY_ACCESS, response_model=list[ArtifactResponse])
+@rate_limit_api_key()
 @handle_internal_errors
 async def list_artifacts(
+    request: Request,
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_release_access())],
@@ -53,14 +56,16 @@ async def list_artifacts(
         - 500 Internal Server Error para cualquier otro error inesperado
     """
     try:
-        artifacts = await use_case.execute(release_id=id)
-        return page.slice(artifacts)
+        artifacts = await use_case.execute(release_id=id, skip=page.skip, limit=page.fetch)
+        return page.window(artifacts)
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
 
 
 @router.post("/api/v1/releases/{id}/artifacts", status_code=status.HTTP_201_CREATED, openapi_extra=API_KEY_ACCESS, response_model=ArtifactAddedResponse)
+@rate_limit_api_key()
 async def add_artifact(
+    request: Request,
     id: UUID,
     payload: ArtifactCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],
@@ -112,8 +117,10 @@ async def add_artifact(
 
 
 @router.delete("/api/v1/releases/{id}/artifacts/{artifact_id}", status_code=status.HTTP_204_NO_CONTENT, openapi_extra=API_KEY_ACCESS)
+@rate_limit_api_key()
 @handle_internal_errors
 async def remove_artifact(
+    request: Request,
     id: UUID,
     artifact_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],

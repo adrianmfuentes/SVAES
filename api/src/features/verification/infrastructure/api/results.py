@@ -1,8 +1,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import Permission
 from shared.infrastructure.api_errors import handle_internal_errors
 from shared.infrastructure.http.authentication import CurrentUser
@@ -26,8 +27,10 @@ RELEASE_OR_VERIFICATION_NOT_FOUND = "Release o verificación no encontradas"
 
 
 @router.get("/api/v1/releases/{id}/results", openapi_extra=API_KEY_ACCESS, response_model=list[VerificationResultResponse])
+@rate_limit_api_key()
 @handle_internal_errors
 async def get_results(
+    request: Request,
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
     _: Annotated[None, Depends(require_release_access())],
@@ -47,15 +50,17 @@ async def get_results(
         - 500 Internal Server Error para cualquier error inesperado
     """
     try:
-        results = await get_verification_history.execute(release_id=id)
-        return page.slice(results)
+        results = await get_verification_history.execute(release_id=id, skip=page.skip, limit=page.fetch)
+        return page.window(results)
     except HTTPException:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=RELEASE_NOT_FOUND)
 
 
 @router.get("/api/v1/releases/{id}/results/{rid}", openapi_extra=API_KEY_ACCESS, response_model=VerificationResultResponse)
+@rate_limit_api_key()
 @handle_internal_errors
 async def get_result_detail(
+    request: Request,
     id: UUID,
     rid: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
@@ -85,8 +90,10 @@ async def get_result_detail(
 
 
 @router.get("/api/v1/releases/{id}/verifications/{verification_id}", openapi_extra=API_KEY_ACCESS, response_model=VerificationResultResponse)
+@rate_limit_api_key()
 @handle_internal_errors
 async def get_verification_detail(
+    request: Request,
     id: UUID,
     verification_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],

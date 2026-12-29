@@ -6921,138 +6921,6 @@
         ]
       }
     },
-    "/api/v1/organizations/{org_id}/projects/{project_id}/archive": {
-      "post": {
-        "description": "Endpoint para archivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre del proyecto archivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
-        "operationId": "archive_project_api_v1_organizations__org_id__projects__project_id__archive_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Org Id"
-            }
-          },
-          {
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Project Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectArchiveResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Archive Project",
-        "tags": [
-          "Organizations"
-        ]
-      }
-    },
-    "/api/v1/organizations/{org_id}/projects/{project_id}/unarchive": {
-      "post": {
-        "description": "Endpoint para desarchivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a desarchivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del proyecto desarchivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
-        "operationId": "unarchive_project_api_v1_organizations__org_id__projects__project_id__unarchive_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Org Id"
-            }
-          },
-          {
-            "in": "path",
-            "name": "project_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Project Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectArchiveResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Unarchive Project",
-        "tags": [
-          "Organizations"
-        ]
-      }
-    },
     "/api/v1/organizations/{org_id}/restore": {
       "post": {
         "description": "Endpoint para restaurar (desarchivar) una organización marcada como inactiva.\n\nAtributos:\n    - org_id: UUID - El ID de la organización a restaurar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre de la organización restaurada.\n    - Lanza HTTPException con status 403 si el usuario no tiene rol U3.\n    - Lanza HTTPException con status 404 si la organización no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
@@ -7967,6 +7835,72 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/archive": {
+      "post": {
+        "description": "Endpoint para archivar un proyecto.\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre del proyecto archivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "operationId": "archive_project_api_v1_projects__project_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "org_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectArchiveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Project",
+        "tags": [
+          "Organizations"
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/releases": {
       "get": {
         "description": "Lista todas las releases asociadas al proyecto especificado.\n\nAtributos:\n    - project_id: ID del proyecto del que se quieren listar las releases.\n    - project_access: Acceso validado al proyecto con datos del usuario autenticado.\n\nRetorna:\n    - 200 OK con la lista de releases si se encuentran exitosamente\n    - 403 Forbidden si el usuario no tiene acceso al proyecto\n    - 500 Internal Server Error para cualquier otro error inesperado",
@@ -8219,6 +8153,72 @@
           "Releases"
         ],
         "x-api-key": true
+      }
+    },
+    "/api/v1/projects/{project_id}/unarchive": {
+      "post": {
+        "description": "Endpoint para desarchivar un proyecto.\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a desarchivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del proyecto desarchivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "operationId": "unarchive_project_api_v1_projects__project_id__unarchive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "org_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectArchiveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unarchive Project",
+        "tags": [
+          "Organizations"
+        ]
       }
     },
     "/api/v1/releases": {

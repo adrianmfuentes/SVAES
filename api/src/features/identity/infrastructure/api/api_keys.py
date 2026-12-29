@@ -117,8 +117,8 @@ async def list_api_keys(
     """
     if current_user.user_id != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puedes ver las API keys de otros usuarios")
-    keys = await use_case.execute(user_id)
-    return page.slice(keys)
+    keys = await use_case.execute(user_id, page.skip, page.fetch)
+    return page.window(keys)
 
 
 @router.delete("/api/v1/users/{user_id}/api-keys/{key_id}", status_code=status.HTTP_204_NO_CONTENT)

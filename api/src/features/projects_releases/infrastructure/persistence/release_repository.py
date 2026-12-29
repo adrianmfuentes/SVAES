@@ -98,6 +98,7 @@ class SqlReleaseRepository(IReleaseRepository):
             result = await session.execute(
                 select(ReleaseModel)
                 .where(ReleaseModel.project_id == project_id)
+                .order_by(ReleaseModel.created_at, ReleaseModel.id)
                 .offset(skip)
                 .limit(limit)
             )
@@ -115,7 +116,7 @@ class SqlReleaseRepository(IReleaseRepository):
             )
             if organization_id is not None:
                 stmt = stmt.where(ProjectModel.organization_id == organization_id)
-            stmt = stmt.order_by(ReleaseModel.created_at.desc()).offset(skip).limit(limit)
+            stmt = stmt.order_by(ReleaseModel.created_at.desc(), ReleaseModel.id).offset(skip).limit(limit)
             result = await session.execute(stmt)
             return [self._release_from_row(row) for row in result.scalars().all()]
 

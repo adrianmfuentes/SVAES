@@ -88,8 +88,8 @@ async def list_access_requests(
 ):
     try:
         ar_status = AccessRequestStatus(status_param)
-        results = await repo.list_by_status(status=ar_status)
-        return page.slice([_to_response(r) for r in results])
+        results = await repo.list_by_status(status=ar_status, skip=page.skip, limit=page.fetch)
+        return page.window([_to_response(r) for r in results])
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

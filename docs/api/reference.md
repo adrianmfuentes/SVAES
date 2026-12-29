@@ -258,7 +258,7 @@ Base URL: `/api/v1`. "Permission" is a named `Permission` from §3; "Org access"
 | GET | `/organizations/{org_id}` | Org access |
 | GET | `/projects` | Yes (filtered by access) |
 | POST | `/organizations/{org_id}/projects` | CREATE_PROJECT |
-| POST | `/organizations/{org_id}/projects/{project_id}/archive` | ARCHIVE_PROJECT |
+| POST | `/projects/{project_id}/archive` | ARCHIVE_PROJECT |
 | POST | `/organizations/{org_id}/transfer-ownership` | TRANSFER_OWNERSHIP |
 | POST | `/organizations/{org_id}/restore` | U3 |
 

@@ -494,22 +494,6 @@
     "get_current_user()",
     "HTTPBearer(auto_error=False)"
   ],
-  "POST /api/v1/organizations/{org_id}/projects/{project_id}/archive": [
-    "require_permission(permission=Permission.ARCHIVE_PROJECT)",
-    "get_current_user()",
-    "HTTPBearer(auto_error=False)",
-    "require_project_access()",
-    "get_current_user()",
-    "HTTPBearer(auto_error=False)"
-  ],
-  "POST /api/v1/organizations/{org_id}/projects/{project_id}/unarchive": [
-    "require_permission(permission=Permission.ARCHIVE_PROJECT)",
-    "get_current_user()",
-    "HTTPBearer(auto_error=False)",
-    "require_project_access()",
-    "get_current_user()",
-    "HTTPBearer(auto_error=False)"
-  ],
   "POST /api/v1/organizations/{org_id}/restore": [
     "require_role(min_role=UserRole.U3)",
     "get_current_user()",
@@ -547,7 +531,23 @@
     "get_current_user()",
     "HTTPBearer(auto_error=False)"
   ],
+  "POST /api/v1/projects/{project_id}/archive": [
+    "require_permission(permission=Permission.ARCHIVE_PROJECT)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
   "POST /api/v1/projects/{project_id}/releases": [
+    "require_project_access()",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)"
+  ],
+  "POST /api/v1/projects/{project_id}/unarchive": [
+    "require_permission(permission=Permission.ARCHIVE_PROJECT)",
+    "get_current_user()",
+    "HTTPBearer(auto_error=False)",
     "require_project_access()",
     "get_current_user()",
     "HTTPBearer(auto_error=False)"

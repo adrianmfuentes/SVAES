@@ -1,10 +1,11 @@
 from typing import Annotated, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from pydantic import BaseModel, ConfigDict
 
 from features.projects_releases.application.ports.i_connector_gateway import IArtifactRefVerifier
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import Permission
 from shared.domain.exceptions import ValidationError
 from shared.infrastructure.api_errors import ERROR_INTERNO
@@ -34,7 +35,9 @@ class ImportArtifactsRequest(BaseModel):
 
 
 @router.post("/api/v1/releases/{id}/artifacts/import", status_code=status.HTTP_202_ACCEPTED, openapi_extra=API_KEY_ACCESS, response_model=ArtifactImportResponse)
+@rate_limit_api_key()
 async def import_artifacts(
+    request: Request,
     id: UUID,
     payload: ImportArtifactsRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],

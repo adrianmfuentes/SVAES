@@ -54,13 +54,11 @@ class UpdateProfile:
         if not profile:
             raise EntityNotFoundError(f"Perfil no encontrado: {profile_id}")
 
+        previous = None
         if is_default and not profile.is_default:
             if profile.organization_id is None:
                 raise ValidationError("El perfil no pertenece a ninguna organización")
-            existing_default = await self._profile_repo.get_default_for_organization(profile.organization_id)
-            if existing_default:
-                existing_default.is_default = False
-                await self._profile_repo.update(existing_default)
+            previous = await self._profile_repo.get_default_for_organization(profile.organization_id)
 
         if name is not None:
             profile.name = name
@@ -73,6 +71,9 @@ class UpdateProfile:
             profile.schedule_last_run_at = None
 
         updated = await self._profile_repo.update(profile)
+        if previous:
+            previous.is_default = False
+            await self._profile_repo.update(previous)
         self._audit_logger.log(AuditEntry(
             event=AuditEvent.PROFILE_UPDATED,
             user_id=uuid4(),

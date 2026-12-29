@@ -87,8 +87,10 @@ async def list_connectors(
         - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
-    connectors = await use_case.execute(organization_id=org_id, active_only=active_only)
-    return page.slice([
+    connectors = await use_case.execute(
+        organization_id=org_id, active_only=active_only, skip=page.skip, limit=page.fetch
+    )
+    return page.window([
         {
             "id": str(c.id),
             "connector_type": c.connector_type,

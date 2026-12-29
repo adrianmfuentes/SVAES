@@ -49,10 +49,10 @@ class SqlUserMembershipRepository(IUserMembershipRepository):
             row = result.scalar_one_or_none()
             return self._model_to_entity(row) if row else None
 
-    async def list_by_user(self, user_id: uuid.UUID) -> List[UserMembership]:
+    async def list_by_user(self, user_id: uuid.UUID, skip: int = 0, limit: Optional[int] = None) -> List[UserMembership]:
         async with repository_session(self._session, AsyncSessionLocal) as session:
             result = await session.execute(
-                select(UserMembershipModel).where(UserMembershipModel.user_id == user_id)
+                select(UserMembershipModel).where(UserMembershipModel.user_id == user_id).order_by(UserMembershipModel.created_at, UserMembershipModel.id).offset(skip).limit(limit)
             )
             return [self._model_to_entity(row) for row in result.scalars().all()]
 

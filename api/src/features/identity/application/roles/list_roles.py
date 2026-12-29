@@ -1,4 +1,4 @@
-from typing import List
+from typing import Optional, List
 from uuid import UUID
 
 from features.identity.application.ports.i_custom_role_repository import ICustomRoleRepository
@@ -11,5 +11,5 @@ class ListRoles:
     def __init__(self, custom_role_repository: ICustomRoleRepository) -> None:
         self._repo = custom_role_repository
 
-    async def execute(self, organization_id: UUID) -> List[CustomRole]:
-        return await self._repo.list_by_organization(organization_id)
+    async def execute(self, organization_id: UUID, skip: int = 0, limit: Optional[int] = None) -> List[CustomRole]:
+        return await self._repo.list_by_organization(organization_id, skip, limit)

@@ -65,7 +65,7 @@ class SqlConnectorRepository(IConnectorRepository):
             query = select(ConnectorInstanceModel).where(ConnectorInstanceModel.organization_id == organization_id)
             if active_only:
                 query = query.where(ConnectorInstanceModel.status == ConnectorStatus.ACTIVO)
-            query = query.offset(skip).limit(limit)
+            query = query.order_by(ConnectorInstanceModel.created_at, ConnectorInstanceModel.id).offset(skip).limit(limit)
 
             result = await session.execute(query)
             connector_rows = result.scalars().all()

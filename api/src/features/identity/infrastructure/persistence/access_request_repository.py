@@ -79,7 +79,7 @@ class SqlAccessRequestRepository(IAccessRequestRepository):
             query = (
                 select(AccessRequestModel)
                 .where(AccessRequestModel.status == status.value)
-                .order_by(AccessRequestModel.created_at.desc())
+                .order_by(AccessRequestModel.created_at.desc(), AccessRequestModel.id)
                 .offset(skip)
                 .limit(limit)
             )

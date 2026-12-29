@@ -1,3 +1,6 @@
+from sqlalchemy.exc import IntegrityError
+from shared.infrastructure.database.models.organization_model import OrganizationModel
+from shared.domain.exceptions import DuplicateEntityError
 from sqlalchemy.future import select
 from typing import Optional, cast
 import uuid, sys
@@ -29,7 +32,10 @@ class SqlProjectRepository(IProjectRepository):
                 updated_at=project.updated_at
             )
             session.add(project_model)
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError as exc:
+                raise DuplicateEntityError(f"Ya existe un proyecto con el nombre '{project.name}'.") from exc
             await session.refresh(project_model)
 
             return Project(
@@ -67,6 +73,33 @@ class SqlProjectRepository(IProjectRepository):
             result = await session.execute(
                 select(ProjectModel)
                 .where(ProjectModel.organization_id == organization_id)
+                .order_by(ProjectModel.created_at, ProjectModel.id)
+                .offset(skip)
+                .limit(limit)
+            )
+            project_rows = result.scalars().all()
+            
+            return [
+                Project(
+                    id=cast(uuid.UUID, row.id),
+                    name=cast(str, row.name),
+                    description=cast(str, row.description),
+                    organization_id=cast(uuid.UUID, row.organization_id),
+                    profile_id=cast(uuid.UUID, row.profile_id),
+                    is_archived=cast(bool, row.is_archived),
+                    created_at=cast(datetime, row.created_at),
+                    updated_at=cast(datetime, row.updated_at)
+                )
+                for row in project_rows
+            ]
+
+    async def list_in_active_organizations(self, skip: int = 0, limit: int = 50) -> list[Project]:
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(
+                select(ProjectModel)
+                .join(OrganizationModel, ProjectModel.organization_id == OrganizationModel.id)
+                .where(OrganizationModel.is_active == True)
+                .order_by(ProjectModel.created_at, ProjectModel.id)
                 .offset(skip)
                 .limit(limit)
             )
@@ -100,7 +133,10 @@ class SqlProjectRepository(IProjectRepository):
             setattr(project_model, "is_archived", project.is_archived)
             setattr(project_model, "updated_at", datetime.now(timezone.utc))
 
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError as exc:
+                raise DuplicateEntityError(f"Ya existe un proyecto con el nombre '{project.name}'.") from exc
             await session.refresh(project_model)
 
             return Project(

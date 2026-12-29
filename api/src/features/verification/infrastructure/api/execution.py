@@ -1,8 +1,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import Permission, ReleaseStatus
 from shared.domain.exceptions import ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
@@ -24,7 +25,9 @@ router = APIRouter(tags=["Releases"])
 
 
 @router.post("/api/v1/releases/{id}/verify", status_code=status.HTTP_202_ACCEPTED, openapi_extra=API_KEY_ACCESS, response_model=VerificationLaunchedResponse)
+@rate_limit_api_key()
 async def verify_release(
+    request: Request,
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.EXECUTE_VERIFICATION))],
     _: Annotated[None, Depends(require_release_access())],
@@ -58,8 +61,10 @@ async def verify_release(
 
 
 @router.post("/api/v1/releases/{id}/cancel", status_code=status.HTTP_200_OK, openapi_extra=API_KEY_ACCESS, response_model=CancellationResponse)
+@rate_limit_api_key()
 @handle_internal_errors
 async def cancel_verification(
+    request: Request,
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.EXECUTE_VERIFICATION))],
     _: Annotated[None, Depends(require_release_access())],

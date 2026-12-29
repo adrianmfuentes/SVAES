@@ -223,7 +223,7 @@ async def list_my_organizations(
     Retorna:
         - Lista de organizaciones con id, name, slug, role y si es la organización activa.
     """
-    memberships = await list_user_organizations.execute(current_user.user_id)
+    memberships = await list_user_organizations.execute(current_user.user_id, page.skip, page.fetch)
     result = []
     for membership in memberships:
         org = await organizations.get_by_id(membership.organization_id)
@@ -236,7 +236,7 @@ async def list_my_organizations(
             "role": membership.role.value,
             "is_active": org.id == current_user.organization_id,
         })
-    return page.slice(result)
+    return page.window(result)
 
 
 @router.post("/api/v1/users/me/switch-organization", response_model=SwitchOrganizationResponse)

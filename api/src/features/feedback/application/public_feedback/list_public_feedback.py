@@ -7,5 +7,5 @@ class ListPublicFeedback:
     def __init__(self, repository: IFeedbackRepository) -> None:
         self._repository = repository
 
-    async def execute(self) -> list[PublicFeedback]:
-        return await self._repository.list_recent(50)
+    async def execute(self, skip: int = 0, limit: int = 50) -> list[PublicFeedback]:
+        return await self._repository.list_recent(max(min(limit, 50 - skip), 0), skip)

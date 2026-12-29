@@ -19,7 +19,7 @@ class ResetPassword:
     async def execute(self, token: str, password: str) -> None:
         user = await self._users.get_by_password_reset_token(token)
         if not user:
-            raise ValidationError("Token de restablecimiento inv?lido.")
+            raise ValidationError("Token de restablecimiento inválido.")
         expiry = as_utc(user.password_reset_token_expiry)
         if not expiry or expiry < self._clock.now():
             raise AccountTokenExpired("El token de restablecimiento ha expirado.")

@@ -1,7 +1,8 @@
 from uuid import UUID
 from typing import Optional, Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from pydantic import BaseModel, ConfigDict, Field
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.authorization import (
     ProjectAccess,
@@ -11,7 +12,7 @@ from shared.infrastructure.http.authorization import (
 )
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
-from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors, ERROR_PROYECTO_NO_ORGANIZACION
+from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
 from features.projects_releases.application.projects.archive_project import ArchiveProject
 from features.projects_releases.application.projects.create_project import CreateProject
 from features.projects_releases.application.projects.get_project import GetProject
@@ -55,7 +56,9 @@ class ProjectUpdateRequest(BaseModel):
 
 
 @router.get("/api/v1/projects/{project_id}", openapi_extra=API_KEY_ACCESS, response_model=ProjectResponse)
+@rate_limit_api_key()
 async def get_project_by_id(
+    request: Request,
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[ProjectAccess, Depends(require_project_access())],
@@ -81,8 +84,10 @@ async def get_project_by_id(
 
 
 @router.get("/api/v1/projects", openapi_extra=API_KEY_ACCESS, response_model=list[ProjectResponse])
+@rate_limit_api_key()
 @handle_internal_errors
 async def list_accessible_projects(
+    request: Request,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     list_accessible_projects_use_case: Annotated[ListAccessibleProjects, Depends(provide_list_accessible_projects)],
     list_projects: Annotated[ListProjects, Depends(provide_list_projects)],
@@ -114,8 +119,10 @@ async def list_accessible_projects(
 
 
 @router.get("/api/v1/organizations/{org_id}/projects", openapi_extra=API_KEY_ACCESS, response_model=list[ProjectResponse])
+@rate_limit_api_key()
 @handle_internal_errors
 async def list_org_projects(
+    request: Request,
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
@@ -220,9 +227,8 @@ async def update_project(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.post("/api/v1/organizations/{org_id}/projects/{project_id}/archive", status_code=status.HTTP_200_OK, response_model=ProjectArchiveResponse)
+@router.post("/api/v1/projects/{project_id}/archive", status_code=status.HTTP_200_OK, response_model=ProjectArchiveResponse)
 async def archive_project(
-    org_id: UUID,
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
@@ -231,19 +237,16 @@ async def archive_project(
     """Endpoint para archivar un proyecto.
 
     Atributos:
-        - org_id: UUID - El ID de la organización.
         - project_id: UUID - El ID del proyecto a archivar.
         - current_user: Usuario autenticado con permisos del token JWT.
 
     Retorna:
         - Un diccionario con el ID y nombre del proyecto archivado.
-        - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.
-        - Lanza HTTPException con status 404 si la organización o el proyecto no existen.
+        - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.
+        - Lanza HTTPException con status 404 si el proyecto no existe.
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        if project_access.project and project_access.project.organization_id != org_id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_PROYECTO_NO_ORGANIZACION)
         project = await use_case.execute(project_id=project_id)
         return {"id": str(project.id), "name": project.name, "is_archived": project.is_archived}
     except HTTPException:
@@ -254,9 +257,8 @@ async def archive_project(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.post("/api/v1/organizations/{org_id}/projects/{project_id}/unarchive", status_code=status.HTTP_200_OK, response_model=ProjectArchiveResponse)
+@router.post("/api/v1/projects/{project_id}/unarchive", status_code=status.HTTP_200_OK, response_model=ProjectArchiveResponse)
 async def unarchive_project(
-    org_id: UUID,
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.ARCHIVE_PROJECT))],
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
@@ -265,19 +267,16 @@ async def unarchive_project(
     """Endpoint para desarchivar un proyecto.
 
     Atributos:
-        - org_id: UUID - El ID de la organización.
         - project_id: UUID - El ID del proyecto a desarchivar.
         - current_user: Usuario autenticado con permisos del token JWT.
 
     Retorna:
         - Un diccionario con el ID, nombre y estado del proyecto desarchivado.
-        - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.
-        - Lanza HTTPException con status 404 si la organización o el proyecto no existen.
+        - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.
+        - Lanza HTTPException con status 404 si el proyecto no existe.
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        if project_access.project and project_access.project.organization_id != org_id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_PROYECTO_NO_ORGANIZACION)
         project = await use_case.execute(project_id=project_id)
         return {"id": str(project.id), "name": project.name, "is_archived": project.is_archived}
     except HTTPException:

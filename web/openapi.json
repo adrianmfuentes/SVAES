@@ -1090,14 +1090,14 @@
         }
       }
     },
-    "/api/v1/organizations/{org_id}/projects/{project_id}/archive": {
+    "/api/v1/projects/{project_id}/archive": {
       "post": {
         "tags": [
           "Organizations"
         ],
         "summary": "Archive Project",
-        "description": "Endpoint para archivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre del proyecto archivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
-        "operationId": "archive_project_api_v1_organizations__org_id__projects__project_id__archive_post",
+        "description": "Endpoint para archivar un proyecto.\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a archivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID y nombre del proyecto archivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "operationId": "archive_project_api_v1_projects__project_id__archive_post",
         "security": [
           {
             "HTTPBearer": []
@@ -1105,9 +1105,19 @@
         ],
         "parameters": [
           {
-            "name": "org_id",
+            "name": "project_id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "query",
+            "required": false,
             "schema": {
               "anyOf": [
                 {
@@ -1119,16 +1129,6 @@
                 }
               ],
               "title": "Org Id"
-            }
-          },
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
             }
           }
         ],
@@ -1156,14 +1156,14 @@
         }
       }
     },
-    "/api/v1/organizations/{org_id}/projects/{project_id}/unarchive": {
+    "/api/v1/projects/{project_id}/unarchive": {
       "post": {
         "tags": [
           "Organizations"
         ],
         "summary": "Unarchive Project",
-        "description": "Endpoint para desarchivar un proyecto.\n\nAtributos:\n    - org_id: UUID - El ID de la organización.\n    - project_id: UUID - El ID del proyecto a desarchivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del proyecto desarchivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso a la organización.\n    - Lanza HTTPException con status 404 si la organización o el proyecto no existen.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
-        "operationId": "unarchive_project_api_v1_organizations__org_id__projects__project_id__unarchive_post",
+        "description": "Endpoint para desarchivar un proyecto.\n\nAtributos:\n    - project_id: UUID - El ID del proyecto a desarchivar.\n    - current_user: Usuario autenticado con permisos del token JWT.\n\nRetorna:\n    - Un diccionario con el ID, nombre y estado del proyecto desarchivado.\n    - Lanza HTTPException con status 403 si el usuario no tiene acceso al proyecto.\n    - Lanza HTTPException con status 404 si el proyecto no existe.\n    - Lanza HTTPException con status 500 para cualquier error inesperado.",
+        "operationId": "unarchive_project_api_v1_projects__project_id__unarchive_post",
         "security": [
           {
             "HTTPBearer": []
@@ -1171,9 +1171,19 @@
         ],
         "parameters": [
           {
-            "name": "org_id",
+            "name": "project_id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "query",
+            "required": false,
             "schema": {
               "anyOf": [
                 {
@@ -1185,16 +1195,6 @@
                 }
               ],
               "title": "Org Id"
-            }
-          },
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
             }
           }
         ],

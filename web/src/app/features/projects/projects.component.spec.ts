@@ -114,7 +114,7 @@ describe('ProjectsComponent', () => {
       component.confirmArchive(mockProjects[0]);
       component.archive();
 
-      httpCtrl.expectOne('/api/v1/organizations/org-1/projects/proj-1/archive').flush('', { status: 500, statusText: 'Error' });
+      httpCtrl.expectOne('/api/v1/projects/proj-1/archive').flush('', { status: 500, statusText: 'Error' });
       fixture.detectChanges();
 
       expect(component.archiving()).toBe(false);
@@ -130,7 +130,7 @@ describe('ProjectsComponent', () => {
     it('should unarchive project successfully', () => {
       component.unarchive(mockProjects[2]);
 
-      const req = httpCtrl.expectOne('/api/v1/organizations/org-1/projects/proj-3/unarchive');
+      const req = httpCtrl.expectOne('/api/v1/projects/proj-3/unarchive');
       expect(req.request.method).toBe('POST');
       req.flush({});
       fixture.detectChanges();

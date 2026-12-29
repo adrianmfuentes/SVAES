@@ -379,7 +379,7 @@ async def forgot_password(
     use_case: Annotated[RequestPasswordReset, Depends(provide_request_password_reset)],
 ):
     await use_case.execute(payload.email)
-    return {"message": "Si el correo est? registrado, recibir?s un enlace para restablecer tu contrase?a."}
+    return {"message": "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."}
 
 
 @router.post("/api/v1/auth/reset-password", response_model=MessageResponse)
@@ -395,7 +395,7 @@ async def reset_password(
         raise HTTPException(status_code=status.HTTP_410_GONE, detail=str(exc)) from exc
     except ValidationError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    return {"message": "Contrase?a actualizada correctamente."}
+    return {"message": "Contraseña actualizada correctamente."}
 
 
 @router.post("/api/v1/auth/logout", status_code=status.HTTP_204_NO_CONTENT)

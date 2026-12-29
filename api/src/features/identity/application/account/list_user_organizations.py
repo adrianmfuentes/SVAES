@@ -11,7 +11,7 @@ class ListUserOrganizations:
     def __init__(self, user_membership_repository: Optional[IUserMembershipRepository] = None) -> None:
         self._membership_repo = user_membership_repository
 
-    async def execute(self, user_id: UUID) -> List[UserMembership]:
+    async def execute(self, user_id: UUID, skip: int = 0, limit: Optional[int] = None) -> List[UserMembership]:
         if not self._membership_repo:
             return []
-        return await self._membership_repo.list_by_user(user_id)
+        return await self._membership_repo.list_by_user(user_id, skip, limit)

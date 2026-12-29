@@ -19,10 +19,10 @@ class ActivateAccount:
     async def execute(self, token: str, password: str) -> str:
         user = await self._users.get_by_activation_token(token)
         if not user:
-            raise ValidationError("Token de activaci?n inv?lido.")
+            raise ValidationError("Token de activación inválido.")
         expiry = as_utc(user.activation_token_expiry)
         if expiry and expiry < self._clock.now():
-            raise AccountTokenExpired("El token de activaci?n ha expirado.")
+            raise AccountTokenExpired("El token de activación ha expirado.")
 
         user.hashed_password = await asyncio.to_thread(self._passwords.hash_password, password)
         user.is_active = True

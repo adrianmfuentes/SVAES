@@ -1,4 +1,5 @@
 """Regresiones de los cinco hallazgos críticos de la auditoría del 2026-12-24."""
+import inspect
 import hashlib
 import hmac
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -142,9 +143,9 @@ class TestGlobalReleaseListing:
         service = AsyncMock()
         service.list_org_releases = AsyncMock(return_value=[])
         user = MagicMock(role=role, organization_id=organization_id)
-        result = await list_global_releases(
-            current_user=user, list_organization_releases=MagicMock(execute=service.list_org_releases),
-            page=MagicMock(slice=list),
+        result = await inspect.unwrap(list_global_releases)(
+            request=MagicMock(), current_user=user, list_organization_releases=MagicMock(execute=service.list_org_releases),
+            page=MagicMock(window=list, skip=0, fetch=101),
         )
         return result, service
 
@@ -155,7 +156,7 @@ class TestGlobalReleaseListing:
 
     async def test_admin_still_lists_everything(self):
         _, service = await self._list(UserRole.U3, None)
-        service.list_org_releases.assert_awaited_once_with(organization_id=None)
+        service.list_org_releases.assert_awaited_once_with(organization_id=None, skip=0, limit=101)
 
 
 # ── C3: el webhook de tag persiste el artefacto ──────────────────────────────

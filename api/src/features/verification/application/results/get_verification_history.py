@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from uuid import UUID
 
 from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
@@ -19,8 +19,8 @@ class GetVerificationHistory:
         self._release_repo = release_repository
         self._verification_repo = verification_repository
 
-    async def execute(self, release_id: UUID) -> List[VerificationResult]:
+    async def execute(self, release_id: UUID, skip: int = 0, limit: Optional[int] = None) -> List[VerificationResult]:
         release = await self._release_repo.get_by_id(release_id)
         if not release:
             raise ValidationError(RELEASE_NOT_FOUND)
-        return await self._verification_repo.find_by_release(release_id)
+        return await self._verification_repo.find_by_release(release_id, skip, limit)

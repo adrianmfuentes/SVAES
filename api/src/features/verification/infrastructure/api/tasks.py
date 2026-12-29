@@ -1,6 +1,7 @@
 from typing import Annotated, Optional
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.infrastructure.http.authorization import require_task_access
 from shared.infrastructure.queue.celery_app import celery_app
@@ -31,8 +32,10 @@ class TaskStatusResponse(BaseModel):
 
 
 @router.get("/api/v1/tasks/{task_id}", response_model=TaskStatusResponse, openapi_extra=API_KEY_ACCESS)
+@rate_limit_api_key()
 @handle_internal_errors
 async def get_task_status(
+    request: Request,
     task_id: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[GetTaskStatus, Depends(provide_get_task_status)],

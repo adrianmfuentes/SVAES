@@ -52,8 +52,8 @@ async def list_public_feedback(
 ):
     if not settings.feedback_sync_key or x_feedback_sync_key != settings.feedback_sync_key:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
-    rows = await use_case.execute()
-    return page.slice([
+    rows = await use_case.execute(skip=page.skip, limit=page.fetch)
+    return page.window([
         {"name": row.name, "rating": row.rating, "comments": row.comments, "created_at": row.created_at.isoformat()}
         for row in rows
     ])

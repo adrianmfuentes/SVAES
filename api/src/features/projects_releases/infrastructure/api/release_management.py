@@ -1,7 +1,8 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Annotated, Optional
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.infrastructure.http.authentication import CurrentUser
 from shared.infrastructure.http.authorization import (
     ProjectAccess,
@@ -71,7 +72,9 @@ class ReleaseUpdateRequest(BaseModel):
 
 
 @router.post("/api/v1/projects/{project_id}/releases", status_code=status.HTTP_201_CREATED, openapi_extra=API_KEY_ACCESS, response_model=ReleaseCreatedResponse)
+@rate_limit_api_key()
 async def create_release(
+    request: Request,
     project_id: UUID,
     payload: ReleaseCreateRequest,
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
@@ -112,8 +115,10 @@ async def create_release(
 
 
 @router.get("/api/v1/projects/{project_id}/releases", openapi_extra=API_KEY_ACCESS, response_model=list[ReleaseSummary])
+@rate_limit_api_key()
 @handle_internal_errors
 async def list_releases(
+    request: Request,
     project_id: UUID,
     project_access: Annotated[ProjectAccess, Depends(require_project_access())],
     use_case: Annotated[ListReleases, Depends(provide_list_releases)],
@@ -131,8 +136,8 @@ async def list_releases(
         - 403 Forbidden si el usuario no tiene acceso al proyecto
         - 500 Internal Server Error para cualquier otro error inesperado
     """
-    releases = await use_case.execute(project_id=project_id)
-    return page.slice([
+    releases = await use_case.execute(project_id=project_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(r.id),
             "name": r.name,
@@ -147,8 +152,10 @@ async def list_releases(
 
 
 @router.get("/api/v1/releases", openapi_extra=API_KEY_ACCESS, response_model=list[GlobalReleaseSummary])
+@rate_limit_api_key()
 @handle_internal_errors
 async def list_global_releases(
+    request: Request,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     list_organization_releases: Annotated[ListOrganizationReleases, Depends(provide_list_organization_releases)],
     page: Annotated[Pagination, Depends()],
@@ -157,8 +164,8 @@ async def list_global_releases(
     # None significa "todas las organizaciones": solo válido para el administrador global.
     if org_id is None and current_user.role != UserRole.U3:
         return []
-    releases = await list_organization_releases.execute(organization_id=org_id)
-    return page.slice([
+    releases = await list_organization_releases.execute(organization_id=org_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(r.id),
             "name": r.name,
@@ -171,7 +178,9 @@ async def list_global_releases(
 
 
 @router.get("/api/v1/releases/{id}", openapi_extra=API_KEY_ACCESS, response_model=ReleaseResponse)
+@rate_limit_api_key()
 async def get_release(
+    request: Request,
     id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_release_access())],
@@ -201,8 +210,10 @@ async def get_release(
 
 
 @router.patch("/api/v1/releases/{id}", openapi_extra=API_KEY_ACCESS, response_model=ReleaseResponse)
+@rate_limit_api_key()
 @handle_internal_errors
 async def update_release(
+    request: Request,
     id: UUID,
     payload: ReleaseUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.UPDATE_OWN_RELEASES))],

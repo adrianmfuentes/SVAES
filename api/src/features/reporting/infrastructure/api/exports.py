@@ -3,10 +3,11 @@ import tempfile
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from fastapi.responses import FileResponse
 
 from features.reporting.application.ports.i_report_sources import IVerificationResultLookup
+from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import Permission
 from shared.infrastructure.api_errors import ERROR_INTERNO
 from shared.infrastructure.http.authentication import CurrentUser
@@ -28,7 +29,9 @@ router = APIRouter(tags=["Releases"])
 
 
 @router.get("/api/v1/releases/{id}/results/{rid}/export", status_code=status.HTTP_200_OK, openapi_extra=API_KEY_ACCESS, response_class=FileResponse, responses={200: {"content": {"application/pdf": {}}}})
+@rate_limit_api_key()
 async def export_verification_result_pdf(
+    request: Request,
     id: UUID,
     rid: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_OWN_HISTORY))],
@@ -72,7 +75,9 @@ async def export_verification_result_pdf(
 
 
 @router.get("/api/v1/projects/{project_id}/results/export", status_code=status.HTTP_200_OK, openapi_extra=API_KEY_ACCESS, response_class=FileResponse, responses={200: {"content": {"text/csv": {}}}})
+@rate_limit_api_key()
 async def export_project_results_csv(
+    request: Request,
     project_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.VIEW_ORG_PROJECTS))],
     _: Annotated[None, Depends(require_project_access())],

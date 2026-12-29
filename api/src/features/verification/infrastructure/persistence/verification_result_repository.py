@@ -60,12 +60,14 @@ class SqlVerificationResultRepository(IVerificationResultRepository):
                 executed_at=cast(datetime, result_row.executed_at),
             )
 
-    async def find_by_release(self, release_id: uuid.UUID) -> List[VerificationResult]:
+    async def find_by_release(self, release_id: uuid.UUID, skip: int = 0, limit: Optional[int] = None) -> List[VerificationResult]:
         async with AsyncSessionLocal() as session:
             result = await session.execute(
                 select(VerificationResultModel)
                 .where(VerificationResultModel.release_id == release_id)
-                .order_by(VerificationResultModel.executed_at.desc())
+                .order_by(VerificationResultModel.executed_at.desc(), VerificationResultModel.id)
+                .offset(skip)
+                .limit(limit)
             )
             result_rows = result.scalars().all()
 

@@ -924,11 +924,10 @@ class TestOrganizationServiceGaps:
 
         org1 = Organization(id=uuid4(), name="o1", slug="o1")
         org2 = Organization(id=uuid4(), name="o2", slug="o2")
-        org_repo.list_all = AsyncMock(return_value=[org1, org2])
 
         p1 = Project(id=uuid4(), name="p1", organization_id=org1.id, description="d", profile_id=uuid4())
         p2 = Project(id=uuid4(), name="p2", organization_id=org2.id, description="d", profile_id=uuid4())
-        project_repo.list_by_organization = AsyncMock(side_effect=[[p1], [p2]])
+        project_repo.list_in_active_organizations = AsyncMock(return_value=[p1, p2])
 
         user_repo.get_by_id = AsyncMock(return_value=_make_user(role=UserRole.U3))
 

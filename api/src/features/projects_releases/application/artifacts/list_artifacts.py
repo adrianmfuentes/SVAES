@@ -15,8 +15,8 @@ class ListArtifacts:
         self._artifact_repo = artifact_repository
         self._release_repo = release_repository
 
-    async def execute(self, release_id: UUID) -> List[Artifact]:
+    async def execute(self, release_id: UUID, skip: int = 0, limit: int = 100) -> List[Artifact]:
         release = await self._release_repo.get_by_id(release_id)
         if not release:
             raise ValidationError(RELEASE_NOT_FOUND)
-        return await self._artifact_repo.find_by_release(release_id)
+        return await self._artifact_repo.find_by_release(release_id, skip, limit)

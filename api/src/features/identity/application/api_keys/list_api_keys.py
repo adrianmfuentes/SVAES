@@ -1,4 +1,4 @@
-from typing import List
+from typing import Optional, List
 from uuid import UUID
 
 from features.identity.application.ports.i_api_key_repository import IAPIKeyRepository
@@ -10,8 +10,8 @@ class ListApiKeys:
     def __init__(self, api_key_repository: IAPIKeyRepository) -> None:
         self._repo = api_key_repository
 
-    async def execute(self, user_id: UUID) -> List[dict]:
-        keys = await self._repo.list_by_user(user_id)
+    async def execute(self, user_id: UUID, skip: int = 0, limit: Optional[int] = None) -> List[dict]:
+        keys = await self._repo.list_by_user(user_id, skip, limit)
         return [
             {
                 "id": str(k.id),

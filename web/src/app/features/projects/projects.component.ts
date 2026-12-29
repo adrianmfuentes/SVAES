@@ -65,7 +65,7 @@ export class ProjectsComponent implements OnInit {
     if (!project) return;
     this.archiving.set(true);
 
-    this.projectService.archive(this.orgId, project.id)
+    this.projectService.archive(project.id)
       .pipe(catchError(() => {
         this.archiving.set(false);
         return of(null);
@@ -80,7 +80,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   unarchive(project: Project): void {
-    this.projectService.unarchive(this.orgId, project.id)
+    this.projectService.unarchive(project.id)
       .pipe(catchError(() => of(null)))
       .subscribe(res => {
         if (res === null) return;

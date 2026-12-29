@@ -64,8 +64,8 @@ async def list_custom_roles(
         - 403 Forbidden si el usuario no tiene acceso.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    roles = await list_roles.execute(organization_id=org_id)
-    return page.slice([
+    roles = await list_roles.execute(organization_id=org_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(r.id),
             "name": r.name,

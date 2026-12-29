@@ -55,6 +55,7 @@ class SqlArtifactRepository(IArtifactRepository):
             result = await session.execute(
                 select(ArtifactModel)
                 .where(ArtifactModel.release_id == release_id)
+                .order_by(ArtifactModel.created_at, ArtifactModel.id)
                 .offset(skip)
                 .limit(limit)
             )
