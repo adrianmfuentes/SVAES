@@ -49,33 +49,20 @@ $gutter: 2.25rem;
   background: var(--bg-2);
 }
 
+.explain {
+  margin-top: 0.75rem;
+  color: var(--fg-2);
+  font-size: var(--fs-base);
+}
+
 // What the pointer or keyboard is on, written out.
 .readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
   min-height: 2.75rem;
   margin-top: 1rem;
   padding: 0.5rem 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  color: var(--fg-2);
   font-size: var(--fs-sm);
-
-  &__date {
-    @include dash.mono;
-
-    color: var(--fg);
-    font-weight: 700;
-  }
-
-  &__rate {
-    @include dash.mono;
-
-    color: var(--fg);
-    font-size: var(--fs-lg);
-  }
 }
 
 .figure {
@@ -83,33 +70,13 @@ $gutter: 2.25rem;
   margin-top: 1rem;
 }
 
-.sub {
-  margin-bottom: 0.875rem;
-  padding-left: $gutter;
-  color: var(--fg-2);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-
-  & + .panel + & {
-    margin-top: 0.75rem;
-  }
-}
-
 .panel {
   display: grid;
   grid-template-columns: $gutter minmax(0, 1fr);
   grid-template-rows: auto auto;
 
-  &--rate {
-    --plot-h: 11rem;
-  }
-
-  &--prob {
-    --plot-h: 5rem;
-  }
-
   &--count {
-    --plot-h: 4.5rem;
+    --plot-h: 14rem;
   }
 }
 
@@ -128,33 +95,12 @@ $gutter: 2.25rem;
     right: 0.5rem;
     line-height: 1;
     transform: translateY(50%);
-
-    &--key {
-      color: var(--fg);
-      font-weight: 700;
-    }
   }
 }
 
 .plot {
   position: relative;
   height: var(--plot-h);
-
-  &__line {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-
-    polyline {
-      fill: none;
-      stroke: var(--fg-3);
-      stroke-width: 1.5;
-      vector-effect: non-scaling-stroke;
-    }
-  }
 }
 
 .rule {
@@ -168,62 +114,6 @@ $gutter: 2.25rem;
     border-top-color: var(--line-strong);
   }
 
-  // The 80 % threshold: the app's line between "regular" and "bueno".
-  &--key {
-    border-top: 1px dashed var(--fg-2);
-  }
-}
-
-// Interval: a whisker with end caps, the standard error bar.
-.whisker {
-  position: absolute;
-  width: 2px;
-  background: var(--fg-3);
-  transform: translateX(-1px);
-
-  &::before,
-  &::after {
-    position: absolute;
-    left: 50%;
-    width: 0.625rem;
-    height: 2px;
-    background: inherit;
-    transform: translateX(-50%);
-    content: '';
-  }
-
-  &::before {
-    top: 0;
-  }
-
-  &::after {
-    bottom: 0;
-  }
-
-  &.is-active {
-    background: var(--accent);
-  }
-}
-
-.dot {
-  position: absolute;
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 2px solid var(--bg);
-  border-radius: 50%;
-  background: var(--fg);
-  transform: translate(-50%, 50%);
-
-  &.is-active {
-    background: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent);
-  }
-
-  // Probability marks are squares so they read as a different quantity from the rate dots.
-  &--square {
-    border-radius: 0;
-    transform: translate(-50%, 50%) rotate(45deg);
-  }
 }
 
 .bar {
@@ -332,40 +222,6 @@ $gutter: 2.25rem;
   width: 1rem;
   height: 0.75rem;
   border: 1px solid var(--line-strong);
-
-  &--dot {
-    position: relative;
-    border: 0;
-    background: linear-gradient(var(--fg-3), var(--fg-3)) center / 2px 100% no-repeat;
-
-    &::after {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 50%;
-      background: var(--fg);
-      transform: translate(-50%, -50%);
-      content: '';
-    }
-  }
-
-  &--sq {
-    position: relative;
-    border: 0;
-
-    &::after {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0.5rem;
-      height: 0.5rem;
-      background: var(--fg);
-      transform: translate(-50%, -50%) rotate(45deg);
-      content: '';
-    }
-  }
 
   &--valid {
     @include dash.fill(valid);

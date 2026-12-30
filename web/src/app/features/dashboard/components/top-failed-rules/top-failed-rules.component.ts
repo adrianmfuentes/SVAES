@@ -1,6 +1,5 @@
 import { Component, Input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
 import { FailedRule } from '../../services/dashboard.service';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { TranslationService } from '../../../../core/i18n/translation.service';
@@ -8,7 +7,7 @@ import { TranslationService } from '../../../../core/i18n/translation.service';
 @Component({
   selector: 'app-top-failed-rules',
   standalone: true,
-  imports: [RouterLink, DecimalPipe, TranslatePipe],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './top-failed-rules.component.html',
   styleUrls: ['./top-failed-rules.component.scss'],
 })

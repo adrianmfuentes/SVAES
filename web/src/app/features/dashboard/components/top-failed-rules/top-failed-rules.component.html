@@ -8,15 +8,15 @@
   } @else if (rules.length === 0) {
     <p class="empty">{{ 'dashboard.no_failed_rules' | t }}</p>
   } @else {
+    <p class="explain">{{ 'dashboard.rules_explain' | t }}</p>
     <ol class="list">
       @for (rule of rules.slice(0, 5); track rule.rule_id) {
         <li>
           <a class="row" [routerLink]="['/app/releases']" [queryParams]="{ rule_id: rule.rule_id, period: activePeriod }">
             <span class="row__id">{{ rule.rule_id }}</span>
             <span class="row__name">{{ translateRuleName(rule.rule_id, rule.rule_name) }}</span>
-            <span class="row__count">{{ rule.count }}</span>
-            <span class="row__track" aria-hidden="true"><span class="row__fill" [style.width.%]="rule.percentage"></span></span>
-            <span class="row__pct">{{ rule.percentage | number: '1.0-1' }}%</span>
+            <span class="row__count">{{ (rule.count === 1 ? 'dashboard.rule_times_one' : 'dashboard.rule_times_other') | t: { n: rule.count } }}</span>
+            <span class="row__track" aria-hidden="true"><span class="row__fill" [style.width.%]="(rule.count / rules[0].count) * 100"></span></span>
           </a>
         </li>
       }

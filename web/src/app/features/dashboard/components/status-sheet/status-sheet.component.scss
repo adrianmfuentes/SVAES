@@ -178,43 +178,6 @@
   }
 }
 
-.method {
-  margin-top: 0.5rem;
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  line-height: 1.4;
-}
-
-.stats {
-  display: grid;
-  margin-top: 1.25rem;
-
-  &__row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 2rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-base);
-
-    &:first-child {
-      border-top: 1px solid var(--line);
-    }
-  }
-
-  dt {
-    color: var(--fg-2);
-  }
-
-  dd {
-    @include dash.mono;
-
-    margin: 0;
-    font-size: var(--fs-base);
-    white-space: nowrap;
-  }
-}
 
 // ───────────────────────── Releases by verdict: a ruler with one tick per release
 .ruler-wrap {
@@ -312,6 +275,13 @@
 }
 
 // Pinned to the bottom of each block so the two measurements end on the same line.
+.explain {
+  margin-top: 1.25rem;
+  color: var(--fg-2);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
 .foot {
   @include dash.mono;
 

@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { DashboardMetrics } from '../../services/dashboard.service';
-import { credibleInterval, nextPasses, probAboveTarget, validRunNeeded } from '../../stats';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 
 export type PassZone = 'poor' | 'fair' | 'good';
@@ -17,33 +16,6 @@ export interface ReleaseSegment {
   readonly kind: 'invalid' | 'pending' | 'valid' | 'other';
   readonly labelKey: string;
   readonly count: number;
-}
-
-export interface PassStats {
-  readonly k: number;
-  readonly n: number;
-  /** Credible 95 % interval for the true pass rate, in percent. */
-  readonly ci: { readonly lo: number; readonly hi: number };
-  /** Probability, in percent, that the true rate is at or above the target. */
-  readonly prob: number;
-  /** Probability, in percent, that the next verification passes. */
-  readonly next: number;
-  /** Valid verifications in a row still needed to be sure of the target; 0 if already; null if out of reach. */
-  readonly needed: number | null;
-}
-
-/** Bayesian figures behind the pass rate. They hold for any number of verifications, including none. */
-export function passStats(m: DashboardMetrics): PassStats {
-  const n = m.total_verifications;
-  const k = Math.min(n, Math.max(0, Math.round((m.pass_rate / 100) * n)));
-  return {
-    k,
-    n,
-    ci: credibleInterval(k, n),
-    prob: probAboveTarget(k, n),
-    next: nextPasses(k, n),
-    needed: validRunNeeded(k, n),
-  };
 }
 
 /** Above this many releases a tick per release stops being legible. */
@@ -75,16 +47,9 @@ export class StatusSheetComponent {
     return Math.min(100, Math.max(0, this.metrics?.pass_rate ?? 0));
   }
 
-  private statsFor: DashboardMetrics | null = null;
-  private statsValue: PassStats | null = null;
-
-  get stats(): PassStats | null {
-    if (!this.metrics) return null;
-    if (this.statsFor !== this.metrics) {
-      this.statsFor = this.metrics;
-      this.statsValue = passStats(this.metrics);
-    }
-    return this.statsValue;
+  /** Verifications that came out valid, recovered from the rate the API sends. */
+  get validVerifications(): number {
+    return Math.round((this.rate / 100) * (this.metrics?.total_verifications ?? 0));
   }
 
   get zone(): PassZone {

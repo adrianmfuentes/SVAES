@@ -114,7 +114,7 @@ describe('render de pantallas', () => {
       fixture.componentRef.setInput(name, value);
       fixture.detectChanges();
     }
-    expect(fixture.nativeElement.querySelector('svg')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.bar')).toHaveLength(3);
   });
 
   it('diálogo de importación', () => {

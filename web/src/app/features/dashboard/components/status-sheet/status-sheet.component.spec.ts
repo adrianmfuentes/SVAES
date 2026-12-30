@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { StatusSheetComponent, passStats, passZone } from './status-sheet.component';
+import { StatusSheetComponent } from './status-sheet.component';
 import { DashboardMetrics } from '../../services/dashboard.service';
 import { TranslationService } from '../../../../core/i18n/translation.service';
 
@@ -39,6 +39,11 @@ describe('StatusSheetComponent', () => {
     expect(host.querySelectorAll('.legend__item')).toHaveLength(4);
     expect(host.querySelector('.sr-only')?.textContent).toContain('40');
     expect(host.querySelector('.gauge')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('says how many verifications came out valid', () => {
+    component.metrics = metrics();
+    expect(component.validVerifications).toBe(2);
   });
 
   it('shows the error instead of the figures', () => {

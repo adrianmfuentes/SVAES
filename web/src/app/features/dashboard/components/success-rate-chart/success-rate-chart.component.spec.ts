@@ -34,6 +34,13 @@ describe('SuccessRateChartComponent', () => {
     return component.points;
   };
 
+  it('describes each day with its counts by verdict', () => {
+    const [point] = load([day('2026-11-01', 2, 0, 1)]);
+    expect(point.n).toBe(3);
+    expect(point.summary).toContain('"valid":2');
+    expect(point.summary).toContain('"invalid":1');
+  });
+
   it('moves between days with the arrow keys, clamped at both ends', () => {
     load([day('2026-11-01', 1, 0, 0), day('2026-11-02', 1, 0, 0), day('2026-11-03', 1, 0, 0)]);
     const key = (k: string) => component.onKeydown(new KeyboardEvent('keydown', { key: k }));
