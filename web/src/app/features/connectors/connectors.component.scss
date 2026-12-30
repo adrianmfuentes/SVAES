@@ -1,27 +1,16 @@
 @use '../../shared/styles/app-page' as r;
 @use '../dashboard/dash';
-@use '../../shared/styles/admin-list' as list;
 
 :host {
   @include r.page;
 }
 
 @include r.buttons;
-@include r.register;
 @include r.form;
-@include list.styles;
 
 .connectors-page {
   max-width: 96rem;
   margin-inline: auto;
-}
-
-.empty-wrap {
-  padding-block: 0.5rem;
-}
-
-.type-chip {
-  @include r.tag;
 }
 
 // Status: filled, hollow or striped square plus the word.
@@ -61,4 +50,234 @@
 
 app-modal .btn-secondary.btn-sm {
   flex: none;
+}
+
+.page-lede,
+.note {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--fg-2);
+  line-height: 1.6;
+}
+
+.note {
+  margin-bottom: 1rem;
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 1rem;
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+
+  strong {
+    @include dash.mono;
+
+    color: var(--fg);
+    font-size: var(--fs-lg);
+  }
+
+  &__bad,
+  &__bad strong {
+    color: var(--bad);
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  @include dash.panel;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+
+  &--off .mono-tile,
+  &--off .card__name {
+    opacity: 0.55;
+  }
+
+  &--error {
+    border-color: var(--bad);
+  }
+
+  &__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: var(--fs-base);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  &__kind,
+  &__meta,
+  &__hint {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+  }
+
+  &__hint {
+    color: var(--bad);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  &__toggle {
+    margin-left: auto;
+  }
+}
+
+.mono-tile {
+  @include dash.mono;
+
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  font-weight: 700;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+
+.empty-state {
+  @include dash.panel;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  color: var(--fg-2);
+  text-align: center;
+
+  &__title {
+    color: var(--fg);
+    font-weight: 800;
+  }
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 0.5rem;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+
+  input {
+    width: auto;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    font-weight: 700;
+  }
+}
+
+.stepper {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+
+    &--done {
+      border-bottom-color: var(--accent);
+    }
+
+    &[aria-current='step'] {
+      border-bottom-color: var(--accent);
+      color: var(--fg);
+      font-weight: 700;
+    }
+  }
+
+  &__n {
+    @include dash.mono;
+  }
+}
+
+// Fixed height: the dialog keeps its size across steps and long forms scroll inside it.
+.wizard__body {
+  height: min(22rem, 50vh);
+  overflow-y: auto;
+  // Room for the focus ring, which overflow would otherwise clip.
+  padding: 4px;
+
+  .choices {
+    margin-bottom: 0;
+  }
+}
+
+.wizard__cancel {
+  margin-right: auto;
+}
+
+.field-error {
+  margin: 0.375rem 0 0.75rem;
+  color: var(--bad);
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }

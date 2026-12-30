@@ -121,12 +121,7 @@
             <button
               type="submit"
               class="btn btn--primary btn--block"
-              [disabled]="loginForm.invalid || loading || cooldownSeconds > 0"
-              [title]="
-                loginForm.invalid
-                  ? ('common.disabled_tooltip.form_invalid' | t)
-                  : ('common.disabled_tooltip.operation_in_progress' | t)
-              "
+              [disabled]="loading || cooldownSeconds > 0"
             >
               @if (!loading && cooldownSeconds === 0) {
                 <span>{{ 'login.submit' | t }}</span>
@@ -210,12 +205,7 @@
             <button
               type="submit"
               class="btn btn--primary btn--block"
-              [disabled]="totpForm.invalid || loading || cooldownSeconds > 0"
-              [title]="
-                totpForm.invalid
-                  ? ('common.disabled_tooltip.form_invalid' | t)
-                  : ('common.disabled_tooltip.operation_in_progress' | t)
-              "
+              [disabled]="loading || cooldownSeconds > 0"
             >
               @if (!loading && cooldownSeconds === 0) {
                 <span>{{ 'login.2fa_verify' | t }}</span>
@@ -274,12 +264,7 @@
             <button
               type="submit"
               class="btn btn--primary btn--block"
-              [disabled]="forgotForm.invalid || loading"
-              [title]="
-                forgotForm.invalid
-                  ? ('common.disabled_tooltip.form_invalid' | t)
-                  : ('common.disabled_tooltip.operation_in_progress' | t)
-              "
+              [disabled]="loading"
             >
               @if (!loading) {
                 <span>{{ 'forgot_password.submit' | t }}</span>

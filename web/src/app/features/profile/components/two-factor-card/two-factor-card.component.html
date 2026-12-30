@@ -91,12 +91,7 @@
               <button
                 type="submit"
                 class="btn-primary"
-                [disabled]="totpEnableForm.invalid || totpLoading()"
-                [title]="
-                  totpEnableForm.invalid
-                    ? ('common.disabled_tooltip.form_invalid' | t)
-                    : ('common.disabled_tooltip.operation_in_progress' | t)
-                "
+                [disabled]="totpLoading()"
               >
                 {{
                   totpLoading() ? ('common.loading' | t) : ('profile_page.2fa_enable_btn' | t)
@@ -154,12 +149,7 @@
             type="submit"
             class="btn-danger-sm"
             style="padding: 0.5625rem 1rem"
-            [disabled]="totpDisableForm.invalid || totpLoading()"
-            [title]="
-              totpDisableForm.invalid
-                ? ('common.disabled_tooltip.form_invalid' | t)
-                : ('common.disabled_tooltip.operation_in_progress' | t)
-            "
+            [disabled]="totpLoading()"
           >
             {{
               totpLoading() ? ('common.loading' | t) : ('profile_page.2fa_disable_btn' | t)

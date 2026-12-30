@@ -61,12 +61,7 @@
             <button
               type="submit"
               class="btn-primary"
-              [disabled]="nameForm.invalid || nameSaving()"
-              [title]="
-                nameForm.invalid
-                  ? ('common.disabled_tooltip.form_invalid' | t)
-                  : ('common.disabled_tooltip.operation_in_progress' | t)
-              "
+              [disabled]="nameSaving()"
             >
               {{ nameSaving() ? ('profile_page.saving' | t) : ('profile_page.save_name_btn' | t) }}
             </button>
@@ -151,12 +146,7 @@
                 <button
                   type="submit"
                   class="btn-primary"
-                  [disabled]="orgForm.invalid || orgCreating()"
-                  [title]="
-                    orgForm.invalid
-                      ? ('common.disabled_tooltip.form_invalid' | t)
-                      : ('common.disabled_tooltip.operation_in_progress' | t)
-                  "
+                  [disabled]="orgCreating()"
                 >
                   {{
                     orgCreating()
@@ -244,12 +234,7 @@
             <button
               type="submit"
               class="btn-primary"
-              [disabled]="pwForm.invalid || pwSaving()"
-              [title]="
-                pwForm.invalid
-                  ? ('common.disabled_tooltip.form_invalid' | t)
-                  : ('common.disabled_tooltip.operation_in_progress' | t)
-              "
+              [disabled]="pwSaving()"
             >
               {{ pwSaving() ? ('profile_page.saving' | t) : ('profile_page.change_pw_btn' | t) }}
             </button>

@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,7 +16,6 @@ import {
   ConnectorTypesResponse,
   ConnectorService,
 } from './services/connector.service';
-import { DataTableComponent } from '../../shared/ui/data-table/data-table.component';
 import { ModalComponent } from '../../shared/ui/modal/modal.component';
 
 interface Connector {
@@ -34,7 +34,7 @@ interface Connector {
 @Component({
   selector: 'app-connectors',
   standalone: true,
-  imports: [ModalComponent, DataTableComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ModalComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './connectors.component.html',
   styleUrls: ['./connectors.component.scss'],
 })
@@ -74,6 +74,12 @@ export class ConnectorsComponent implements OnInit {
   availableImplementations = signal<ConnectorImplementation[]>([]);
   currentConfigSchema = signal<Record<string, ConfigSchemaField>>({});
   configFields = signal<{key: string, label: string, required: boolean, sensitive?: boolean, type?: string, options?: ConfigSchemaOption[]}[]>([]);
+
+  /** Step of the creation wizard: category, system, settings. Editing goes straight to the last. */
+  step = signal(1);
+  /** Set when "next" is pressed with nothing chosen. */
+  pickError = signal(false);
+  readonly stepLabels = ['connectors.category_label', 'connectors.system_label', 'connectors.step_config'];
 
   connectorForm = this.fb.group({
     name: ['', [Validators.required]],
@@ -131,6 +137,8 @@ export class ConnectorsComponent implements OnInit {
   }
 
   openCreate(): void {
+    this.step.set(1);
+    this.pickError.set(false);
     this.editingConnector.set(null);
     this.selectedType.set(null);
     this.selectedImplementation.set(null);
@@ -145,6 +153,7 @@ export class ConnectorsComponent implements OnInit {
   }
 
   openEdit(c: Connector): void {
+    this.step.set(3);
     this.editingConnector.set(c);
     this.modalError.set(null);
     const oldSchema = this.currentConfigSchema();
@@ -170,6 +179,19 @@ export class ConnectorsComponent implements OnInit {
       }
     }
     this.showModal.set(true);
+  }
+
+  canAdvance(): boolean {
+    return !!(this.step() === 1 ? this.selectedType() : this.selectedImplementation());
+  }
+
+  /** Enter or the primary button: move on until the last step, then save. */
+  submitStep(): void {
+    if (this.step() === 3) this.submitConnector();
+    else {
+      this.pickError.set(!this.canAdvance());
+      if (this.canAdvance()) this.step.update(s => s + 1);
+    }
   }
 
   submitConnector(): void {
@@ -312,6 +334,21 @@ export class ConnectorsComponent implements OnInit {
       error: this.ts.translateInstant('connectors.status_error'),
     };
     return map[status] ?? status;
+  }
+
+  countBy(status: Connector['status']): number {
+    return this.globalConnectors().filter(c => c.status === status).length;
+  }
+
+  /** Two letters that identify the system at a glance. */
+  monogram(implementation: string): string {
+    return implementation.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '··';
+  }
+
+  implementationName(c: { type: string; implementation: string }): string {
+    if (c.implementation === 'CUSTOM') return this.ts.translateInstant('connector_type.CUSTOM');
+    const found = this.connectorTypes()?.by_type[c.type]?.find(i => i.implementation === c.implementation);
+    return found?.metadata.name ?? c.implementation;
   }
 
   getConnectorTypes(): string[] {

@@ -16,8 +16,6 @@
     <div class="page-header-actions">
       <button
         class="btn-secondary"
-        [disabled]="!latestResult()"
-        [title]="!latestResult() ? ('common.disabled_tooltip.no_verification' | t) : ''"
         (click)="exportPdf()"
       >
         {{ 'release_detail.export_pdf' | t }}
@@ -247,14 +245,7 @@
             } @else {
               <button
                 class="btn-accent"
-                [disabled]="verifying() || artifacts().length === 0"
-                [title]="
-                  verifying()
-                    ? ('common.disabled_tooltip.verification_in_progress' | t)
-                    : artifacts().length === 0
-                      ? ('release_detail.no_artifacts_btn_disabled' | t)
-                      : ''
-                "
+                [disabled]="verifying()"
                 (click)="launchVerification()"
               >
                 @if (verifying()) {

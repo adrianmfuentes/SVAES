@@ -87,12 +87,7 @@
             <button
               type="submit"
               class="btn-danger"
-              [disabled]="deleteAccountForm.invalid || deleteAccountDeleting()"
-              [title]="
-                deleteAccountForm.invalid
-                  ? ('common.disabled_tooltip.form_invalid' | t)
-                  : ('common.disabled_tooltip.operation_in_progress' | t)
-              "
+              [disabled]="deleteAccountDeleting()"
             >
               {{
                 deleteAccountDeleting()

@@ -148,6 +148,28 @@ describe('ConnectorsComponent', () => {
       },
     };
 
+    it('walks from category to system to settings using the radio buttons', () => {
+      component.connectorTypes.set({ by_type: { SISTEMA_DOCUMENTAL: [customImpl] } } as any);
+      component.openCreate();
+      fixture.detectChanges();
+      const host: HTMLElement = fixture.nativeElement;
+      const next = () => {
+        component.submitStep();
+        fixture.detectChanges();
+      };
+
+      next();
+      expect(component.step()).toBe(1);
+
+      host.querySelector<HTMLInputElement>('input[formcontrolname="connectorType"]')!.click();
+      next();
+      host.querySelector<HTMLInputElement>('input[formcontrolname="connectorImplementation"]')!.click();
+      next();
+
+      expect(component.step()).toBe(3);
+      expect(host.querySelector('input[placeholder="connector_field.base_url"]')).toBeTruthy();
+    });
+
     it('associates each configuration label with its unique control', () => {
       component.openCreate();
       component.availableImplementations.set([{
@@ -158,6 +180,7 @@ describe('ConnectorsComponent', () => {
         },
       } as any]);
       component.onImplementationChange({ target: { value: 'CUSTOM' } } as unknown as Event);
+      component.step.set(3);
       fixture.detectChanges();
 
       const host: HTMLElement = fixture.nativeElement;

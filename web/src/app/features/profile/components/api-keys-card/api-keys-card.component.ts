@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -12,7 +13,7 @@ import { DataTableComponent } from '../../../../shared/ui/data-table/data-table.
 /** Create, copy and revoke the user's API keys. */
 @Component({
   selector: 'app-api-keys-card',
-  imports: [DataTableComponent, DatePipe, ReactiveFormsModule, TranslatePipe],
+  imports: [FocusInvalidDirective, DataTableComponent, DatePipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './api-keys-card.component.html',
   styleUrls: ['./api-keys-card.component.scss'],
 })

@@ -103,10 +103,15 @@ export class ProjectsComponent implements OnInit {
   }
 
   cancelEdit(): void {
+    this.editTried.set(false);
     this.editingProject.set(null);
   }
 
+  /** Set on the first attempt to save, so the empty-name message can show. */
+  editTried = signal(false);
+
   saveEdit(): void {
+    this.editTried.set(true);
     const project = this.editingProject();
     if (!project || !this.editName().trim()) return;
 

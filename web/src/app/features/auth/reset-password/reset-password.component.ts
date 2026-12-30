@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import {
   AbstractControl,
@@ -31,7 +32,7 @@ function passwordStrengthValidator(control: AbstractControl): ValidationErrors |
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss'],
 })
