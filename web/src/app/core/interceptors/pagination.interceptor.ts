@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpParams, HttpResponse } from '@angular/common/http';
 import { expand, filter, last, of, reduce, switchMap, EMPTY } from 'rxjs';
 
-const NEXT_LINK = /<([^>]+)>;\s*rel="next"/;
+const NEXT_LINK = /<([^<>]+)>;\s*rel="next"/;
 
 function nextUrl(response: HttpResponse<unknown>): string | undefined {
   return Array.isArray(response.body) ? NEXT_LINK.exec(response.headers.get('Link') ?? '')?.[1] : undefined;
