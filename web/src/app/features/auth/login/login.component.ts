@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../shared/ui/focus-invalid/focus-invalid.directive';
 import {
   Component,
   inject,
@@ -57,7 +58,7 @@ function parseLoginErrorKey(err: HttpErrorResponse): string {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })

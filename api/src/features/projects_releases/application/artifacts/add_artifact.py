@@ -1,0 +1,97 @@
+from typing import Optional
+from uuid import UUID
+
+from features.projects_releases.application.ports.i_artifact_repository import IArtifactRepository
+from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
+from features.projects_releases.application.ports.i_connector_gateway import IConnectorDirectory, IConnectorTypes
+from features.projects_releases.domain.artifact import Artifact
+from features.projects_releases.domain.release import FROZEN_STATUSES
+from shared.domain.enums import ArtifactType, ConnectorType
+from shared.domain.exceptions import ValidationError
+from features.projects_releases.application.artifacts.messages import RELEASE_NOT_FOUND, RELEASE_FROZEN
+from features.projects_releases.application.artifacts.discard_verdict import discard_verdict
+
+
+_ARTIFACT_TYPE_TO_CONNECTOR_TYPE = {
+    ArtifactType.TAREA: ConnectorType.GESTOR_TAREAS,
+    ArtifactType.CODIGO: ConnectorType.REPO_CODIGO,
+    ArtifactType.DOCUMENTO: ConnectorType.SISTEMA_DOCUMENTAL,
+    ArtifactType.PLAN: ConnectorType.HERRAMIENTA_PLANIFICACION,
+    ArtifactType.CAMBIO: ConnectorType.GESTION_CAMBIOS,
+}
+
+
+def _connector_implementation_matches_type(
+    registry: IConnectorTypes, implementation: str, expected_type: str,
+) -> bool:
+    try:
+        impl = registry.get_by_implementation(implementation)
+        return impl.get_connector_type() == expected_type
+    except KeyError:
+        return False
+
+
+class AddArtifact:
+    """Asocia a una entrega un elemento de un conector compatible."""
+
+    def __init__(
+        self,
+        artifact_repository: IArtifactRepository,
+        release_repository: IReleaseRepository,
+        connector_repository: IConnectorDirectory,
+        connector_registry: IConnectorTypes,
+    ) -> None:
+        self._artifact_repo = artifact_repository
+        self._release_repo = release_repository
+        self._connector_repo = connector_repository
+        self._connector_registry = connector_registry
+
+    async def execute(
+        self,
+        release_id: UUID,
+        connector_instance_id: UUID,
+        connector_implementation: str,
+        artifact_type: ArtifactType,
+        external_ref: str,
+        description: str = "",
+        metadata: Optional[dict] = None,
+    ) -> Artifact:
+        release = await self._release_repo.get_by_id(release_id)
+        if not release:
+            raise ValidationError(RELEASE_NOT_FOUND)
+
+        if release.status in FROZEN_STATUSES:
+            raise ValidationError(RELEASE_FROZEN)
+
+        connector = await self._connector_repo.get_by_id(connector_instance_id)
+        if not connector:
+            raise ValidationError(f"Conector {connector_instance_id} no encontrado")
+
+        if release.organization_id and connector.organization_id != release.organization_id:
+            raise ValidationError(f"Conector {connector_instance_id} no pertenece a la organización de esta release")
+
+        if str(connector_implementation) != str(connector.connector_implementation):
+            raise ValidationError("La implementación indicada no coincide con la del conector")
+
+        expected_connector_type = _ARTIFACT_TYPE_TO_CONNECTOR_TYPE.get(artifact_type)
+        if expected_connector_type and connector.connector_type != expected_connector_type.value:
+            if not _connector_implementation_matches_type(
+                self._connector_registry, connector.connector_implementation, expected_connector_type.value
+            ):
+                raise ValidationError(
+                    f"Tipo de artefacto '{artifact_type.value}' no es compatible con conector de tipo '{connector.connector_type}'. "
+                    f"Expected: {expected_connector_type.value}"
+                )
+
+        artifact = Artifact(
+            release_id=release_id,
+            connector_instance_id=connector_instance_id,
+            connector_implementation=connector_implementation,
+            artifact_type=artifact_type.value if hasattr(artifact_type, "value") else artifact_type,
+            external_ref=external_ref,
+            description=description,
+            metadata=metadata or {},
+        )
+        saved = await self._artifact_repo.save(artifact)
+        await discard_verdict(self._release_repo, release)
+        return saved

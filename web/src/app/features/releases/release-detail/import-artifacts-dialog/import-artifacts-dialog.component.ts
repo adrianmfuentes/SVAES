@@ -1,3 +1,4 @@
+import { ToastService } from '../../../../core/services/toast.service';
 import {
   Component,
   ElementRef,
@@ -35,6 +36,7 @@ const CONNECTOR_TYPE_TO_ARTIFACT: Record<string, string[]> = {
 export class ImportArtifactsDialogComponent implements OnDestroy {
   private readonly releaseService = inject(ReleaseService);
   private readonly ts = inject(TranslationService);
+  private readonly toast = inject(ToastService);
 
   readonly releaseId = input.required<string>();
   readonly orgId = input.required<string>();
@@ -146,6 +148,7 @@ export class ImportArtifactsDialogComponent implements OnDestroy {
   }
 
   importArtifacts(): void {
+    if (!this.importConnector() || !this.importExternalRef()) { this.toast.warning(this.ts.translateInstant('common.disabled_tooltip.no_connector')); return; }
     const connector = this.importConnector();
     if (!connector || !this.importExternalRef()) {
       this.importError.set(this.ts.translateInstant('release.select_connector_error'));

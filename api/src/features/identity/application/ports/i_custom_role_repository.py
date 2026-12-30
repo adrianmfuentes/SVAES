@@ -14,7 +14,7 @@ class ICustomRoleRepository(ABC):
         pass
 
     @abstractmethod
-    async def list_by_organization(self, organization_id: UUID) -> List[CustomRole]:
+    async def list_by_organization(self, organization_id: UUID, skip: int = 0, limit: Optional[int] = None) -> List[CustomRole]:
         pass
 
     @abstractmethod

@@ -5,7 +5,7 @@ from datetime import datetime
 from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
 from features.verification.domain.verification_result import VerificationResult
 from shared.domain.enums import VerdictType
-from features.verification.infrastructure.persistence.result_model import VerificationResultModel
+from shared.infrastructure.database.models.result_model import VerificationResultModel
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 from shared.infrastructure.database.repository_session import repository_session, persist_repository_changes
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -60,12 +60,14 @@ class SqlVerificationResultRepository(IVerificationResultRepository):
                 executed_at=cast(datetime, result_row.executed_at),
             )
 
-    async def find_by_release(self, release_id: uuid.UUID) -> List[VerificationResult]:
+    async def find_by_release(self, release_id: uuid.UUID, skip: int = 0, limit: Optional[int] = None) -> List[VerificationResult]:
         async with AsyncSessionLocal() as session:
             result = await session.execute(
                 select(VerificationResultModel)
                 .where(VerificationResultModel.release_id == release_id)
-                .order_by(VerificationResultModel.executed_at.desc())
+                .order_by(VerificationResultModel.executed_at.desc(), VerificationResultModel.id)
+                .offset(skip)
+                .limit(limit)
             )
             result_rows = result.scalars().all()
 

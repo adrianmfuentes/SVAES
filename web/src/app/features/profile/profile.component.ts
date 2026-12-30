@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,7 +16,7 @@ import { DeleteAccountCardComponent } from './components/delete-account-card/del
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [
+  imports: [FocusInvalidDirective, 
     ReactiveFormsModule,
     TranslatePipe,
     TwoFactorCardComponent,

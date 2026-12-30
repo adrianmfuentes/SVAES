@@ -177,12 +177,7 @@
         <button
           class="btn-danger"
           (click)="confirmTransfer()"
-          [disabled]="transferring() || !transferTargetId"
-          [title]="
-            !transferTargetId
-              ? ('common.disabled_tooltip.no_target' | t)
-              : ('common.disabled_tooltip.operation_in_progress' | t)
-          "
+          [disabled]="transferring()"
         >
           {{ transferring() ? ('common.loading' | t) : ('org_settings.transfer_confirm_btn' | t) }}
         </button>

@@ -1,3 +1,5 @@
+from sqlalchemy.exc import IntegrityError
+from shared.domain.exceptions import DuplicateEntityError
 from sqlalchemy.future import select
 from sqlalchemy import or_
 from typing import Optional, List, cast
@@ -7,8 +9,8 @@ from features.verification.application.ports.i_profile_repository import IProfil
 from features.verification.domain.verification_profile import VerificationProfile
 from features.verification.domain.verification_rule import VerificationRule
 from shared.domain.enums import SeverityType
-from features.verification.infrastructure.persistence.profile_model import VerificationProfileModel
-from features.verification.infrastructure.persistence.rule_model import VerificationRuleModel
+from shared.infrastructure.database.models.profile_model import VerificationProfileModel
+from shared.infrastructure.database.models.rule_model import VerificationRuleModel
 from shared.infrastructure.database.get_async_session import AsyncSessionLocal
 
 
@@ -57,7 +59,10 @@ class SqlProfileRepository(IProfileRepository):
                 updated_at=profile.updated_at,
             )
             session.add(profile_model)
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError as exc:
+                raise DuplicateEntityError(f"Ya existe un perfil con el nombre '{profile.name}'.") from exc
             await session.refresh(profile_model)
             return _row_to_entity(profile_model, [])
 
@@ -115,7 +120,10 @@ class SqlProfileRepository(IProfileRepository):
             profile_model.schedule_last_run_at = profile.schedule_last_run_at  # pyright: ignore[reportAttributeAccessIssue]
             profile_model.updated_at = datetime.now(timezone.utc)  # pyright: ignore[reportAttributeAccessIssue]
 
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError as exc:
+                raise DuplicateEntityError(f"Ya existe un perfil con el nombre '{profile.name}'.") from exc
             await session.refresh(profile_model)
             return _row_to_entity(profile_model, profile.rules)
 

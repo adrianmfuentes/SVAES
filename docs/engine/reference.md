@@ -147,7 +147,7 @@ codegen-units = 1
 The FastAPI backend communicates with the engine via HTTP:
 
 1. The Celery worker receives the task and fetches artifact data from the configured connectors.
-2. It pseudonymizes the artifact metadata (`features/verification/application/pseudonymizer.py`).
+2. It pseudonymizes the artifact metadata (`features/verification/application/execution/pseudonymizer.py`).
 3. It sends `POST /api/v1/verify` with artifacts, rules, fetch errors and release version.
 4. The engine evaluates the rules and returns the verdict.
 5. The worker persists the `VerificationResult` and updates the release status with that verdict.

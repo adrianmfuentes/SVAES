@@ -1,26 +1,37 @@
-from features.organizations.application.use_cases.create_organization import CreateOrganization
-from bootstrap.dependencies import get_create_organization
-from uuid import UUID
-from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, ConfigDict, Field
-from features.organizations.application.ports.i_organization_service import IOrganizationService
-from bootstrap.dependencies import (
-    get_organization_service,
+from shared.infrastructure.http.authentication import (
     get_current_user_or_api_key,
     get_current_user_api_key_only,
     CurrentUser,
 )
+from uuid import UUID
+from typing import Annotated
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, ConfigDict, Field
 from shared.infrastructure.rate_limit import rate_limit_api_key
 from shared.domain.enums import UserRole
 from shared.domain.exceptions import ValidationError, DuplicateEntityError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from features.organizations.application.lifecycle.create_organization import CreateOrganization
+from features.organizations.application.directory.get_organization import GetOrganization
+from features.organizations.application.directory.list_organizations import ListOrganizations
+from features.organizations.infrastructure.api.providers import (
+    provide_create_organization,
+    provide_get_organization,
+    provide_list_organizations,
+)
+from shared.infrastructure.http.pagination import Pagination
+from features.organizations.infrastructure.api.schemas import (
+    MeResponse,
+    OrganizationCreatedResponse,
+    OrganizationDetailResponse,
+    OrganizationResponse,
+)
 
 
 router = APIRouter(tags=["Organizations"])
 
 
-@router.get("/api/v1/me")
+@router.get("/api/v1/me", response_model=MeResponse)
 @rate_limit_api_key()
 async def get_me(
     request: Request,
@@ -43,15 +54,14 @@ class OrganizationCreateRequest(BaseModel):
     slug: str = Field(..., min_length=1, max_length=50, pattern=r"^[a-z0-9-]+$")
 
 
-@router.get("/api/v1/organizations")
+@router.get("/api/v1/organizations", response_model=list[OrganizationResponse])
 @rate_limit_api_key()
 @handle_internal_errors
 async def list_organizations(
     request: Request,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
-    skip: int = 0,
-    limit: int = 100,
+    use_case: Annotated[ListOrganizations, Depends(provide_list_organizations)],
+    page: Annotated[Pagination, Depends()],
 ):
     """ Endpoint para listar las organizaciones. Solo los usuarios con rol ADMIN pueden acceder a esta información.
 
@@ -59,7 +69,6 @@ async def list_organizations(
         - skip: int - Número de registros a omitir para paginación.
         - limit: int - Número máximo de registros a retornar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Una lista de diccionarios con la información de cada organización.
@@ -68,18 +77,18 @@ async def list_organizations(
     """
     if current_user.role != UserRole.U3:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso")
-    organizations = await service.list_organizations(skip=skip, limit=limit, active_only=True)
-    return organizations
+    organizations = await use_case.execute(skip=page.skip, limit=page.fetch, active_only=True)
+    return page.window(organizations)
 
 
-@router.post("/api/v1/organizations", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations", status_code=status.HTTP_201_CREATED, response_model=OrganizationCreatedResponse)
 @rate_limit_api_key()
 @handle_internal_errors
 async def create_organization(
     request: Request,
     payload: OrganizationCreateRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
-    service: Annotated[CreateOrganization, Depends(get_create_organization)],
+    use_case: Annotated[CreateOrganization, Depends(provide_create_organization)],
 ):
     """ Endpoint para crear una nueva organización. Usuarios OPERATOR y MANAGER pueden crear organizaciones.
         Los usuarios ADMIN deben usar las rutas de administración.
@@ -87,7 +96,6 @@ async def create_organization(
     Atributos:
         - payload: OrganizationCreateRequest - El cuerpo de la solicitud con los datos de la organización a crear.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la organización creada (id, name, slug).
@@ -105,7 +113,7 @@ async def create_organization(
             detail="Los administradores deben crear organizaciones desde el panel de administración.",
         )
     try:
-        org = await service.execute(
+        org = await use_case.execute(
             name=payload.name,
             slug=payload.slug,
             owner_id=current_user.user_id,
@@ -117,20 +125,19 @@ async def create_organization(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
 
-@router.get("/api/v1/organizations/{org_id}")
+@router.get("/api/v1/organizations/{org_id}", response_model=OrganizationDetailResponse)
 @rate_limit_api_key()
 async def get_organization(
     request: Request,
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user_or_api_key)],
-    service: Annotated[IOrganizationService, Depends(get_organization_service)],
+    use_case: Annotated[GetOrganization, Depends(provide_get_organization)],
 ):
     """ Endpoint para obtener los detalles de una organización.
 
     Atributos:
         - org_id: UUID - El ID de la organización.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: IOrganizationService - El servicio de organizaciones, inyectado mediante dependencias.
 
     Retorna:
         - Un diccionario con la información de la organización (id, name, slug, owner_id, etc.).
@@ -139,7 +146,7 @@ async def get_organization(
         - Lanza HTTPException con status 500 para cualquier error inesperado.
     """
     try:
-        org = await service.get_organization(organization_id=org_id)
+        org = await use_case.execute(organization_id=org_id)
         if not org:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organización no encontrada")
         api_key_blocked = current_user.auth_via_api_key and current_user.organization_id != org_id

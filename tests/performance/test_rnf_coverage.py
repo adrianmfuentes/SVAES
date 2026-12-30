@@ -29,6 +29,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from use_case_facades import override_use_cases
 
 # ---------------------------------------------------------------------------
 # sys.path: expose api/src so domain/application/infrastructure are importable
@@ -72,7 +73,7 @@ TARGET_HOST = os.getenv("PERF_API_BASE_URL", "http://localhost:8000")
 
 def _make_fake_current_user():
     """Return a CurrentUser with admin role for dependency override."""
-    from bootstrap.dependencies import CurrentUser
+    from shared.infrastructure.http.authentication import CurrentUser
     from shared.domain.enums import UserRole
 
     return CurrentUser(
@@ -210,7 +211,11 @@ def test_tc_per_rnf02_01_locust_web_load_20_users_class_defined():
 async def test_tc_per_rnf04_01_dashboard_1000_verifications_under_3s():
     """TC-PER-RNF04-01: /dashboard/metrics responde 200 en ≤3s con 1000 resultados (RNF-04)."""
     from main import app
-    from bootstrap.dependencies import get_current_user, get_release_repository, get_verification_result_repository
+    from features.reporting.infrastructure.api.providers import (
+        get_release_repository,
+        get_verification_result_repository,
+    )
+    from shared.infrastructure.http.authentication import get_current_user
     from shared.domain.enums import ReleaseStatus, VerdictType
     from httpx import AsyncClient, ASGITransport
 
@@ -261,7 +266,7 @@ async def test_tc_per_rnf04_01_dashboard_1000_verifications_under_3s():
 async def test_tc_per_rnf05_01_simple_api_queries_under_500ms():
     """TC-PER-RNF05-01: Consultas simples a API REST responden en <500ms (RNF-05)."""
     from main import app
-    from bootstrap.dependencies import get_current_user
+    from shared.infrastructure.http.authentication import get_current_user
     from httpx import AsyncClient, ASGITransport
 
     fake_user = _make_fake_current_user()
@@ -303,7 +308,7 @@ async def test_tc_fia_rnf09_01_connector_failure_continues_verification():
     Un conector que lanza excepción es omitido; los demás artefactos
     continúan procesándose.
     """
-    from features.verification.application.connector_artifacts import fetch_artifacts
+    from features.verification.application.execution.connector_artifacts import fetch_artifacts
 
     failing_artifact = MagicMock()
     failing_artifact.id = uuid4()
@@ -778,20 +783,20 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
     Verifica que los casos de uso principales existen en el código fuente
     y que las reglas de verificación están definidas en rule_names.py.
     """
-    use_cases_dirs = list((_API_SRC / "features").glob("*/application/use_cases"))
-    assert use_cases_dirs, f"features/*/application/use_cases no encontrado en {_API_SRC}"
+    use_cases_dirs = list((_API_SRC / "features").glob("*/application"))
+    assert use_cases_dirs, f"features/*/application no encontrado en {_API_SRC}"
 
     # Key functional requirements → expected use case files
     rf_to_uc_map = {
-        "RF-01 (Registrar usuario)": "auth_service.py",
-        "RF-02 (Login)": "auth_service.py",
-        "RF-03 (Gestionar organización)": "organization_service.py",
-        "RF-04 (Lanzar verificación)": "verification_service.py",
-        "RF-05 (Consultar historial)": "verification_service.py",
+        "RF-01 (Registrar usuario)": "create_user.py",
+        "RF-02 (Login)": "authenticate_user.py",
+        "RF-03 (Gestionar organización)": "create_organization.py",
+        "RF-04 (Lanzar verificación)": "launch_verification.py",
+        "RF-05 (Consultar historial)": "get_verification_history.py",
         "RF-06 (Dashboard)": "get_dashboard_metrics.py",
-        "RF-07 (Conectores)": "connector_service.py",
-        "RF-08 (Perfiles)": "profile_service.py",
-        "RF-09 (API Keys)": "manage_api_keys.py",
+        "RF-07 (Conectores)": "register_connector.py",
+        "RF-08 (Perfiles)": "create_profile.py",
+        "RF-09 (API Keys)": "create_api_key.py",
     }
 
     all_uc_files = {f.name for d in use_cases_dirs for f in d.rglob("*.py")}
@@ -825,7 +830,7 @@ def test_tc_trz_rnf37_01_all_rf_trace_to_use_case_or_rule():
 async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
     """TC-ORG-RNF38-01: Endpoints RGPD de exportación y borrado de datos son funcionales (RNF-38)."""
     from main import app
-    from bootstrap.dependencies import get_current_user, get_user_service
+    from shared.infrastructure.http.authentication import get_current_user
     from httpx import AsyncClient, ASGITransport
 
     org_id = uuid4()
@@ -846,6 +851,7 @@ async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
     mock_user_entity.is_active = True
     mock_user_entity.created_at = MagicMock()
     mock_user_entity.created_at.isoformat.return_value = "2026-01-01T00:00:00+00:00"
+    mock_user_entity.updated_at = mock_user_entity.created_at
     mock_user_entity.terms_accepted_at = None
     mock_user_entity.privacy_accepted_at = None
 
@@ -858,10 +864,10 @@ async def test_tc_org_rnf38_01_gdpr_endpoints_functional():
 
     app.router.lifespan_context = _noop_lifespan
     app.dependency_overrides[get_current_user] = lambda: fake_user
-    app.dependency_overrides[get_user_service] = lambda: mock_user_svc
+    override_use_cases(app, "user", lambda: mock_user_svc)
 
     # Also override jwt handler to avoid Redis calls during account deletion
-    from bootstrap.dependencies import get_jwt_handler
+    from features.identity.infrastructure.api.providers import get_jwt_handler
     app.dependency_overrides[get_jwt_handler] = lambda: mock_jwt_handler
 
     try:

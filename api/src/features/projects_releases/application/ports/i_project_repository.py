@@ -13,6 +13,9 @@ class IProjectRepository(ABC):
         pass
 
     @abstractmethod
+    async def list_in_active_organizations(self, skip: int = 0, limit: int = 50) -> list[Project]: ...
+
+    @abstractmethod
     async def list_by_organization(self, organization_id: UUID, skip: int = 0, limit: int = 50) -> List[Project]:
         pass
 

@@ -22,7 +22,7 @@ class IAPIKeyRepository(ABC):
         pass
 
     @abstractmethod
-    async def list_by_user(self, user_id: uuid.UUID) -> List[APIKey]:
+    async def list_by_user(self, user_id: uuid.UUID, skip: int = 0, limit: Optional[int] = None) -> List[APIKey]:
         pass
 
     @abstractmethod

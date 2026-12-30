@@ -1,12 +1,16 @@
 from typing import Annotated, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict
-from features.verification.application.ports.i_task_service import ITaskService
-from bootstrap.dependencies import get_task_service, get_current_user, CurrentUser, require_task_access
-from shared.application.i_task_queue import TaskStatus
-from celery.result import AsyncResult
+from shared.infrastructure.rate_limit import rate_limit_api_key
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
+from shared.infrastructure.http.authorization import require_task_access
 from shared.infrastructure.queue.celery_app import celery_app
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.verification.application.execution.get_task_status import GetTaskStatus
+from features.verification.infrastructure.api.providers import (
+    provide_get_task_status,
+)
+from shared.infrastructure.http.authentication import API_KEY_ACCESS
 
 router = APIRouter(tags=["Tasks"])
 
@@ -27,15 +31,17 @@ class TaskStatusResponse(BaseModel):
     progress: Optional[TaskProgressInfo] = None
 
 
-@router.get("/api/v1/tasks/{task_id}", response_model=TaskStatusResponse)
+@router.get("/api/v1/tasks/{task_id}", response_model=TaskStatusResponse, openapi_extra=API_KEY_ACCESS)
+@rate_limit_api_key()
 @handle_internal_errors
 async def get_task_status(
+    request: Request,
     task_id: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    service: Annotated[ITaskService, Depends(get_task_service)],
+    use_case: Annotated[GetTaskStatus, Depends(provide_get_task_status)],
     owns_task: Annotated[bool, Depends(require_task_access())],
 ):
-    task_status = await service.get_task_status(task_id)
+    task_status = await use_case.execute(task_id)
     celery_result = celery_app.AsyncResult(task_id)
     result_value = celery_result.result if owns_task and celery_result.ready() else None
 

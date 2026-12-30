@@ -17,6 +17,9 @@ from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
+from use_case_facades import api_key_use_cases, override_use_cases
+from use_case_facades import override_use_cases
+
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("JWT_SECRET_KEY", "base-choice-test-secret-key-32-ch!")
@@ -96,10 +99,15 @@ def _make_release_service():
     service = AsyncMock()
     release = MagicMock()
     release.id = uuid4()
-    release.status = MagicMock()
-    release.status.value = "BORRADOR"
+    release.status = "BORRADOR"
     service.create_release = AsyncMock(return_value=release)
     return service
+
+
+def _make_verification_result():
+    from features.verification.domain.verification_result import VerificationResult
+    from shared.domain.enums import VerdictType
+    return VerificationResult(release_id=uuid4(), verdict=VerdictType.VALID)
 
 
 def _make_project_repo(project, operator_user_id):
@@ -127,11 +135,7 @@ class TestCreateReleaseEndpoint:
     def _setup_app(self):
         from fastapi.testclient import TestClient
         from main import app
-        from bootstrap.dependencies import (
-            get_release_service,
-            get_project_repository,
-            get_organization_repository,
-        )
+        from shared.infrastructure.http.providers import get_project_reader, get_organization_reader
 
         self.app = app
 
@@ -152,9 +156,9 @@ class TestCreateReleaseEndpoint:
         self.project_repo = _make_project_repo(project, self.user_id)
         self.org_repo = _make_org_repo(org)
 
-        app.dependency_overrides[get_release_service] = lambda: self.release_service
-        app.dependency_overrides[get_project_repository] = lambda: self.project_repo
-        app.dependency_overrides[get_organization_repository] = lambda: self.org_repo
+        override_use_cases(app, "release", lambda: self.release_service)
+        app.dependency_overrides[get_project_reader] = lambda: self.project_repo
+        app.dependency_overrides[get_organization_reader] = lambda: self.org_repo
 
         self.client = TestClient(app)
         yield
@@ -255,11 +259,12 @@ class TestReleasesCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import (
-            get_release_service, get_artifact_service, get_connector_service,
-            get_verification_service,
-            get_export_service, get_project_repository, get_organization_repository,
-            get_release_repository,
+        from features.projects_releases.infrastructure.api.providers import get_artifact_ref_verifier
+        from features.reporting.infrastructure.api.providers import get_verification_result_lookup
+        from shared.infrastructure.http.providers import (
+            get_project_reader,
+            get_organization_reader,
+            get_release_reader,
         )
         self.app = app
         self.rel_svc = AsyncMock()
@@ -285,14 +290,15 @@ class TestReleasesCoverage:
         fake_row.id = uuid4()
         self.release_repo.get_by_id = AsyncMock(return_value=fake_row)
 
-        app.dependency_overrides[get_release_service] = lambda: self.rel_svc
-        app.dependency_overrides[get_artifact_service] = lambda: self.art_svc
-        app.dependency_overrides[get_connector_service] = lambda: self.conn_svc
-        app.dependency_overrides[get_verification_service] = lambda: self.ver_svc
-        app.dependency_overrides[get_export_service] = lambda: self.exp_svc
-        app.dependency_overrides[get_project_repository] = lambda: self.proj_repo
-        app.dependency_overrides[get_organization_repository] = lambda: self.org_repo
-        app.dependency_overrides[get_release_repository] = lambda: self.release_repo
+        override_use_cases(app, "release", lambda: self.rel_svc)
+        override_use_cases(app, "artifact", lambda: self.art_svc)
+        app.dependency_overrides[get_artifact_ref_verifier] = lambda: self.conn_svc
+        override_use_cases(app, "verification", lambda: self.ver_svc)
+        override_use_cases(app, "export", lambda: self.exp_svc)
+        app.dependency_overrides[get_verification_result_lookup] = lambda: self.ver_svc
+        app.dependency_overrides[get_project_reader] = lambda: self.proj_repo
+        app.dependency_overrides[get_organization_reader] = lambda: self.org_repo
+        app.dependency_overrides[get_release_reader] = lambda: self.release_repo
 
         self.user_id = uuid4()
         self.org_id = project.organization_id
@@ -392,14 +398,14 @@ class TestReleasesCoverage:
 
     def test_get_result_detail_success(self):
         from fastapi.testclient import TestClient
-        self.ver_svc.get_verification_result = AsyncMock(return_value=MagicMock())
+        self.ver_svc.get_verification_result = AsyncMock(return_value=_make_verification_result())
         client = TestClient(self.app)
         resp = client.get(f"/api/v1/releases/{self.r_id}/results/{uuid4()}", headers=self._headers())
         assert resp.status_code == 200
 
     def test_get_verification_detail_success(self):
         from fastapi.testclient import TestClient
-        self.ver_svc.get_verification_result = AsyncMock(return_value=MagicMock())
+        self.ver_svc.get_verification_result = AsyncMock(return_value=_make_verification_result())
         client = TestClient(self.app)
         resp = client.get(f"/api/v1/releases/{self.r_id}/verifications/{uuid4()}", headers=self._headers())
         assert resp.status_code in (200, 403)
@@ -430,7 +436,7 @@ class TestOrganizationsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_organization_service, get_project_repository
+        from shared.infrastructure.http.providers import get_project_reader
         self.app = app
         self.svc = AsyncMock()
         self.user_id = uuid4()
@@ -440,8 +446,9 @@ class TestOrganizationsCoverage:
         # a project in this test's org so existing "MANAGER" tests keep working.
         self.project_repo = AsyncMock()
         self.project_repo.get_by_id = AsyncMock(return_value=_make_project(org_id=self.org_id))
-        app.dependency_overrides[get_organization_service] = lambda: self.svc
-        app.dependency_overrides[get_project_repository] = lambda: self.project_repo
+        override_use_cases(app, "organization", lambda: self.svc)
+        override_use_cases(app, "project", lambda: self.svc)
+        app.dependency_overrides[get_project_reader] = lambda: self.project_repo
         yield
         app.dependency_overrides.clear()
 
@@ -461,7 +468,11 @@ class TestOrganizationsCoverage:
     def test_get_project_by_id_forbidden_403(self):
         from fastapi.testclient import TestClient
         p = _make_project(org_id=uuid4())
-        self.svc.get_project = AsyncMock(return_value=p)
+        from shared.infrastructure.http.providers import get_organization_reader
+        self.project_repo.get_by_id = AsyncMock(return_value=p)
+        orgs = AsyncMock()
+        orgs.get_by_id.return_value = None
+        self.app.dependency_overrides[get_organization_reader] = lambda: orgs
         client = TestClient(self.app)
         resp = client.get(f"/api/v1/projects/{p.id}", headers=self._headers())
         assert resp.status_code == 403
@@ -472,14 +483,6 @@ class TestOrganizationsCoverage:
         client = TestClient(self.app)
         resp = client.get("/api/v1/projects", headers=self._headers("OPERATOR"))
         assert resp.status_code == 200
-
-    def test_get_project_in_org_wrong_org_403(self):
-        from fastapi.testclient import TestClient
-        p = _make_project(org_id=uuid4())
-        self.svc.get_project = AsyncMock(return_value=p)
-        client = TestClient(self.app)
-        resp = client.get(f"/api/v1/organizations/{self.org_id}/projects/{p.id}", headers=self._headers("MANAGER"))
-        assert resp.status_code == 403
 
     def test_archive_project_not_found_404(self):
         from fastapi.testclient import TestClient
@@ -519,12 +522,12 @@ class TestOrganizationsRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_organization_service, get_current_user_api_key_only, get_current_user
-        from bootstrap.dependencies import get_create_organization
+        from shared.infrastructure.http.authentication import get_current_user_api_key_only, get_current_user
+        from features.organizations.infrastructure.api.providers import provide_create_organization
         self.app = app
         self.org_svc = AsyncMock()
-        app.dependency_overrides[get_organization_service] = lambda: self.org_svc
-        app.dependency_overrides[get_create_organization] = lambda: self.org_svc
+        override_use_cases(app, "organization", lambda: self.org_svc)
+        app.dependency_overrides[provide_create_organization] = lambda: self.org_svc
         app.dependency_overrides[get_current_user_api_key_only] = get_current_user
 
         self.user_id = uuid4()
@@ -562,12 +565,11 @@ class TestAuthCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_auth_service, get_user_service
         self.app = app
         self.auth_svc = AsyncMock()
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_auth_service] = lambda: self.auth_svc
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "auth", lambda: self.auth_svc)
+        override_use_cases(app, "user", lambda: self.user_svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -630,7 +632,9 @@ class TestAuthCoverage:
         resp = client.post("/api/v1/auth/2fa/disable", json={"code": "123456"}, headers=self._headers())
         assert resp.status_code == 200
 
-    def test_register_duplicate_400(self):
+    def test_register_duplicate_400(self, monkeypatch):
+        from shared.infrastructure.config import settings
+        monkeypatch.setattr(settings, "allow_public_registration", True)
         from fastapi.testclient import TestClient
         from shared.domain.exceptions import DuplicateEntityError
         self.user_svc.create_user = AsyncMock(side_effect=DuplicateEntityError("dup"))
@@ -640,6 +644,20 @@ class TestAuthCoverage:
             "display_name": "Dup User", "accept_terms": True, "accept_privacy_policy": True,
         })
         assert resp.status_code == 400
+
+    def test_register_closed_by_default_403(self, monkeypatch):
+        from shared.infrastructure.config import settings
+        monkeypatch.setattr(settings, "allow_public_registration", False)
+        from fastapi.testclient import TestClient
+        from shared.domain.exceptions import DuplicateEntityError
+        self.user_svc.create_user = AsyncMock(side_effect=DuplicateEntityError("dup"))
+        client = TestClient(self.app)
+        resp = client.post("/api/v1/auth/register", json={
+            "email": "dup@test.com", "password": "StrongPass1", # NOSONAR
+            "display_name": "Dup User", "accept_terms": True, "accept_privacy_policy": True,
+        })
+        assert resp.status_code == 403
+        self.user_svc.create_user.assert_not_called()
 
     def test_refresh_token_invalid_401(self):
         from fastapi.testclient import TestClient
@@ -656,12 +674,11 @@ class TestAuthRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_auth_service, get_user_service
         self.app = app
         self.auth_svc = AsyncMock()
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_auth_service] = lambda: self.auth_svc
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "auth", lambda: self.auth_svc)
+        override_use_cases(app, "user", lambda: self.user_svc)
         yield
         app.dependency_overrides.clear()
 
@@ -680,12 +697,12 @@ class TestAccessRequestsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_organization_service, get_user_service
+        from features.identity.infrastructure.api.providers import get_organization_directory
         self.app = app
         self.svc = AsyncMock()
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_organization_service] = lambda: self.svc
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        app.dependency_overrides[get_organization_directory] = lambda: self.svc
+        override_use_cases(app, "user", lambda: self.user_svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -802,7 +819,7 @@ class TestFeedbackRouter:
             "features.feedback.infrastructure.feedback_repository.AsyncSessionLocal",
             return_value=mock_session,
         ), patch(
-            "features.feedback.container.email_service.send_feedback_email",
+            "bootstrap.containers.feedback.email_service.send_feedback_email",
             new_callable=AsyncMock,
             side_effect=RuntimeError("smtp down"),
         ):
@@ -860,7 +877,8 @@ class TestNotificationsCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_notification_service, get_user_repository, get_notification_repository
+        from features.notifications.infrastructure.api.providers import get_user_repository
+        from shared.infrastructure.http.providers import get_notification_channel_reader
         self.app = app
         self.svc = AsyncMock()
         self.user_repo = AsyncMock()
@@ -873,9 +891,9 @@ class TestNotificationsCoverage:
         channel.organization_id = self.org_id
         self.notification_repo = AsyncMock()
         self.notification_repo.get_channel_by_id = AsyncMock(return_value=channel)
-        app.dependency_overrides[get_notification_service] = lambda: self.svc
+        override_use_cases(app, "notification", lambda: self.svc)
         app.dependency_overrides[get_user_repository] = lambda: self.user_repo
-        app.dependency_overrides[get_notification_repository] = lambda: self.notification_repo
+        app.dependency_overrides[get_notification_channel_reader] = lambda: self.notification_repo
         yield
         app.dependency_overrides.clear()
 
@@ -931,11 +949,11 @@ class TestNotificationsRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_notification_service, get_user_repository
+        from features.notifications.infrastructure.api.providers import get_user_repository
         self.app = app
         self.svc = AsyncMock()
         self.user_repo = AsyncMock()
-        app.dependency_overrides[get_notification_service] = lambda: self.svc
+        override_use_cases(app, "notification", lambda: self.svc)
         app.dependency_overrides[get_user_repository] = lambda: self.user_repo
         self.user_id = uuid4()
         self.org_id = uuid4()
@@ -960,11 +978,11 @@ class TestUsersCoverage:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_user_service, get_jwt_handler
+        from features.identity.infrastructure.api.providers import get_jwt_handler
         self.app = app
         self.svc = AsyncMock()
         self.token_svc = MagicMock()
-        app.dependency_overrides[get_user_service] = lambda: self.svc
+        override_use_cases(app, "user", lambda: self.svc)
         app.dependency_overrides[get_jwt_handler] = lambda: self.token_svc
         self.user_id = uuid4()
         self.org_id = uuid4()
@@ -1078,10 +1096,9 @@ class TestUsersRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_user_service
         self.app = app
         self.user_svc = AsyncMock()
-        app.dependency_overrides[get_user_service] = lambda: self.user_svc
+        override_use_cases(app, "user", lambda: self.user_svc)
 
         self.user_id = uuid4()
         self.org_id = uuid4()
@@ -1107,7 +1124,10 @@ class TestDashboardRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_release_repository, get_verification_result_repository
+        from features.reporting.infrastructure.api.providers import (
+            get_release_repository,
+            get_verification_result_repository,
+        )
         self.app = app
         self.release_repo = AsyncMock()
         self.release_repo.list_by_organization = AsyncMock(return_value=[])
@@ -1139,7 +1159,10 @@ class TestDashboardMetrics:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_release_repository, get_verification_result_repository
+        from features.reporting.infrastructure.api.providers import (
+            get_release_repository,
+            get_verification_result_repository,
+        )
         self.app = app
         self.release_repo = AsyncMock()
         self.verif_repo = AsyncMock()
@@ -1171,13 +1194,15 @@ class TestApiKeysRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_api_key_repository, get_user_repository
+        from features.identity.infrastructure.api.providers import get_user_repository
         self.app = app
         self.api_key_repo = AsyncMock()
         self.user_repo = AsyncMock()
         self.api_key_repo.list_by_user = AsyncMock(return_value=[])
-        app.dependency_overrides[get_api_key_repository] = lambda: self.api_key_repo
         app.dependency_overrides[get_user_repository] = lambda: self.user_repo
+        override_use_cases(app, "api_key", lambda: api_key_use_cases(
+            self.api_key_repo, audit_logger=MagicMock(), api_key_pepper="test-api-key-pepper",
+        ))
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1238,14 +1263,14 @@ class TestConnectorsRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_connector_service, get_connector_repository, get_organization_repository
+        from shared.infrastructure.http.providers import get_connector_reader, get_organization_reader
         self.app = app
         self.svc = AsyncMock()
         self.conn_repo = AsyncMock()
         self.org_repo = AsyncMock()
-        app.dependency_overrides[get_connector_service] = lambda: self.svc
-        app.dependency_overrides[get_connector_repository] = lambda: self.conn_repo
-        app.dependency_overrides[get_organization_repository] = lambda: self.org_repo
+        override_use_cases(app, "connector", lambda: self.svc)
+        app.dependency_overrides[get_connector_reader] = lambda: self.conn_repo
+        app.dependency_overrides[get_organization_reader] = lambda: self.org_repo
 
         self.user_id = uuid4()
         self.org_id = uuid4()
@@ -1296,7 +1321,7 @@ class TestConnectorsRouter:
         resp = client.post(f"/api/v1/organizations/{self.org_id}/connectors", json={
             "connector_type": "GESTOR_TAREAS", "connector_implementation": "JIRA",
             "name": "bad", "credentials": {},
-        }, headers=self._headers())
+        }, headers=self._headers("MANAGER"))
         assert resp.status_code == 422
 
     def test_update_connector_server_error_500(self):
@@ -1304,7 +1329,7 @@ class TestConnectorsRouter:
         self.svc.update_connector = AsyncMock(side_effect=RuntimeError("BOOM"))
         client = TestClient(self.app)
         resp = client.patch(f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}",
-                            json={"name": "x"}, headers=self._headers())
+                            json={"name": "x"}, headers=self._headers("MANAGER"))
         assert resp.status_code == 500
 
     def test_delete_connector_not_found_404(self):
@@ -1313,7 +1338,7 @@ class TestConnectorsRouter:
         self.svc.delete_connector = AsyncMock(side_effect=EntityNotFoundError("gone"))
         client = TestClient(self.app)
         resp = client.delete(f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}",
-                             headers=self._headers())
+                             headers=self._headers("MANAGER"))
         assert resp.status_code == 404
 
     def test_test_connector_connection_failed_409(self):
@@ -1322,7 +1347,7 @@ class TestConnectorsRouter:
         self.svc.test_connector_connection = AsyncMock(side_effect=ConnectorConnectionFailedError("fail"))
         client = TestClient(self.app)
         resp = client.post(f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}/test",
-                           headers=self._headers())
+                           headers=self._headers("MANAGER"))
         assert resp.status_code == 409
 
     def test_configure_webhook_wrong_type_422(self):
@@ -1332,7 +1357,7 @@ class TestConnectorsRouter:
         client = TestClient(self.app)
         resp = client.post(
             f"/api/v1/organizations/{self.org_id}/connectors/{uuid4()}/webhook",
-            json={"enabled": True}, headers=self._headers(),
+            json={"enabled": True}, headers=self._headers("MANAGER"),
         )
         assert resp.status_code == 422
 
@@ -1345,10 +1370,9 @@ class TestTemplatesRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_template_service
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_template_service] = lambda: self.svc
+        override_use_cases(app, "template", lambda: self.svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1382,10 +1406,9 @@ class TestProfilesRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_profile_service
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_profile_service] = lambda: self.svc
+        override_use_cases(app, "profile", lambda: self.svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1446,10 +1469,9 @@ class TestCustomRolesRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_custom_role_service
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_custom_role_service] = lambda: self.svc
+        override_use_cases(app, "custom_role", lambda: self.svc)
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1501,13 +1523,13 @@ class TestTaskStatus:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_task_service, get_release_repository
+        from shared.infrastructure.http.providers import get_release_reader
         self.app = app
         self.svc = AsyncMock()
-        app.dependency_overrides[get_task_service] = lambda: self.svc
+        override_use_cases(app, "task", lambda: self.svc)
         self.releases = AsyncMock()
         self.releases.get_id_by_pending_task.return_value = None
-        app.dependency_overrides[get_release_repository] = lambda: self.releases
+        app.dependency_overrides[get_release_reader] = lambda: self.releases
         self.user_id = uuid4()
         self.org_id = uuid4()
         yield
@@ -1537,13 +1559,13 @@ class TestTaskStatus:
 
     def test_get_task_status_of_other_organization_is_forbidden(self):
         from fastapi.testclient import TestClient
-        from bootstrap.dependencies import get_project_repository, get_organization_repository
+        from shared.infrastructure.http.providers import get_project_reader, get_organization_reader
         self.releases.get_id_by_pending_task.return_value = uuid4()
         projects, orgs = AsyncMock(), AsyncMock()
         projects.get_by_id.return_value = MagicMock(organization_id=uuid4())
         orgs.get_by_id.return_value = MagicMock(owner_id=uuid4())
-        self.app.dependency_overrides[get_project_repository] = lambda: projects
-        self.app.dependency_overrides[get_organization_repository] = lambda: orgs
+        self.app.dependency_overrides[get_project_reader] = lambda: projects
+        self.app.dependency_overrides[get_organization_reader] = lambda: orgs
         resp = TestClient(self.app).get("/api/v1/tasks/test-task-123", headers=self._headers())
         assert resp.status_code == 403
 
@@ -1559,12 +1581,12 @@ class TestWebhooksRouter:
     @pytest.fixture(autouse=True)
     def _setup(self):
         from main import app
-        from bootstrap.dependencies import get_webhook_use_case
+        from features.connectors.infrastructure.api.providers import provide_handle_incoming_webhook
         self.app = app
         self.project_id = uuid4()
         self.connector_id = uuid4()
         self.use_case = AsyncMock()
-        app.dependency_overrides[get_webhook_use_case] = lambda: self.use_case
+        app.dependency_overrides[provide_handle_incoming_webhook] = lambda: self.use_case
         yield
         app.dependency_overrides.clear()
 
@@ -1574,7 +1596,7 @@ class TestWebhooksRouter:
     def test_webhook_disabled_returns_422(self):
         from fastapi.testclient import TestClient
         from shared.domain.exceptions import ValidationError
-        self.use_case.handle_source_control_event = AsyncMock(side_effect=ValidationError("not enabled"))
+        self.use_case.execute = AsyncMock(side_effect=ValidationError("not enabled"))
         client = TestClient(self.app)
         resp = client.post(self._url(), content=b"{}")
         assert resp.status_code == 422

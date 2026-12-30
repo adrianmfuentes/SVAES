@@ -92,16 +92,16 @@ shift during examination periods.
 
 | Mechanism | Status | Location |
 |-----------|--------|----------|
-| JWT Authentication (HS256) | Implemented | `api/src/infrastructure/primary/middleware/jwt_handler.py` |
-| TOTP Two-Factor Authentication (2FA) | Implemented | `api/src/application/use_cases/main/auth_service.py` |
-| RBAC on API endpoints | Implemented | `api/src/core/dependencies.py` |
-| Multi-tenant isolation (domain layer) | Implemented | `api/src/domain/`, `api/src/core/dependencies.py` |
-| Fernet (AES-128-CBC) credential encryption | Implemented | `api/src/core/credential_encryptor.py` |
+| JWT Authentication (HS256) | Implemented | `api/src/features/identity/infrastructure/gateways/jwt_handler.py` |
+| TOTP Two-Factor Authentication (2FA) | Implemented | `api/src/features/identity/application/account/`, `api/src/features/identity/application/authentication/verify_totp_login.py` |
+| RBAC on API endpoints | Implemented | `api/src/shared/infrastructure/http/authorization.py` |
+| Multi-tenant isolation (domain layer) | Implemented | `api/src/shared/infrastructure/http/authorization.py` |
+| Fernet (AES-128-CBC) credential encryption | Implemented | `api/src/shared/infrastructure/fernet_encryptor.py` |
 | Input validation with Pydantic | Implemented | All router schemas |
-| Account lockout (5 attempts → 15 min) | Implemented | `api/src/application/use_cases/main/auth_service.py` |
-| Rate limiting (slowapi) | Implemented | `api/src/core/rate_limit.py` |
-| Audit log persisted to DB (GDPR) | Implemented | `api/src/core/audit.py` + `audit_log` table |
-| PII pseudonymisation in verification | Implemented | `api/src/core/pseudonymizer.py` |
+| Account lockout (5 attempts → 15 min) | Implemented | `api/src/features/identity/application/authentication/lockout.py` |
+| Rate limiting (slowapi) | Implemented | `api/src/shared/infrastructure/rate_limit.py` |
+| Audit log persisted to DB (GDPR) | Implemented | `api/src/shared/infrastructure/audit.py` + `audit_log` table |
+| PII pseudonymisation in verification | Implemented | `api/src/features/verification/application/execution/pseudonymizer.py` |
 | Redis password authentication | Implemented | `docker-compose.yml` (requirepass) |
 | Engine API key authentication | Implemented | `engine/src/main.rs` |
 | Static analysis (CodeQL) | Active | `.github/workflows/codeql.yml` |

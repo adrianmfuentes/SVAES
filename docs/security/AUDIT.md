@@ -3,6 +3,8 @@
 **Scope:** Full application (`api/`, `engine/`, `web/`, `tests/`, `docs/`, CI/CD, configuration)  
 **Date:** 2026-05-18 (updated 2026-06-18, 2026-07-22)  
 **Status:** Active  
+**Note:** file paths below are those of the code at the time of each finding. For the current layout see
+[ADR 0001](../adr/0001-hexagonal-screaming.md).  
 
 ---
 

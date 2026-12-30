@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.ext.asyncio.engine import create_async_engine
 
 from bootstrap import seed_demo
-from features.verification.infrastructure.persistence.result_model import VerificationResultModel
+from shared.infrastructure.database.models.result_model import VerificationResultModel
 from shared.infrastructure.database.models import Base
 from shared.infrastructure.database.models.artifact_model import ArtifactModel
 from shared.infrastructure.database.models.organization_model import OrganizationModel

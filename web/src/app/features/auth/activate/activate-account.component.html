@@ -83,12 +83,6 @@
                 <button
                   type="button"
                   class="btn-primary btn-full"
-                  [disabled]="activateForm.get('activation_code')?.invalid"
-                  [title]="
-                    activateForm.get('activation_code')?.invalid
-                      ? ('common.disabled_tooltip.form_invalid' | t)
-                      : ''
-                  "
                   (click)="nextStep()"
                 >
                   {{ 'common.continue' | t }}
@@ -256,19 +250,7 @@
                 <button
                   type="submit"
                   class="btn-primary"
-                  [disabled]="
-                    activateForm.get('password')?.invalid ||
-                    activateForm.get('password_confirm')?.invalid ||
-                    activateForm.hasError('mismatch') ||
-                    loading
-                  "
-                  [title]="
-                    activateForm.get('password')?.invalid ||
-                    activateForm.get('password_confirm')?.invalid ||
-                    activateForm.hasError('mismatch')
-                      ? ('common.disabled_tooltip.form_invalid' | t)
-                      : ('common.disabled_tooltip.operation_in_progress' | t)
-                  "
+                  [disabled]="loading"
                 >
                   @if (loading) {
                     <span class="spinner"></span>

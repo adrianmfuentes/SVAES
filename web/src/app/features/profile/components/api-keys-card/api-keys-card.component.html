@@ -109,12 +109,7 @@
               <button
                 type="submit"
                 class="btn-primary"
-                [disabled]="keyForm.invalid || keyCreating()"
-                [title]="
-                  keyForm.invalid
-                    ? ('common.disabled_tooltip.form_invalid' | t)
-                    : ('common.disabled_tooltip.operation_in_progress' | t)
-                "
+                [disabled]="keyCreating()"
               >
                 {{
                   keyCreating()

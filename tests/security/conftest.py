@@ -4,6 +4,8 @@ import sys
 from contextlib import asynccontextmanager
 from typing import Dict, List, Optional
 from uuid import UUID, uuid4
+from unittest.mock import patch
+
 import pytest
 import pytest_asyncio
 
@@ -159,12 +161,18 @@ async def client(_test_db):
             pass
 
     db_overrides = []
+    db_patches = []
     if not _test_db:
-        from bootstrap.dependencies import get_user_repository
+        from features.identity.infrastructure.api.providers import get_user_repository
 
         mock_repo = InMemoryUserRepository()
         app.dependency_overrides[get_user_repository] = lambda: mock_repo
         db_overrides.append(get_user_repository)
+        # Los casos de uso los compone bootstrap: el repositorio se sustituye allí.
+        for module in ("bootstrap.containers.identity", "bootstrap.containers.organizations"):
+            db_patch = patch(f"{module}.get_user_repository", return_value=mock_repo)
+            db_patch.start()
+            db_patches.append(db_patch)
 
     async with AsyncClient(
         transport=ASGITransport(app=app, raise_app_exceptions=True),
@@ -181,6 +189,8 @@ async def client(_test_db):
 
     for dep in db_overrides:
         app.dependency_overrides.pop(dep, None)
+    for db_patch in db_patches:
+        db_patch.stop()
 
 
 @pytest.fixture

@@ -2,10 +2,13 @@ from typing import Annotated, Any, List
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import BaseModel
-from features.verification.application.ports.i_verification_result_repository import IVerificationResultRepository
-from features.projects_releases.application.ports.i_release_repository import IReleaseRepository
-from features.reporting.application.use_cases.get_dashboard_metrics import GetDashboardMetricsUseCase
-from bootstrap.dependencies import get_current_user, CurrentUser, get_release_repository, get_verification_result_repository
+from features.reporting.application.ports.i_report_sources import IReleaseSource, IResultSource
+from features.reporting.application.dashboard.get_dashboard_metrics import GetDashboardMetrics
+from features.reporting.infrastructure.api.providers import (
+    get_release_repository,
+    get_verification_result_repository,
+)
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from shared.domain.enums import UserRole
 from shared.infrastructure.api_errors import ERROR_INTERNO
 
@@ -22,11 +25,11 @@ class DashboardMetricsResponse(BaseModel):
     top_failed_rules: List[Any] = []
 
 
-@router.get("/api/v1/dashboard/metrics")
+@router.get("/api/v1/dashboard/metrics", response_model=DashboardMetricsResponse)
 async def get_dashboard_metrics(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    release_repo: Annotated[IReleaseRepository, Depends(get_release_repository)],
-    verification_repo: Annotated[IVerificationResultRepository, Depends(get_verification_result_repository)],
+    release_repo: Annotated[IReleaseSource, Depends(get_release_repository)],
+    verification_repo: Annotated[IResultSource, Depends(get_verification_result_repository)],
     org_id: Annotated[UUID | None, Query(description="Filter by organization ID")] = None,
 ):
     """Endpoint para obtener métricas del dashboard.
@@ -58,7 +61,7 @@ async def get_dashboard_metrics(
             if not target_org_id:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="org_id es requerido")
 
-        use_case = GetDashboardMetricsUseCase(
+        use_case = GetDashboardMetrics(
             release_repository=release_repo,
             verification_repository=verification_repo,
         )

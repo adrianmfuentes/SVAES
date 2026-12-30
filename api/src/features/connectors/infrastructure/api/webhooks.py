@@ -1,23 +1,26 @@
 from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from features.connectors.application.use_cases.handle_incoming_webhook import HandleIncomingWebhookUseCase
-from bootstrap.dependencies import get_webhook_use_case
+from features.connectors.application.webhooks.handle_incoming_webhook import HandleIncomingWebhook
+from features.connectors.infrastructure.api.providers import provide_handle_incoming_webhook
 from shared.infrastructure.rate_limit import rate_limit_auth
 from shared.domain.exceptions import EntityNotFoundError, InvalidWebhookSignatureError, ValidationError
 from shared.infrastructure.api_errors import handle_internal_errors
+from features.connectors.infrastructure.api.schemas import (
+    WebhookReceivedResponse,
+)
 
 router = APIRouter(tags=["Webhooks"])
 
 
-@router.post("/api/v1/webhooks/source-control/{project_id}/{connector_id}", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/api/v1/webhooks/source-control/{project_id}/{connector_id}", status_code=status.HTTP_202_ACCEPTED, response_model=WebhookReceivedResponse)
 @rate_limit_auth()
 @handle_internal_errors
 async def receive_source_control_webhook(
     request: Request,
     project_id: UUID,
     connector_id: UUID,
-    use_case: Annotated[HandleIncomingWebhookUseCase, Depends(get_webhook_use_case)],
+    use_case: Annotated[HandleIncomingWebhook, Depends(provide_handle_incoming_webhook)],
 ):
     """Endpoint público (sin JWT) que recibe webhooks entrantes de un
     conector REPO_CODIGO (GitHub, GitLab, Gitea o Bitbucket) y, si el evento
@@ -44,7 +47,7 @@ async def receive_source_control_webhook(
     """
     raw_body = await request.body()
     try:
-        release_id = await use_case.handle_source_control_event(
+        release_id = await use_case.execute(
             project_id=project_id,
             connector_id=connector_id,
             raw_body=raw_body,

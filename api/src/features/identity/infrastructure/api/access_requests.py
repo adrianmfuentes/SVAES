@@ -2,17 +2,27 @@ from uuid import UUID
 from typing import Annotated, Optional
 from datetime import datetime, timezone
 import logging
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 _log = logging.getLogger(__name__)
 from features.identity.application.ports.i_access_request_repository import IAccessRequestRepository
 from shared.domain.enums import AccessRequestStatus, UserRole
 from features.identity.domain.access_request import AccessRequest
-from features.identity.application.use_cases.create_access_request import AccessRequestAlreadyExists, CreateAccessRequest
-from features.identity.container import get_access_request_repository
-from bootstrap.dependencies import get_current_user, CurrentUser, require_role, get_create_access_request
+from features.identity.application.access_requests.create_access_request import AccessRequestAlreadyExists, CreateAccessRequest
+from features.identity.infrastructure.api.providers import (
+    get_access_request_repository,
+    provide_create_access_request,
+)
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import require_role
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from shared.infrastructure.rate_limit import rate_limit_auth
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    AccessRequestCreatedResponse,
+    AccessRequestResponse,
+)
 
 router = APIRouter(tags=["Access Requests"])
 
@@ -45,10 +55,12 @@ def _to_response(ar: AccessRequest) -> dict:
     }
 
 
-@router.post("/api/v1/access-requests", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/access-requests", status_code=status.HTTP_201_CREATED, response_model=AccessRequestCreatedResponse)
+@rate_limit_auth()
 async def create_access_request(
+    request: Request,
     payload: CreateAccessRequestPayload,
-    use_case: Annotated[CreateAccessRequest, Depends(get_create_access_request)],
+    use_case: Annotated[CreateAccessRequest, Depends(provide_create_access_request)],
 ):
     try:
         created = await use_case.execute(
@@ -66,17 +78,18 @@ async def create_access_request(
         )
 
 
-@router.get("/api/v1/access-requests")
+@router.get("/api/v1/access-requests", response_model=list[AccessRequestResponse])
 @handle_internal_errors
 async def list_access_requests(
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
     repo: Annotated[IAccessRequestRepository, Depends(get_access_request_repository)],
+    page: Annotated[Pagination, Depends()],
     status_param: Annotated[str, Query(alias="status")] = "PENDING",
 ):
     try:
         ar_status = AccessRequestStatus(status_param)
-        results = await repo.list_by_status(status=ar_status)
-        return [_to_response(r) for r in results]
+        results = await repo.list_by_status(status=ar_status, skip=page.skip, limit=page.fetch)
+        return page.window([_to_response(r) for r in results])
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -84,7 +97,7 @@ async def list_access_requests(
         )
 
 
-@router.patch("/api/v1/access-requests/{access_request_id}")
+@router.patch("/api/v1/access-requests/{access_request_id}", response_model=AccessRequestResponse)
 async def patch_access_request(
     access_request_id: UUID,
     payload: PatchAccessRequestPayload,

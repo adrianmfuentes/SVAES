@@ -47,10 +47,10 @@ class SqlCustomRoleRepository(ICustomRoleRepository):
 
             return self._model_to_entity(row)
 
-    async def list_by_organization(self, organization_id: uuid.UUID) -> List[CustomRole]:
+    async def list_by_organization(self, organization_id: uuid.UUID, skip: int = 0, limit: Optional[int] = None) -> List[CustomRole]:
         async with AsyncSessionLocal() as session:
             result = await session.execute(
-                select(CustomRoleModel).where(CustomRoleModel.organization_id == organization_id)
+                select(CustomRoleModel).where(CustomRoleModel.organization_id == organization_id).order_by(CustomRoleModel.created_at, CustomRoleModel.id).offset(skip).limit(limit)
             )
             rows = result.scalars().all()
 

@@ -3,14 +3,18 @@ from typing import Annotated, Optional
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.identity.application.ports.i_api_key_repository import IAPIKeyRepository
-from features.identity.application.use_cases.manage_api_keys import ManageApiKeysUseCase
-from shared.infrastructure.audit_db import get_audit_logger
-from shared.infrastructure.config import get_settings
-from bootstrap.dependencies import get_current_user, CurrentUser, get_api_key_repository, get_user_repository
+from features.identity.application.api_keys.create_api_key import CreateApiKey
+from features.identity.application.api_keys.list_api_keys import ListApiKeys
+from features.identity.application.api_keys.revoke_api_key import RevokeApiKey
+from features.identity.infrastructure.api.providers import get_user_repository, provide_create_api_key, provide_list_api_keys, provide_revoke_api_key
+from shared.infrastructure.http.authentication import get_current_user, CurrentUser
 from features.identity.application.ports.i_user_repository import IUserRepository
 from shared.domain.exceptions import ValidationError, EntityNotFoundError
 from shared.infrastructure.api_errors import ERROR_INTERNO, handle_internal_errors
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    ApiKeySummary,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -36,12 +40,12 @@ class APIKeyResponse(BaseModel):
     last_used_at: Optional[str] = None
 
 
-@router.post("/api/v1/users/{user_id}/api-keys", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/users/{user_id}/api-keys", status_code=status.HTTP_201_CREATED, response_model=APIKeyResponse)
 async def create_api_key(
     user_id: UUID,
     payload: CreateAPIKeyRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    api_key_repo: Annotated[IAPIKeyRepository, Depends(get_api_key_repository)],
+    use_case: Annotated[CreateApiKey, Depends(provide_create_api_key)],
     user_repo: Annotated[IUserRepository, Depends(get_user_repository)],
 ):
     """Crea una nueva API key para el usuario autenticado.
@@ -74,8 +78,7 @@ async def create_api_key(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="El usuario no pertenece a una organización")
 
     try:
-        use_case = ManageApiKeysUseCase(api_key_repository=api_key_repo, audit_logger=get_audit_logger(), api_key_pepper=get_settings().api_key_pepper)
-        result = await use_case.create_api_key(
+        result = await use_case.execute(
             user_id=user_id,
             organization_id=organization_id,
             name=payload.name,
@@ -89,12 +92,13 @@ async def create_api_key(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=ERROR_INTERNO)
 
 
-@router.get("/api/v1/users/{user_id}/api-keys")
+@router.get("/api/v1/users/{user_id}/api-keys", response_model=list[ApiKeySummary])
 @handle_internal_errors
 async def list_api_keys(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    api_key_repo: Annotated[IAPIKeyRepository, Depends(get_api_key_repository)],
+    use_case: Annotated[ListApiKeys, Depends(provide_list_api_keys)],
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista las API keys del usuario autenticado.
 
@@ -113,9 +117,8 @@ async def list_api_keys(
     """
     if current_user.user_id != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puedes ver las API keys de otros usuarios")
-    use_case = ManageApiKeysUseCase(api_key_repository=api_key_repo, audit_logger=get_audit_logger(), api_key_pepper=get_settings().api_key_pepper)
-    keys = await use_case.list_api_keys(user_id)
-    return keys
+    keys = await use_case.execute(user_id, page.skip, page.fetch)
+    return page.window(keys)
 
 
 @router.delete("/api/v1/users/{user_id}/api-keys/{key_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -124,7 +127,7 @@ async def revoke_api_key(
     user_id: UUID,
     key_id: UUID,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    api_key_repo: Annotated[IAPIKeyRepository, Depends(get_api_key_repository)],
+    use_case: Annotated[RevokeApiKey, Depends(provide_revoke_api_key)],
 ):
     """Revoca (invalida) una API key del usuario autenticado.
 
@@ -146,7 +149,6 @@ async def revoke_api_key(
     if current_user.user_id != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No puedes revocar API keys de otros usuarios")
     try:
-        use_case = ManageApiKeysUseCase(api_key_repository=api_key_repo, audit_logger=get_audit_logger(), api_key_pepper=get_settings().api_key_pepper)
-        await use_case.revoke_api_key(key_id, user_id)
+        await use_case.execute(key_id, user_id)
     except EntityNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

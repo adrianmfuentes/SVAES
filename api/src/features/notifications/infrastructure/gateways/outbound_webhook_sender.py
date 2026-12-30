@@ -22,7 +22,7 @@ TIMEOUT = 15.0
 
 _log = logging.getLogger(__name__)
 
-from features.notifications.application.use_cases.notification_service import OUTBOUND_CHANNEL_TYPES as OUTBOUND_CHANNEL_TYPES
+from features.notifications.domain.notification_channel import OUTBOUND_CHANNEL_TYPES as OUTBOUND_CHANNEL_TYPES
 
 _EVENT_LABELS: Dict[str, str] = {
     "RELEASE_VALIDATED": "Release validada",

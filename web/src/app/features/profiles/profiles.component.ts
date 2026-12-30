@@ -1,3 +1,5 @@
+import { FocusInvalidDirective } from '../../shared/ui/focus-invalid/focus-invalid.directive';
+import { ToastService } from '../../core/services/toast.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -30,7 +32,7 @@ const SCHEDULE_PRESETS: { key: string; cron: string }[] = [
 @Component({
   selector: 'app-profiles',
   standalone: true,
-  imports: [ModalComponent, DataTableComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ModalComponent, DataTableComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './profiles.component.html',
   styleUrls: ['./profiles.component.scss'],
 })
@@ -39,6 +41,7 @@ export class ProfilesComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly ts = inject(TranslationService);
+  private readonly toast = inject(ToastService);
 
   private orgId: string | null = null;
   readonly canManage = this.authService.getUserRole() === 'MANAGER';
@@ -264,7 +267,12 @@ export class ProfilesComponent implements OnInit {
   }
 
   submitRule(): void {
-    if (this.ruleForm.invalid || !this.editingProfile()) return;
+    if (this.ruleForm.invalid) {
+      this.ruleForm.markAllAsTouched();
+      this.toast.warning(this.ts.translateInstant('common.field_required'));
+      return;
+    }
+    if (!this.editingProfile()) return;
     this.savingRule.set(true);
     const profileId = this.editingProfile()!.id;
     const editing = this.editingRule();
@@ -345,6 +353,7 @@ export class ProfilesComponent implements OnInit {
   submitProfile(): void {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
+      this.toast.warning(this.ts.translateInstant('common.field_required'));
       return;
     }
     this.saving.set(true);

@@ -137,7 +137,7 @@ class TestRepositoryFactories:
 
     def test_get_profile_repository(self):
         """Cover get_profile_repository → returns SqlProfileRepository"""
-        from bootstrap.dependencies import get_profile_repository
+        from bootstrap.repositories import get_profile_repository
         from features.verification.infrastructure.persistence.profile_repository import SqlProfileRepository
         repo = get_profile_repository()
         assert isinstance(repo, SqlProfileRepository)
@@ -149,39 +149,29 @@ class TestServiceFactories:
     """Cover service factory functions that wire dependencies."""
 
     def test_get_template_service(self):
-        """Cover get_template_service → returns TemplateService"""
-        from bootstrap.dependencies import get_template_service
-        from features.verification.application.use_cases.template_service import TemplateService
-        svc = get_template_service()
-        assert isinstance(svc, TemplateService)
+        """Las factorías de plantillas construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("template", "verification")
 
     def test_get_notification_service(self):
-        """Cover get_notification_service → returns NotificationService"""
-        from bootstrap.dependencies import get_notification_service
-        from features.notifications.application.use_cases.notification_service import NotificationService
-        svc = get_notification_service()
-        assert isinstance(svc, NotificationService)
+        """Las factorías de notificaciones construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("notification", "notifications")
 
     def test_get_rules_service(self):
-        """Cover get_rules_service → returns RulesService"""
-        from bootstrap.dependencies import get_rules_service
-        from features.admin.application.use_cases.rules_service import RulesService
-        svc = get_rules_service()
-        assert isinstance(svc, RulesService)
+        """Las factorías de reglas construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("rules", "verification")
 
     def test_get_export_service(self):
-        """Cover get_export_service → returns ExportService"""
-        from bootstrap.dependencies import get_export_service
-        from features.reporting.application.use_cases.export_service import ExportService
-        svc = get_export_service()
-        assert isinstance(svc, ExportService)
+        """Las factorías de exportación construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("export", "reporting")
 
     def test_get_verification_service(self):
-        """Cover get_verification_service → returns VerificationService"""
-        from bootstrap.dependencies import get_verification_service
-        from features.verification.application.use_cases.verification_service import VerificationService
-        svc = get_verification_service()
-        assert isinstance(svc, VerificationService)
+        """Las factorías de verificación construyen cada caso de uso."""
+        from use_case_facades import assert_factories
+        assert_factories("verification", "verification")
 
 
 # ── access guard dependencies ─────────────────────────────────────────────
@@ -192,20 +182,20 @@ class TestAccessGuards:
 
     @pytest.fixture
     def cu_admin(self):
-        from bootstrap.dependencies import CurrentUser
+        from shared.infrastructure.http.authentication import CurrentUser
         from shared.domain.enums import UserRole
         return CurrentUser(user_id=uuid4(), role=UserRole.U3, email="admin@test.com")
 
     @pytest.fixture
     def cu_operator(self):
-        from bootstrap.dependencies import CurrentUser
+        from shared.infrastructure.http.authentication import CurrentUser
         from shared.domain.enums import UserRole
         org_id = uuid4()
         return CurrentUser(user_id=uuid4(), role=UserRole.U2, email="op@test.com", organization_id=org_id)
 
     async def test_require_org_access_wrong_owner_raises_403(self, cu_operator):
         """Branch: operator with wrong organization owner → 403"""
-        from bootstrap.dependencies import require_org_access
+        from shared.infrastructure.http.authorization import require_org_access
         org = MagicMock()
         org.owner_id = uuid4()
         org_repo = AsyncMock()
@@ -221,7 +211,7 @@ class TestAccessGuards:
 
     def test_require_role_u4_required_u2_fails(self, cu_operator):
         """Branch: U2 user blocked from U4 endpoint → 403"""
-        from bootstrap.dependencies import require_role
+        from shared.infrastructure.http.authorization import require_role
         from shared.domain.enums import UserRole
         dep = require_role(UserRole.U4)
         with pytest.raises(HTTPException) as exc:
@@ -230,7 +220,7 @@ class TestAccessGuards:
 
     async def test_require_profile_access_not_found_404(self, cu_operator):
         """Branch: profile not found → 404"""
-        from bootstrap.dependencies import require_profile_access
+        from shared.infrastructure.http.authorization import require_profile_access
         profile_repo = AsyncMock()
         profile_repo.get_by_id = AsyncMock(return_value=None)
 
@@ -242,7 +232,7 @@ class TestAccessGuards:
 
     async def test_require_rule_access_not_found_404(self, cu_operator):
         """Branch: rule not found → 404"""
-        from bootstrap.dependencies import require_rule_access
+        from shared.infrastructure.http.authorization import require_rule_access
         rule_repo = AsyncMock()
         rule_repo.get_by_id = AsyncMock(return_value=None)
 
@@ -254,7 +244,7 @@ class TestAccessGuards:
 
     async def test_require_api_key_access_not_found_404(self, cu_operator):
         """Branch: API key not found → 404"""
-        from bootstrap.dependencies import require_api_key_access
+        from shared.infrastructure.http.authorization import require_api_key_access
         api_key_repo = AsyncMock()
         api_key_repo.get_by_id = AsyncMock(return_value=None)
 
@@ -266,7 +256,8 @@ class TestAccessGuards:
 
     def test_get_current_user_id_invalid_token_401(self):
         """Branch: invalid JWT token → 401"""
-        from bootstrap.dependencies import get_current_user_id
+        from bootstrap.containers.identity import get_jwt_handler
+        from shared.infrastructure.http.authentication import get_current_user_id
         creds = MagicMock()
         creds.credentials = "bad-token"
         settings = MagicMock()
@@ -275,12 +266,13 @@ class TestAccessGuards:
         settings.jwt_expire_minutes = 60
         settings.redis_url = None
         with pytest.raises(HTTPException) as exc:
-            get_current_user_id(credentials=creds, settings=settings)
+            get_current_user_id(credentials=creds, tokens=get_jwt_handler(settings))
         assert exc.value.status_code == 401
 
     def test_get_current_user_role_invalid_token_401(self):
         """Branch: invalid JWT token for role extraction → 401"""
-        from bootstrap.dependencies import get_current_user_role
+        from bootstrap.containers.identity import get_jwt_handler
+        from shared.infrastructure.http.authentication import get_current_user_role
         creds = MagicMock()
         creds.credentials = "bad-token"
         settings = MagicMock()
@@ -289,7 +281,7 @@ class TestAccessGuards:
         settings.jwt_expire_minutes = 60
         settings.redis_url = None
         with pytest.raises(HTTPException) as exc:
-            get_current_user_role(credentials=creds, settings=settings)
+            get_current_user_role(credentials=creds, tokens=get_jwt_handler(settings))
         assert exc.value.status_code == 401
 
 
@@ -300,13 +292,13 @@ class TestRateLimitMiddleware:
     """Verify rate_limit limiter instantiation and configuration."""
 
     def test_limiter_is_instantiated(self):
-        """Branch: rate_limit limiter is a Limiter instance with get_ipaddr"""
+        """Branch: rate_limit limiter is a Limiter instance with client_ip"""
         from slowapi import Limiter
-        from slowapi.util import get_ipaddr
+        from shared.infrastructure.rate_limit import client_ip
         from shared.infrastructure.rate_limit import limiter
 
         assert isinstance(limiter, Limiter)
-        assert limiter._key_func is get_ipaddr  # type: ignore[attr-defined]
+        assert limiter._key_func is client_ip  # type: ignore[attr-defined]
 
 # ── rate limit functions ──────────────────────────────────────────────────
 
@@ -349,7 +341,7 @@ class TestPseudonymize:
 
     def test_list_of_dicts_each_processed(self):
         """Branch: input is list of dicts → each item pseudonymized"""
-        from features.verification.application.pseudonymizer import pseudonymize
+        from features.verification.application.execution.pseudonymizer import pseudonymize
         data = [{"email": "a@b.com"}, {"email": "c@d.com"}]
         result = pseudonymize(data)
         assert result[0]["email"].startswith("sha256:")
@@ -381,25 +373,25 @@ class TestWebhookPayloadParser:
     """Cover application/use_cases/main/webhook_payload_parser.py."""
 
     def test_github_release_published_event_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_github_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_github_event
         event = parse_github_event("release", {"action": "published", "release": {"tag_name": "v2.0.0"}})
         assert event is not None
         assert event.tag_name == "v2.0.0"
 
     def test_gitlab_tag_push_event_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_gitlab_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_gitlab_event
         event = parse_gitlab_event("Tag Push Hook", {"ref": "refs/tags/v1.0.0", "checkout_sha": "abc123"})
         assert event is not None
         assert event.tag_name == "v1.0.0"
 
     def test_gitea_create_tag_event_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_gitea_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_gitea_event
         event = parse_gitea_event("create", {"ref_type": "tag", "ref": "v3.0.0"})
         assert event is not None
         assert event.tag_name == "v3.0.0"
 
     def test_bitbucket_tag_push_parsed(self):
-        from features.connectors.application.use_cases.webhook_payload_parser import parse_bitbucket_event
+        from features.connectors.application.webhooks.webhook_payload_parser import parse_bitbucket_event
         payload = {"push": {"changes": [{"new": {"type": "tag", "name": "v1.5.0"}}]}}
         event = parse_bitbucket_event("repo:push", payload)
         assert event is not None

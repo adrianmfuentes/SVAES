@@ -228,6 +228,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   }
 
   launchVerification(): void {
+    if (!this.artifacts().length) { this.toast.warning(this.ts.translateInstant('release_detail.no_artifacts_btn_disabled')); return; }
     if (!this.releaseId || this.verifying()) return;
     if (this.artifacts().length === 0) return;
     this.verifying.set(true);
@@ -414,6 +415,7 @@ export class ReleaseDetailComponent implements OnInit, OnDestroy {
   }
 
   exportPdf(): void {
+    if (!this.latestResult()) { this.toast.warning(this.ts.translateInstant('common.disabled_tooltip.no_verification')); return; }
     const result = this.latestResult();
     if (!result) return;
     this.releaseService

@@ -1,5 +1,7 @@
+import { FocusInvalidDirective } from '../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -7,6 +9,7 @@ import { TranslationService } from '../../core/i18n/translation.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ToastService } from '../../core/services/toast.service';
 import { catchError, of } from 'rxjs';
+import { ModalComponent } from '../../shared/ui/modal/modal.component';
 import {
   ConfigSchemaField,
   NotificationChannel,
@@ -20,7 +23,7 @@ const OUTBOUND_TYPES = ['SLACK', 'MS_TEAMS', 'GENERIC'];
 @Component({
   selector: 'app-notification-channels',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ModalComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './notification-channels.component.html',
   styleUrls: ['./notification-channels.component.scss'],
 })
@@ -44,8 +47,14 @@ export class NotificationChannelsComponent implements OnInit {
 
   forms: Record<string, FormGroup> = {};
 
-  /** Channel whose settings are expanded; only one at a time. */
+  /** Channel whose settings dialog is open. */
   openType = signal<string | null>(null);
+
+  /** Channel whose deletion is waiting for a second click. */
+  confirmingDelete = signal<string | null>(null);
+
+  /** Set when a test was asked for with settings that are not saved yet. */
+  saveFirst = signal(false);
 
   ngOnInit(): void {
     this.loadAll();
@@ -74,7 +83,8 @@ export class NotificationChannelsComponent implements OnInit {
       const channel = this.channelFor(type);
       const schema = this.configSchemas()[type] ?? {};
       const controls: Record<string, unknown> = {
-        enabled: [channel?.enabled ?? false],
+        // A newly saved channel starts sending; pausing is done from its card.
+        enabled: [channel?.enabled ?? true],
       };
       for (const [field, def] of Object.entries(schema)) {
         const currentValue = (channel?.config_data?.[field] as string) ?? '';
@@ -88,7 +98,22 @@ export class NotificationChannelsComponent implements OnInit {
   }
 
   toggleOpen(type: string): void {
+    this.confirmingDelete.set(null);
+    this.saveFirst.set(false);
     this.openType.update((open) => (open === type ? null : type));
+  }
+
+  requestDelete(type: string): void {
+    if (this.confirmingDelete() !== type) {
+      this.confirmingDelete.set(type);
+      return;
+    }
+    this.confirmingDelete.set(null);
+    this.disable(type);
+  }
+
+  monogram(type: string): string {
+    return ({ SLACK: 'SL', MS_TEAMS: 'MT' } as Record<string, string>)[type] ?? '{ }';
   }
 
   statusKey(type: string): string {
@@ -107,7 +132,9 @@ export class NotificationChannelsComponent implements OnInit {
 
   save(type: string): void {
     const form = this.forms[type];
-    if (!form || form.invalid) { form?.markAllAsTouched(); return; }
+    if (!form) return;
+    if (form.invalid) { this.revealErrors(type); return; }
+    this.saveFirst.set(false);
     this.saving.set(type);
     const { enabled, ...configData } = form.getRawValue();
     const existing = this.channelFor(type);
@@ -124,15 +151,50 @@ export class NotificationChannelsComponent implements OnInit {
     ).subscribe(result => {
       if (result) {
         this.toast.success(this.ts.translateInstant('notification_channels.saved'));
+        this.openType.set(null);
         this.loadAll();
       }
       this.saving.set(null);
     });
   }
 
+  /** Stops or resumes the alerts of a configured channel without losing its settings. */
+  togglePause(type: string): void {
+    const channel = this.channelFor(type);
+    if (!channel?.configured) return;
+    this.saving.set(type);
+    const body = { channel_type: type, enabled: !channel.enabled, config_data: channel.config_data };
+    this.notificationChannelsService.updateChannel(channel.id, body).pipe(
+      catchError((err: HttpErrorResponse) => {
+        this.toast.error(err.error?.detail ?? this.ts.translateInstant('notification_channels.saving_error'));
+        return of(null);
+      })
+    ).subscribe(result => {
+      this.saving.set(null);
+      if (result) this.loadAll();
+    });
+  }
+
+  showError(type: string, field: string): boolean {
+    const control = this.forms[type]?.get(field);
+    return !!control && control.invalid && control.touched;
+  }
+
+  /** Marks the empty fields and takes the user to the first one. */
+  private revealErrors(type: string): void {
+    const form = this.forms[type];
+    form.markAllAsTouched();
+    const field = Object.keys(form.controls).find(key => form.controls[key].invalid);
+    document.getElementById(`${type}-${field}`)?.focus();
+  }
+
+  /** Same checks as saving, plus a reminder: the test uses the saved settings. */
   sendTest(type: string): void {
+    const form = this.forms[type];
+    if (form?.invalid) { this.revealErrors(type); return; }
     const existing = this.channelFor(type);
-    if (!existing?.id) return;
+    this.saveFirst.set(!existing?.id || !!form?.dirty);
+    if (!existing?.id || this.saveFirst()) return;
     this.testing.set(type);
     this.notificationChannelsService.testChannel(existing.id).pipe(
       catchError((err: HttpErrorResponse) => {
@@ -156,6 +218,7 @@ export class NotificationChannelsComponent implements OnInit {
     const existing = this.channelFor(type);
     if (!existing?.id) return;
     this.deleting.set(type);
+    this.openType.set(null);
     this.notificationChannelsService.deleteChannel(existing.id).pipe(
       catchError(() => {
         this.toast.error(this.ts.translateInstant('notification_channels.deleting_error'));

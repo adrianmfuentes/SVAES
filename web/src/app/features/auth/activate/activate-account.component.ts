@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -40,7 +41,7 @@ export function passwordStrengthValidator(control: AbstractControl): ValidationE
 @Component({
   selector: 'app-activate-account',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslatePipe],
   templateUrl: './activate-account.component.html',
   styleUrl: './activate-account.component.scss',
 })
@@ -102,7 +103,7 @@ export class ActivateAccountComponent implements OnInit, OnDestroy {
 
   nextStep(): void {
     this.activateForm.get('activation_code')?.markAsTouched();
-    if (this.activateForm.get('activation_code')?.invalid) return;
+    if (this.activateForm.get('activation_code')?.invalid) { this.activateForm.markAllAsTouched(); return; }
     this.step.set(2);
   }
 

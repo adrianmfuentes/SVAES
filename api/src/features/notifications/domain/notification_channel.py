@@ -14,3 +14,7 @@ class NotificationChannel:
     id: UUID = field(default_factory=uuid.uuid4)
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+OUTBOUND_CHANNEL_TYPES = {"SLACK", "MS_TEAMS", "GENERIC"}
+SUPPORTED_CHANNEL_TYPES = {"EMAIL", *OUTBOUND_CHANNEL_TYPES}

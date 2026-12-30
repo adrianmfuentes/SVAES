@@ -3,19 +3,41 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
-from features.identity.application.ports.i_user_service import IUserService
 from features.identity.application.ports.i_user_membership_repository import IUserMembershipRepository
-from bootstrap.dependencies import (
-    get_user_service,
-    get_user_membership_repository,
-    CurrentUser,
-    require_permission,
-    require_role,
-    require_org_access,
-)
+from shared.infrastructure.http.authentication import CurrentUser
+from shared.infrastructure.http.authorization import require_permission, require_role, require_org_access
 from shared.infrastructure.smtp_mailer import email_service
 from shared.domain.enums import UserRole, Permission
 from shared.domain.exceptions import ValidationError
+from features.identity.application.users.activate_user import ActivateUser
+from features.identity.application.users.create_user import CreateUser
+from features.identity.application.users.deactivate_user import DeactivateUser
+from features.identity.application.users.invite_user import InviteUser
+from features.identity.application.users.list_all_users import ListAllUsers
+from features.identity.application.users.list_organization_users import ListOrganizationUsers
+from features.identity.application.users.remove_user_from_organization import RemoveUserFromOrganization
+from features.identity.application.users.update_global_role import UpdateGlobalRole
+from features.identity.application.users.update_user_role import UpdateUserRole
+from features.identity.infrastructure.api.providers import (
+    get_user_membership_repository,
+    provide_activate_user,
+    provide_create_user,
+    provide_deactivate_user,
+    provide_invite_user,
+    provide_list_all_users,
+    provide_list_organization_users,
+    provide_remove_user_from_organization,
+    provide_update_global_role,
+    provide_update_user_role,
+)
+from shared.infrastructure.http.pagination import Pagination
+from features.identity.infrastructure.api.schemas import (
+    AccountResponse,
+    InvitedUserResponse,
+    UserActivationResponse,
+    UserRoleResponse,
+    UserSummary,
+)
 
 
 router = APIRouter(tags=["Users"])
@@ -48,14 +70,13 @@ class AdminRoleUpdateRequest(BaseModel):
     role: UserRole
 
 
-@router.get("/api/v1/organizations/{org_id}/users")
+@router.get("/api/v1/organizations/{org_id}/users", response_model=list[UserSummary])
 async def list_organization_users(
     org_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    use_case: Annotated[ListOrganizationUsers, Depends(provide_list_organization_users)],
     membership_repo: Annotated[IUserMembershipRepository, Depends(get_user_membership_repository)],
-    skip: int = 0,
-    limit: int = 50,
+    page: Annotated[Pagination, Depends()],
 ):
     """Lista los usuarios de una organización.
 
@@ -66,7 +87,6 @@ async def list_organization_users(
         - skip: int - Número de registros a omitir para paginación.
         - limit: int - Número máximo de registros a retornar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Lista de usuarios con su id, email, display_name y role.
@@ -77,8 +97,8 @@ async def list_organization_users(
         is_member = bool(await membership_repo.get(current_user.user_id, org_id))
         if not is_member:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes acceso a esta organización")
-    users = await service.list_organization_users(organization_id=org_id, skip=skip, limit=limit)
-    return [
+    users = await use_case.execute(organization_id=org_id, skip=page.skip, limit=page.fetch)
+    return page.window([
         {
             "id": str(u.id),
             "email": u.email,
@@ -87,16 +107,16 @@ async def list_organization_users(
             "is_active": u.is_active,
         }
         for u in users
-    ]
+    ])
 
 
-@router.post("/api/v1/organizations/{org_id}/users/invite", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/organizations/{org_id}/users/invite", status_code=status.HTTP_201_CREATED, response_model=InvitedUserResponse)
 async def invite_user(
     org_id: UUID,
     payload: UserInviteRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.INVITE_USERS))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    use_case: Annotated[InviteUser, Depends(provide_invite_user)],
 ):
     """Invita a un usuario a unirse a una organización.
 
@@ -107,7 +127,6 @@ async def invite_user(
         - org_id: UUID - El ID de la organización.
         - payload: Datos del usuario a invitar (email y rol).
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Mensaje de éxito con el email del usuario invitado.
@@ -116,7 +135,7 @@ async def invite_user(
         - 500 Internal Server Error para cualquier otro error inesperado.
     """
     try:
-        user = await service.invite_user(
+        user = await use_case.execute(
             organization_id=org_id,
             email=payload.email,
             role=payload.role,
@@ -144,14 +163,14 @@ async def invite_user(
     }
 
 
-@router.patch("/api/v1/organizations/{org_id}/users/{user_id}/role")
+@router.patch("/api/v1/organizations/{org_id}/users/{user_id}/role", response_model=UserRoleResponse)
 async def update_user_role(
     org_id: UUID,
     user_id: UUID,
     payload: UserRoleUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    use_case: Annotated[UpdateUserRole, Depends(provide_update_user_role)],
 ):
     """Actualiza el rol de un usuario dentro de una organización.
 
@@ -162,7 +181,6 @@ async def update_user_role(
         - user_id: UUID - El ID del usuario cuyo rol se actualizará.
         - payload: Nuevo rol para el usuario.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Usuario actualizado con su nuevo rol.
@@ -171,7 +189,7 @@ async def update_user_role(
         - 500 Internal Server Error para cualquier otro error inesperado.
     """
     try:
-        user = await service.update_user_role(
+        user = await use_case.execute(
             user_id=user_id,
             organization_id=org_id,
             new_role=payload.role,
@@ -192,7 +210,7 @@ async def remove_user_from_org(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ROLES))],
     _: Annotated[CurrentUser, Depends(require_org_access())],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    remove_user_from_organization: Annotated[RemoveUserFromOrganization, Depends(provide_remove_user_from_organization)],
 ):
     """Elimina a un usuario de una organización.
 
@@ -203,7 +221,6 @@ async def remove_user_from_org(
         - org_id: UUID - El ID de la organización.
         - user_id: UUID - El ID del usuario a eliminar.
         - current_user: Usuario autenticado con permisos del token JWT.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 204 No Content si el usuario fue eliminado correctamente.
@@ -212,7 +229,7 @@ async def remove_user_from_org(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        await service.remove_user_from_organization(
+        await remove_user_from_organization.execute(
             user_id=user_id,
             organization_id=org_id,
             requested_by=current_user.user_id,
@@ -221,18 +238,17 @@ async def remove_user_from_org(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
 
 
-@router.post("/api/v1/admin/users", status_code=status.HTTP_201_CREATED)
+@router.post("/api/v1/admin/users", status_code=status.HTTP_201_CREATED, response_model=AccountResponse)
 async def admin_create_user(
     payload: AdminUserCreateRequest,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    create_user: Annotated[CreateUser, Depends(provide_create_user)],
 ):
     """Crea un nuevo usuario en el sistema (solo U3).
 
     Atributos:
         - payload: Datos del usuario a crear.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 201 Created con la información del usuario creado.
@@ -241,7 +257,7 @@ async def admin_create_user(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        user = await service.create_user(
+        user = await create_user.execute(
             email=payload.email,
             display_name=payload.display_name,
             password=payload.password,
@@ -257,18 +273,17 @@ async def admin_create_user(
     }
 
 
-@router.patch("/api/v1/admin/users/{user_id}/activate")
+@router.patch("/api/v1/admin/users/{user_id}/activate", response_model=UserActivationResponse)
 async def admin_activate_user(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    activate_user: Annotated[ActivateUser, Depends(provide_activate_user)],
 ):
     """Activa una cuenta de usuario (solo U3).
 
     Atributos:
         - user_id: UUID - El ID del usuario a activar.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el usuario activado.
@@ -276,7 +291,7 @@ async def admin_activate_user(
         - 404 Not Found si el usuario no existe.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    user = await service.activate_user(user_id=user_id)
+    user = await activate_user.execute(user_id=user_id)
     return {
         "id": str(user.id),
         "email": user.email,
@@ -284,18 +299,17 @@ async def admin_activate_user(
     }
 
 
-@router.patch("/api/v1/admin/users/{user_id}/deactivate")
+@router.patch("/api/v1/admin/users/{user_id}/deactivate", response_model=UserActivationResponse)
 async def admin_deactivate_user(
     user_id: UUID,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    deactivate_user: Annotated[DeactivateUser, Depends(provide_deactivate_user)],
 ):
     """Desactiva una cuenta de usuario (solo U3).
 
     Atributos:
         - user_id: UUID - El ID del usuario a desactivar.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el usuario desactivado.
@@ -304,7 +318,7 @@ async def admin_deactivate_user(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        user = await service.deactivate_user(user_id=user_id, requested_by=current_user.user_id)
+        user = await deactivate_user.execute(user_id=user_id, requested_by=current_user.user_id)
     except ValidationError as e:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
     return {
@@ -314,12 +328,12 @@ async def admin_deactivate_user(
     }
 
 
-@router.patch("/api/v1/admin/users/{user_id}/role")
+@router.patch("/api/v1/admin/users/{user_id}/role", response_model=UserRoleResponse)
 async def admin_update_global_role(
     user_id: UUID,
     payload: AdminRoleUpdateRequest,
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IUserService, Depends(get_user_service)],
+    update_global_role: Annotated[UpdateGlobalRole, Depends(provide_update_global_role)],
 ):
     """Actualiza el rol global de un usuario (solo U3).
 
@@ -327,7 +341,6 @@ async def admin_update_global_role(
         - user_id: UUID - El ID del usuario cuyo rol se actualizará.
         - payload: Nuevo rol global para el usuario.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - 200 OK con el usuario actualizado.
@@ -336,7 +349,7 @@ async def admin_update_global_role(
         - 500 Internal Server Error para cualquier error inesperado.
     """
     try:
-        user = await service.update_global_role(
+        user = await update_global_role.execute(
             user_id=user_id,
             new_role=payload.role,
             requested_by=current_user.user_id,
@@ -350,12 +363,11 @@ async def admin_update_global_role(
     }
 
 
-@router.get("/api/v1/admin/users")
+@router.get("/api/v1/admin/users", response_model=list[UserSummary])
 async def admin_list_users(
     current_user: Annotated[CurrentUser, Depends(require_role(UserRole.U3))],
-    service: Annotated[IUserService, Depends(get_user_service)],
-    skip: int = 0,
-    limit: int = 50,
+    list_all_users: Annotated[ListAllUsers, Depends(provide_list_all_users)],
+    page: Annotated[Pagination, Depends()],
     is_active: bool | None = None,
     role: UserRole | None = None,
 ):
@@ -367,20 +379,19 @@ async def admin_list_users(
         - is_active: bool - Filtrar por estado de activación.
         - role: UserRole - Filtrar por rol global.
         - current_user: Usuario autenticado con rol U3.
-        - service: Servicio de usuarios inyectado mediante dependencias.
 
     Retorna:
         - Lista de usuarios con su información.
         - 403 Forbidden si el usuario no es U3.
         - 500 Internal Server Error para cualquier error inesperado.
     """
-    users = await service.list_all_users(
-        skip=skip,
-        limit=limit,
+    users = await list_all_users.execute(
+        skip=page.skip,
+        limit=page.fetch,
         is_active=is_active,
         role=role,
     )
-    return [
+    return page.window([
         {
             "id": str(u.id),
             "email": u.email,
@@ -389,4 +400,4 @@ async def admin_list_users(
             "is_active": u.is_active,
         }
         for u in users
-    ]
+    ])

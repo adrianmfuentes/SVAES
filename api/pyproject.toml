@@ -3,11 +3,11 @@ name = "svaes-api"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.168.1",
+    "fastapi>=0.168.4",
     "uvicorn[standard]>=0.58.0",
     "alembic>=1.20.1",
     "sqlalchemy[asyncio]>=2.1.10",
-    "psycopg[binary]>=3.3.10",
+    "psycopg[binary]>=3.3.11",
     "python-dotenv>=1.2.4",
     "passlib[bcrypt]>=1.9.6",
     "bcrypt<5.2.0",
@@ -19,12 +19,12 @@ dependencies = [
     "celery>=5.7.0",
     "redis>=8.2.1",
     "httpx>=0.29.0",
-    "reportlab>=5.1.3",
+    "reportlab>=5.2.0",
     "asyncpg>=0.32.0",
     "pyotp>=2.12.5",
     "segno>=1.6.6",
-    "starlette>=1.10.0",
-    "croniter>=8.0.0",
+    "starlette>=1.11.2",
+    "croniter>=8.0.1",
 ]
 
 [project.optional-dependencies]
@@ -47,25 +47,46 @@ dev = [
 root_packages = ["features", "shared", "bootstrap"]
 include_external_packages = true
 
+# Reglas de arquitectura (docs/adr/0001-hexagonal-screaming.md). Las listas de librerías externas
+# son de bloqueo; la lista blanca estricta está en tests/architecture/test_backend_imports.py.
 [[tool.importlinter.contracts]]
-name = "El dominio no depende de capas externas"
+name = "Capas: infraestructura -> aplicación -> dominio"
+type = "layers"
+layers = ["infrastructure", "(application)", "(domain)"]
+containers = ["shared", "features.*"]
+
+[[tool.importlinter.contracts]]
+name = "Regla 1: el dominio solo depende de shared.domain"
 type = "forbidden"
 source_modules = ["features.*.domain", "shared.domain"]
 forbidden_modules = [
-    "bootstrap", "features.*.application",
-    "features.*.infrastructure", "shared.application", "shared.infrastructure",
-    "fastapi", "sqlalchemy",
+    "bootstrap", "features.*.application", "features.*.infrastructure",
+    "shared.application", "shared.infrastructure",
+    "alembic", "bcrypt", "celery", "croniter", "cryptography", "dotenv", "fastapi", "httpx", "jwt",
+    "passlib", "psycopg", "asyncpg", "pydantic", "pydantic_settings", "pyotp", "redis", "reportlab",
+    "segno", "slowapi", "sqlalchemy", "starlette", "uvicorn",
 ]
 
 [[tool.importlinter.contracts]]
-name = "La aplicación accede a la infraestructura mediante puertos"
+name = "Regla 2: la aplicación accede a la infraestructura mediante puertos"
 type = "forbidden"
 source_modules = ["features.*.application", "shared.application"]
 forbidden_modules = [
     "bootstrap", "features.*.infrastructure", "shared.infrastructure",
-    "fastapi", "sqlalchemy", "httpx", "cryptography", "pyotp", "segno", "reportlab", "croniter",
+    "alembic", "bcrypt", "celery", "croniter", "cryptography", "dotenv", "fastapi", "httpx", "jwt",
+    "passlib", "psycopg", "asyncpg", "pydantic", "pydantic_settings", "pyotp", "redis", "reportlab",
+    "segno", "slowapi", "sqlalchemy", "starlette", "uvicorn",
 ]
-allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Reglas 3 y 4: ninguna feature importa otra feature"
+type = "independence"
+modules = ["features.*"]
+
+[[tool.importlinter.contracts]]
+name = "Regla 5: shared no importa features y solo main importa bootstrap"
+type = "layers"
+layers = ["bootstrap", "features", "shared"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -89,7 +110,7 @@ omit = [
     "src/__init__.py",
     "src/features/*/application/ports/**",
     "src/shared/application/**",
-    "src/features/verification/infrastructure/workers/verification_worker.py",
+    "src/bootstrap/workers/verification_worker.py",
     "src/shared/infrastructure/database/models/__init__.py",
     "src/features/connectors/infrastructure/gateways/task_management/__init__.py",
     "src/features/connectors/infrastructure/gateways/source_control/__init__.py",
@@ -98,7 +119,6 @@ omit = [
     "src/features/connectors/infrastructure/gateways/change_management/__init__.py",
     "src/shared/infrastructure/queue/__init__.py",
     "src/shared/infrastructure/queue/celery_app.py",
-    "src/features/verification/infrastructure/workers/__init__.py",
     "*/alembic/versions/*",
     "*/alembic/env.py",
     "*/migrations/*",

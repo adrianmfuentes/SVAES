@@ -273,16 +273,19 @@ class TestApiKeyStorage:
         )
 
     def test_tc_sec_rnf16_01_manage_api_keys_hashes_before_store(self):
-        """manage_api_keys.py aplica hashing antes de persistir la clave."""
-        manage_keys_path = _API_SRC / "features" / "identity" / "application" / "use_cases" / "manage_api_keys.py"
-        assert manage_keys_path.exists(), f"manage_api_keys.py not found at {manage_keys_path}"
+        """La emisión de claves API aplica hashing antes de persistir la clave."""
+        api_keys_dir = _API_SRC / "features" / "identity" / "application" / "api_keys"
+        paths = [api_keys_dir / "create_api_key.py", api_keys_dir / "key_hash.py"]
+        for path in paths:
+            assert path.exists(), f"{path.name} not found at {path}"
+        assert "hash_api_key(" in paths[0].read_text(encoding="utf-8"), "La clave debe persistirse como hash (RNF-16)"
 
-        source = manage_keys_path.read_text(encoding="utf-8")
+        source = "".join(path.read_text(encoding="utf-8") for path in paths)
 
         hash_indicators = ["hash", "hashpw", "hashlib", "hmac", "digest", "bcrypt", "pepper"]
         found = [h for h in hash_indicators if h.lower() in source.lower()]
         assert len(found) >= 1, (
-            f"manage_api_keys.py does not appear to hash API keys before storing. "
+            f"create_api_key.py does not appear to hash API keys before storing. "
             f"Expected one of {hash_indicators} (RNF-16)."
         )
 
@@ -458,26 +461,24 @@ class TestNotificationSecurity:
 
     def test_tc_sec_rnf18_01_notification_service_sanitizes_payload(self):
         """NotificationService no incluye api_key, password ni token en el payload enviado."""
-        notification_svc_path = (
-            _API_SRC / "features" / "notifications" / "application" / "use_cases" / "notification_service.py"
-        )
-        assert notification_svc_path.exists(), "notification_service.py not found"
+        application_dir = _API_SRC / "features" / "notifications" / "application"
+        sources = sorted(application_dir.rglob("*.py"))
+        assert any(path.name == "send_test_notification.py" for path in sources), "send_test_notification.py not found"
 
-        source = notification_svc_path.read_text(encoding="utf-8")
-
-        # Verify the service does NOT directly embed sensitive field names in outgoing payloads
+        # Verify the use cases do NOT directly embed sensitive field names in outgoing payloads
         # The real check: notification payloads must not include raw credential fields
         # Scan for patterns where sensitive fields are placed directly into outgoing requests
-        tree = ast.parse(source)
         suspicious: list[str] = []
         sensitive_keys = frozenset({"password", "secret", "token", "api_key", "private_key"})
 
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Dict):
-                for key in node.keys:
-                    if isinstance(key, ast.Constant) and isinstance(key.value, str):
-                        if key.value.lower() in sensitive_keys:
-                            suspicious.append(f"Line ~{node.col_offset}: dict key '{key.value}'")
+        for path in sources:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Dict):
+                    for key in node.keys:
+                        if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                            if key.value.lower() in sensitive_keys:
+                                suspicious.append(f"{path.name} ~{node.col_offset}: dict key '{key.value}'")
 
         assert not suspicious, (
             f"TC-SEC-RNF18-01: Notification service may expose sensitive keys in dict literals:\n"

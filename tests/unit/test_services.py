@@ -101,9 +101,9 @@ class TestAuthService:
 
     @pytest.fixture
     def svc(self, repos):
-        from features.identity.application.use_cases.auth_service import AuthService
+        from use_case_facades import auth_use_cases
         user_repo, token_svc, pw_hasher = repos
-        return AuthService(user_repo, token_svc, pw_hasher, audit_logger=get_audit_logger(), totp_service=PyotpTotpService(), qr_renderer=SvgQrRenderer()), user_repo, token_svc, pw_hasher
+        return auth_use_cases(user_repo, token_svc, pw_hasher, audit_logger=get_audit_logger(), totp_service=PyotpTotpService(), qr_renderer=SvgQrRenderer()), user_repo, token_svc, pw_hasher
 
     async def test_authenticate_max_attempts_exceeded_locks_account(self, svc):
         """Branch: failed_login_attempts >= MAX_LOGIN_ATTEMPTS → lockout + ValidationError"""
@@ -112,7 +112,7 @@ class TestAuthService:
         user_repo.get_by_email = AsyncMock(return_value=user)
         user_repo.update = AsyncMock(return_value=user)
         from shared.domain.exceptions import ValidationError
-        with pytest.raises(ValidationError, match="bloqueada"):
+        with pytest.raises(ValidationError, match="inválidas"):
             await service.authenticate("x@x.com", "pw")
         user_repo.update.assert_awaited()
         assert user.failed_login_attempts == 0
@@ -242,11 +242,11 @@ class TestAuthService:
 class TestUserService:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.user_service import UserService
+        from use_case_facades import user_use_cases
         user_repo = AsyncMock()
         org_repo = AsyncMock()
         pw_hasher = MagicMock()
-        return UserService(user_repo, org_repo, pw_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, pw_hasher
+        return user_use_cases(user_repo, org_repo, pw_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, pw_hasher
 
     async def test_update_profile_updates_display_name(self, svc):
         """Branch: display_name is not None → update"""
@@ -337,11 +337,11 @@ class TestUserService:
 class TestReleaseServiceUnit:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.release_service import CreateReleaseUseCase
+        from use_case_facades import release_use_cases
         rel_repo = AsyncMock()
         proj_repo = AsyncMock()
         prof_repo = AsyncMock()
-        return CreateReleaseUseCase(rel_repo, proj_repo, prof_repo, audit_logger=get_audit_logger()), rel_repo, proj_repo, prof_repo
+        return release_use_cases(rel_repo, proj_repo, prof_repo, audit_logger=get_audit_logger()), rel_repo, proj_repo, prof_repo
 
     async def test_create_release_with_valid_profile_success(self, svc):
         """Branch: project has profile_id + profile exists → success"""
@@ -366,16 +366,6 @@ class TestReleaseServiceUnit:
         result = await service.update_release(rel.id, name="new", description="desc")
         assert result.name == "new"
 
-    async def test_add_artifact_appends_and_updates(self, svc):
-        """Branch: release found → artifact appended"""
-        service, rel_repo, *_ = svc
-        rel = _make_release()
-        rel_repo.get_by_id = AsyncMock(return_value=rel)
-        rel_repo.update = AsyncMock(return_value=rel)
-        artifact = await service.add_artifact(rel.id, uuid4(), "JIRA", "TICKET", "J-1")
-        assert len(rel.artifacts) == 1
-        assert artifact.external_ref == "J-1"
-
     async def test_restore_release_archived_succeeds(self, svc):
         """Branch: ARCHIVADA → status set to BORRADOR"""
         service, rel_repo, *_ = svc
@@ -391,24 +381,33 @@ class TestReleaseServiceUnit:
 class TestOrganizationService:
     @pytest.fixture
     def svc(self):
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from use_case_facades import organization_use_cases
+        from bootstrap.adapters.organizations import OrganizationMembers
         org_repo = AsyncMock()
         proj_repo = AsyncMock()
         user_repo = AsyncMock()
-        return OrganizationService(org_repo, proj_repo, user_repo, audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
+        return organization_use_cases(org_repo, OrganizationMembers(user_repo), audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
 
-    async def test_create_project_success(self, svc):
+    @pytest.fixture
+    def projects(self):
+        from use_case_facades import project_use_cases
+        org_repo = AsyncMock()
+        proj_repo = AsyncMock()
+        user_repo = AsyncMock()
+        return project_use_cases(proj_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, proj_repo, user_repo
+
+    async def test_create_project_success(self, projects):
         """Branch: org found → project created"""
-        service, org_repo, proj_repo, _ = svc
+        service, org_repo, proj_repo, _ = projects
         org_repo.get_by_id = AsyncMock(return_value=MagicMock())
         project = MagicMock()
         proj_repo.create = AsyncMock(return_value=project)
         result = await service.create_project(uuid4(), "name", "desc", uuid4())
         assert result == project
 
-    async def test_archive_project_success(self, svc):
+    async def test_archive_project_success(self, projects):
         """Branch: project found → is_archived=True"""
-        service, _, proj_repo, _ = svc
+        service, _, proj_repo, _ = projects
         project = MagicMock()
         project.organization_id = uuid4()
         project.name = "test"
@@ -419,9 +418,9 @@ class TestOrganizationService:
 
     async def test_update_project_with_valid_profile_success(self):
         """Branch: profile_id provided and exists → profile_id updated"""
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from use_case_facades import project_use_cases
         org_repo, proj_repo, user_repo, profile_repo = AsyncMock(), AsyncMock(), AsyncMock(), AsyncMock()
-        service = OrganizationService(org_repo, proj_repo, user_repo, profile_repo, audit_logger=get_audit_logger())
+        service = project_use_cases(proj_repo, org_repo, user_repo, profile_repo, audit_logger=get_audit_logger())
         project = MagicMock()
         project.organization_id = uuid4()
         proj_repo.get_by_id = AsyncMock(return_value=project)
@@ -440,26 +439,14 @@ class TestOrganizationService:
         result = await service.restore_organization(uuid4())
         assert org.is_active is True
 
-    async def test_delete_organization_success(self, svc):
-        """Branch: org found → delete called"""
-        service, org_repo, *_ = svc
-        org_id = uuid4()
-        org = MagicMock()
-        org.name = "test-org"
-        org_repo.get_by_id = AsyncMock(return_value=org)
-        org_repo.delete = AsyncMock()
-        await service.delete_organization(org_id)
-        org_repo.delete.assert_awaited_once_with(org_id)
-
-
 # ── NotificationService ───────────────────────────────────────────────────────
 
 class TestNotificationService:
     @pytest.fixture
     def svc(self):
-        from features.notifications.application.use_cases.notification_service import NotificationService
+        from use_case_facades import notification_use_cases
         repo = AsyncMock()
-        return NotificationService(repo, audit_logger=get_audit_logger(), send_notification=send_outbound_notification), repo
+        return notification_use_cases(repo, audit_logger=get_audit_logger(), send_notification=send_outbound_notification), repo
 
     async def test_list_channels_returns_all_types(self, svc):
         """Branch: some channels configured, some not → result has all 3 types"""
@@ -529,9 +516,9 @@ class TestNotificationService:
 class TestManageApiKeys:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.manage_api_keys import ManageApiKeysUseCase
+        from use_case_facades import api_key_use_cases
         repo = AsyncMock()
-        return ManageApiKeysUseCase(repo, audit_logger=get_audit_logger(), api_key_pepper=settings.api_key_pepper), repo
+        return api_key_use_cases(repo, audit_logger=get_audit_logger(), api_key_pepper=settings.api_key_pepper), repo
 
     async def test_validate_key_valid_updates_last_used(self, svc):
         """Branch: active, not expired → update last_used_at"""
@@ -555,10 +542,10 @@ class TestConnectorService:
 
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         conn_repo = AsyncMock()
         registry = MagicMock()
-        return ConnectorService(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
+        return connector_use_cases(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
 
     async def test_register_success(self, svc):
         """Branch: no duplicate → connector created"""
@@ -609,10 +596,10 @@ class TestConnectorService:
 class TestTemplateService:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.template_service import TemplateService
+        from use_case_facades import template_use_cases
         tmpl_repo = AsyncMock()
         prof_repo = AsyncMock()
-        return TemplateService(tmpl_repo, prof_repo, audit_logger=get_audit_logger()), tmpl_repo, prof_repo
+        return template_use_cases(tmpl_repo, prof_repo, audit_logger=get_audit_logger()), tmpl_repo, prof_repo
 
     async def test_create_success(self, svc):
         """Branch: no duplicate, profile exists → template created"""
@@ -659,15 +646,15 @@ class TestTemplateService:
         assert result.name == "new"
 
 
-# ── GetDashboardMetricsUseCase ────────────────────────────────────────────────
+# ── GetDashboardMetrics ────────────────────────────────────────────────
 
 class TestDashboardMetrics:
     @pytest.fixture
     def svc(self):
-        from features.reporting.application.use_cases.get_dashboard_metrics import GetDashboardMetricsUseCase
+        from features.reporting.application.dashboard.get_dashboard_metrics import GetDashboardMetrics
         rel_repo = AsyncMock()
         ver_repo = AsyncMock()
-        return GetDashboardMetricsUseCase(rel_repo, ver_repo), rel_repo, ver_repo
+        return GetDashboardMetrics(rel_repo, ver_repo), rel_repo, ver_repo
 
     async def test_pass_rate_calculated_correctly(self, svc):
         """Branch: mixed verdicts → pass_rate < 100"""
@@ -688,9 +675,9 @@ class TestDashboardMetrics:
 class TestRulesService:
     @pytest.fixture
     def svc(self):
-        from features.admin.application.use_cases.rules_service import RulesService
+        from use_case_facades import rules_use_cases
         repo = AsyncMock()
-        return RulesService(repo), repo
+        return rules_use_cases(repo), repo
 
     async def test_reload_rules_exception_returns_failure(self, svc):
         """Branch: list_all raises → success=False"""
@@ -706,10 +693,10 @@ class TestRulesService:
 class TestManageProfile:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.manage_profile import ManageProfileUseCase
+        from use_case_facades import manage_profile_use_cases
         profile_repo = AsyncMock()
         rule_repo = AsyncMock()
-        return ManageProfileUseCase(profile_repo, rule_repo), profile_repo, rule_repo
+        return manage_profile_use_cases(profile_repo, rule_repo), profile_repo, rule_repo
 
     async def test_update_profile_set_default_unsets_existing(self, svc):
         """Branch: is_default=True, current not default → unset existing"""
@@ -748,9 +735,11 @@ class TestManageProfile:
 
     async def test_update_rule_all_fields(self, svc):
         """Branch: all optional fields provided → all updated"""
-        service, _, rule_repo = svc
+        service, profile_repo, rule_repo = svc
+        from features.verification.domain.verification_profile import VerificationProfile
         from features.verification.domain.verification_rule import VerificationRule
         from shared.domain.enums import SeverityType
+        profile_repo.get_by_id = AsyncMock(return_value=VerificationProfile(id=uuid4(), organization_id=uuid4(), name="p"))
         rule = VerificationRule(profile_id=uuid4(), rule_template="RV01", severity=SeverityType.HIGH)
         rule_repo.get_by_id = AsyncMock(return_value=rule)
         rule_repo.update = AsyncMock(return_value=rule)
@@ -766,22 +755,6 @@ class TestManageProfile:
         assert rule.severity == SeverityType.LOW
         assert rule.display_order == 5
         assert rule.is_active is False
-
-    async def test_reorder_rules_success(self, svc):
-        """Branch: profile found, rules match → display_order updated"""
-        service, profile_repo, rule_repo = svc
-        from features.verification.domain.verification_profile import VerificationProfile
-        from features.verification.domain.verification_rule import VerificationRule
-        from shared.domain.enums import SeverityType
-        p = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="p")
-        rule_id = uuid4()
-        rule = VerificationRule(profile_id=p.id, rule_template="RV01", severity=SeverityType.HIGH)
-        profile_repo.get_by_id = AsyncMock(return_value=p)
-        rule_repo.get_by_id = AsyncMock(return_value=rule)
-        rule_repo.update = AsyncMock(return_value=rule)
-        result = await service.reorder_rules(p.id, [rule_id])
-        assert result[0].display_order == 0
-
 
 # ── AuditLogger ───────────────────────────────────────────────────────────────
 
@@ -821,9 +794,9 @@ class TestLogger:
 class TestCustomRoleService:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.custom_role_service import CustomRoleService
+        from use_case_facades import custom_role_use_cases
         repo = AsyncMock()
-        return CustomRoleService(repo, audit_logger=get_audit_logger()), repo
+        return custom_role_use_cases(repo, audit_logger=get_audit_logger()), repo
 
     async def test_create_success(self, svc):
         """Branch: no duplicate, has permissions → role created"""
@@ -853,17 +826,16 @@ class TestCustomRoleService:
 
 class TestVerificationService:
     @pytest.fixture
-    def svc(self, credential_encryptor):
-        from features.verification.application.use_cases.verification_service import VerificationService
+    def svc(self):
+        from use_case_facades import verification_use_cases
         rel_repo = AsyncMock()
         ver_repo = AsyncMock()
         task_queue = AsyncMock()
-        registry = MagicMock()
-        return VerificationService(rel_repo, ver_repo, task_queue, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger()), rel_repo, ver_repo, task_queue, registry
+        return verification_use_cases(rel_repo, ver_repo, task_queue, audit_logger=get_audit_logger()), rel_repo, ver_repo, task_queue
 
     async def test_launch_success_returns_task_id(self, svc):
         """Branch: valid release with artifacts → task enqueued"""
-        service, rel_repo, _, task_queue, _ = svc
+        service, rel_repo, _, task_queue = svc
         from shared.domain.enums import ReleaseStatus
         release = MagicMock()
         release.status = ReleaseStatus.BORRADOR
@@ -873,20 +845,6 @@ class TestVerificationService:
         task_queue.enqueue_verification_task = AsyncMock(return_value="task-123")
         result = await service.launch_verification(uuid4(), uuid4())
         assert result == "task-123"
-
-    async def test_fetch_artifacts_connector_exception_silent(self, svc):
-        """Branch: connector raises → exception silently caught"""
-        service, rel_repo, _, _, registry = svc
-        release = MagicMock()
-        artifact = MagicMock()
-        artifact.connector_implementation = "JIRA"
-        release.artifacts = [artifact]
-        rel_repo.get_by_id = AsyncMock(return_value=release)
-        conn_impl = AsyncMock()
-        conn_impl.fetch_artifact = AsyncMock(side_effect=Exception("conn error"))
-        registry.get_by_implementation = MagicMock(return_value=conn_impl)
-        result = await service.fetch_artifacts_via_connectors(uuid4())
-        assert result == []
 
     async def test_get_verification_result_wrong_release(self, svc):
         """Branch: result belongs to different release → ValidationError"""
@@ -907,11 +865,11 @@ class TestVerificationService:
 class TestArtifactService:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.artifact_service import ArtifactService
+        from use_case_facades import artifact_use_cases
         art_repo = AsyncMock()
         rel_repo = AsyncMock()
         conn_repo = AsyncMock()
-        return ArtifactService(art_repo, rel_repo, conn_repo, create_registered_connector_registry()), art_repo, rel_repo, conn_repo
+        return artifact_use_cases(art_repo, rel_repo, conn_repo, create_registered_connector_registry()), art_repo, rel_repo, conn_repo
 
     async def test_add_success(self, svc):
         """Branch: release found → artifact saved"""
@@ -951,11 +909,11 @@ class TestArtifactService:
 class TestOrganizationServiceGaps:
     @pytest.fixture
     def svc(self):
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from use_case_facades import project_use_cases
         org_repo = AsyncMock()
         project_repo = AsyncMock()
         user_repo = AsyncMock()
-        return OrganizationService(org_repo, project_repo, user_repo, audit_logger=get_audit_logger()), org_repo, project_repo, user_repo
+        return project_use_cases(project_repo, org_repo, user_repo, audit_logger=get_audit_logger()), org_repo, project_repo, user_repo
 
     async def test_list_accessible_projects(self, svc):
         """Branch: U3 admin sees projects from all orgs aggregated"""
@@ -966,11 +924,10 @@ class TestOrganizationServiceGaps:
 
         org1 = Organization(id=uuid4(), name="o1", slug="o1")
         org2 = Organization(id=uuid4(), name="o2", slug="o2")
-        org_repo.list_all = AsyncMock(return_value=[org1, org2])
 
         p1 = Project(id=uuid4(), name="p1", organization_id=org1.id, description="d", profile_id=uuid4())
         p2 = Project(id=uuid4(), name="p2", organization_id=org2.id, description="d", profile_id=uuid4())
-        project_repo.list_by_organization = AsyncMock(side_effect=[[p1], [p2]])
+        project_repo.list_in_active_organizations = AsyncMock(return_value=[p1, p2])
 
         user_repo.get_by_id = AsyncMock(return_value=_make_user(role=UserRole.U3))
 
@@ -996,10 +953,10 @@ class TestConnectorServiceConfigureWebhook:
 
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         conn_repo = AsyncMock()
         registry = MagicMock()
-        return ConnectorService(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
+        return connector_use_cases(conn_repo, registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), conn_repo, registry
 
     def _connector(self, **overrides):
         from features.connectors.domain.connector_instance import ConnectorInstance
@@ -1024,26 +981,28 @@ class TestConnectorServiceConfigureWebhook:
         assert secret is not None
         assert updated.webhook_secret_encrypted is not None
 
-# ── HandleIncomingWebhookUseCase ────────────────────────────────────────────
+# ── HandleIncomingWebhook ────────────────────────────────────────────
 
 class TestHandleIncomingWebhookUseCase:
     @pytest.fixture
     def uc(self):
-        from features.connectors.application.use_cases.handle_incoming_webhook import HandleIncomingWebhookUseCase
+        from features.connectors.application.webhooks.handle_incoming_webhook import HandleIncomingWebhook
         connector_repo = AsyncMock()
         project_repo = AsyncMock()
         organization_repo = AsyncMock()
         release_service = AsyncMock()
+        artifact_service = AsyncMock()
         verification_service = AsyncMock()
-        use_case = HandleIncomingWebhookUseCase(
+        use_case = HandleIncomingWebhook(
             connector_repository=connector_repo,
             project_repository=project_repo,
             organization_repository=organization_repo,
             release_service=release_service,
+            artifact_service=artifact_service,
             verification_service=verification_service,
             credential_encryptor=FernetCredentialEncryptor(_VALID_FERNET_KEY),
         )
-        return use_case, connector_repo, project_repo, organization_repo, release_service, verification_service
+        return use_case, connector_repo, project_repo, organization_repo, release_service, artifact_service, verification_service
 
     def _connector(self, secret_plaintext: bytes = b"s3cr3t", **overrides):
         from features.connectors.domain.connector_instance import ConnectorInstance
@@ -1067,7 +1026,7 @@ class TestHandleIncomingWebhookUseCase:
         return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
 
     async def test_valid_tag_event_creates_release_and_launches_verification(self, uc):
-        use_case, connector_repo, project_repo, organization_repo, release_service, verification_service = uc
+        use_case, connector_repo, project_repo, organization_repo, release_service, artifact_service, verification_service = uc
         from features.organizations.domain.organization import Organization
         from features.projects_releases.domain.release import Release
 
@@ -1084,20 +1043,20 @@ class TestHandleIncomingWebhookUseCase:
             version="1.0.0", created_by=owner_id,
         )
         release_service.create_release = AsyncMock(return_value=release)
-        release_service.add_artifact = AsyncMock()
+        artifact_service.add_artifact = AsyncMock()
         verification_service.launch_verification = AsyncMock(return_value="task-id")
 
         body = b'{"ref_type":"tag","ref":"v1.0.0"}'
         headers = {"X-Hub-Signature-256": self._github_signature("s3cr3t", body), "X-GitHub-Event": "create"}
 
-        result = await use_case.handle_source_control_event(uuid4(), connector.id, body, headers)
+        result = await use_case.execute(uuid4(), connector.id, body, headers)
 
         assert result == release.id
         release_service.create_release.assert_awaited_once()
         _, kwargs = release_service.create_release.call_args
         assert kwargs["version"] == "1.0.0"
         assert kwargs["user_id"] == owner_id
-        release_service.add_artifact.assert_awaited_once()
+        artifact_service.add_artifact.assert_awaited_once()
         verification_service.launch_verification.assert_awaited_once_with(release_id=release.id, requested_by=owner_id)
 
 # ── ConnectorServiceRemaining ─────────────────────────────────────────────────
@@ -1111,10 +1070,10 @@ class TestHandleIncomingWebhookUseCase:
 class TestConnectorServiceTestConnection:
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         connector_repo = AsyncMock()
         connector_registry = MagicMock()
-        return ConnectorService(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
+        return connector_use_cases(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
 
     async def test_test_connection_failure(self, svc):
         """Branch: test_connector_connection exception sets ERROR and raises"""
@@ -1146,10 +1105,10 @@ class TestConnectorServiceTestConnection:
 class TestConnectorServiceBrowse:
     @pytest.fixture
     def svc(self, credential_encryptor):
-        from features.connectors.application.use_cases.connector_service import ConnectorService
+        from use_case_facades import connector_use_cases
         connector_repo = AsyncMock()
         connector_registry = MagicMock()
-        return ConnectorService(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
+        return connector_use_cases(connector_repo, connector_registry, credential_encryptor=credential_encryptor, audit_logger=get_audit_logger(), artifact_probe=HttpConnectorArtifactProbe()), connector_repo, connector_registry
 
     async def test_browse_maps_items_generically_for_clickup(self, svc):
         """The browse mapping is generic per implementation (not Confluence-only):
@@ -1204,12 +1163,12 @@ class TestConnectorServiceBrowse:
 class TestUserServiceMoreGaps:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.user_service import UserService
+        from use_case_facades import user_use_cases
         user_repo = AsyncMock()
         org_repo = AsyncMock()
         from features.identity.infrastructure.gateways.password_hasher import BcryptPasswordHasher
         password_hasher = BcryptPasswordHasher()
-        return UserService(user_repo, org_repo, password_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, password_hasher
+        return user_use_cases(user_repo, org_repo, password_hasher, audit_logger=get_audit_logger()), user_repo, org_repo, password_hasher
 
     async def test_update_global_role_success(self, svc):
         """Branch: update_global_role found updates role"""
@@ -1232,35 +1191,11 @@ class TestUserServiceMoreGaps:
 class TestReleaseServiceFinal:
     @pytest.fixture
     def svc(self):
-        from features.projects_releases.application.use_cases.release_service import CreateReleaseUseCase
+        from use_case_facades import release_use_cases
         release_repo = AsyncMock()
         project_repo = AsyncMock()
         profile_repo = AsyncMock()
-        return CreateReleaseUseCase(release_repo, project_repo, profile_repo, audit_logger=get_audit_logger()), release_repo
-
-    async def test_remove_artifact(self, svc):
-        """Branch: remove_artifact removes artifact from release and deletes"""
-        service, release_repo = svc
-        from features.projects_releases.domain.release import Release
-        from features.projects_releases.domain.artifact import Artifact
-
-        art_id = uuid4()
-        artifact = Artifact(
-            id=art_id, release_id=uuid4(), connector_instance_id=uuid4(),
-            connector_implementation="JIRA", artifact_type="TAREA",
-            external_ref="REF-1",
-        )
-        r = Release(
-            id=artifact.release_id, name="r1", version="1.0", project_id=uuid4(),
-            profile_id=uuid4(), created_by=uuid4(), artifacts=[artifact],
-        )
-        release_repo.get_artifact_by_id = AsyncMock(return_value=artifact)
-        release_repo.get_by_id = AsyncMock(return_value=r)
-        release_repo.update = AsyncMock()
-        release_repo.delete_artifact = AsyncMock()
-
-        await service.remove_artifact(art_id)
-        release_repo.delete_artifact.assert_awaited_once()
+        return release_use_cases(release_repo, project_repo, profile_repo, audit_logger=get_audit_logger()), release_repo
 
 # ── ManageApiKeysGap ──────────────────────────────────────────────────────────
 
@@ -1269,10 +1204,10 @@ class TestReleaseServiceFinal:
 class TestProfileServiceWrappers:
     @pytest.fixture
     def svc(self):
-        from features.verification.application.use_cases.profile_service import ProfileService
+        from use_case_facades import profile_use_cases
         profile_repo = AsyncMock()
         rule_repo = AsyncMock()
-        return ProfileService(profile_repo, rule_repo, audit_logger=get_audit_logger(), schedule_is_valid=croniter.is_valid), profile_repo, rule_repo
+        return profile_use_cases(profile_repo, rule_repo, audit_logger=get_audit_logger(), schedule_is_valid=croniter.is_valid), profile_repo, rule_repo
 
     @pytest.fixture(autouse=True)
     def _patch_audit(self, svc):
@@ -1304,23 +1239,6 @@ class TestProfileServiceWrappers:
 
         result = await service.update_profile(p.id, name="updated-name")
         assert result.name == "updated-name"
-
-    async def test_duplicate_profile_success(self, svc):
-        """Branch: ProfileService.duplicate_profile → delegates"""
-        service, profile_repo, rule_repo = svc
-        from features.verification.domain.verification_profile import VerificationProfile
-        from features.verification.domain.verification_rule import VerificationRule
-        from shared.domain.enums import SeverityType
-
-        rule = VerificationRule(profile_id=uuid4(), rule_template="RV01", severity=SeverityType.HIGH)
-        original = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="orig", rules=[rule])
-        copy = VerificationProfile(id=uuid4(), organization_id=uuid4(), name="copy")
-        profile_repo.get_by_id = AsyncMock(side_effect=[original, copy])
-        profile_repo.create = AsyncMock(return_value=copy)
-        rule_repo.create = AsyncMock(return_value=rule)
-
-        result = await service.duplicate_profile(original.id, "copy")
-        assert result.name == "copy"
 
     async def test_delete_profile_success(self, svc):
         """Branch: ProfileService.delete_profile found → deletes + audits"""
@@ -1386,30 +1304,30 @@ class TestProfileServiceWrappers:
 # A user can belong to more than one organization simultaneously, holding an
 # independent role in each (e.g. ADMIN in org A and OPERATOR in org B). These
 # tests exercise UserService/OrganizationService wired with a real
-# IUserMembershipRepository mock, which is how bootstrap.dependencies wires them in
+# IUserMembershipRepository mock, which is how bootstrap.containers wires them in
 # production. When user_membership_repository is None (legacy fixtures above),
 # behaviour falls back to the pre-multi-org single-organization semantics.
 
 class TestUserServiceMultiOrg:
     @pytest.fixture
     def svc(self):
-        from features.identity.application.use_cases.user_service import UserService
+        from use_case_facades import user_use_cases
         user_repo = AsyncMock()
         org_repo = AsyncMock()
         pw_hasher = MagicMock()
         membership_repo = AsyncMock()
-        service = UserService(user_repo, org_repo, pw_hasher, user_membership_repository=membership_repo, audit_logger=get_audit_logger())
+        service = user_use_cases(user_repo, org_repo, pw_hasher, user_membership_repository=membership_repo, audit_logger=get_audit_logger())
         return service, user_repo, org_repo, pw_hasher, membership_repo
 
     async def test_invite_existing_active_user_to_second_org_adds_membership(self, svc):
-        """An admin of org A can be invited into org B as OPERATOR without disturbing org A."""
+        """A manager of org A can be invited into org B as OPERATOR without disturbing org A."""
         from features.organizations.domain.organization import Organization
         from shared.domain.enums import UserRole
         service, user_repo, org_repo, _, membership_repo = svc
 
         org_a = uuid4()
         org_b = uuid4()
-        existing = _make_user(role=UserRole.U3, organization_id=org_a)
+        existing = _make_user(role=UserRole.U4, organization_id=org_a)
         existing.is_active = True
         existing.activation_token = None
 
@@ -1563,16 +1481,15 @@ class TestUserServiceMultiOrg:
 class TestOrganizationServiceMultiOrg:
     @pytest.fixture
     def svc(self):
-        from features.organizations.application.use_cases.organization_service import OrganizationService
+        from use_case_facades import organization_use_cases
+        from bootstrap.adapters.organizations import OrganizationMembers
         org_repo = AsyncMock()
         project_repo = AsyncMock()
         user_repo = AsyncMock()
         membership_repo = AsyncMock()
-        service = OrganizationService(
+        service = organization_use_cases(
             organization_repository=org_repo,
-            project_repository=project_repo,
-            user_repository=user_repo,
-            user_membership_repository=membership_repo,
+            members=OrganizationMembers(user_repo, membership_repo),
             audit_logger=get_audit_logger(),
         )
         return service, org_repo, project_repo, user_repo, membership_repo

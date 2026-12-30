@@ -47,12 +47,12 @@ export class ProjectService {
     return this.http.get<ProjectOption[]>('/api/v1/projects');
   }
 
-  archive(orgId: string, projectId: string): Observable<unknown> {
-    return this.http.post(`/api/v1/organizations/${orgId}/projects/${projectId}/archive`, {});
+  archive(projectId: string): Observable<unknown> {
+    return this.http.post(`/api/v1/projects/${projectId}/archive`, {});
   }
 
-  unarchive(orgId: string, projectId: string): Observable<unknown> {
-    return this.http.post(`/api/v1/organizations/${orgId}/projects/${projectId}/unarchive`, {});
+  unarchive(projectId: string): Observable<unknown> {
+    return this.http.post(`/api/v1/projects/${projectId}/unarchive`, {});
   }
 
   listProfiles(orgId: string): Observable<ProjectProfile[]> {

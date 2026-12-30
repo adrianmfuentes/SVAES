@@ -86,6 +86,7 @@ jobs:
           ADMIN_PASSWORD: test-password-not-for-production
           ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           API_KEY_PEPPER: ci-test-api-key-pepper-not-for-production
+          ALLOW_PUBLIC_REGISTRATION: "true"
           TEST_POSTGRES_USER: svaes
           TEST_POSTGRES_PASSWORD: svaes
           TEST_POSTGRES_HOST: localhost

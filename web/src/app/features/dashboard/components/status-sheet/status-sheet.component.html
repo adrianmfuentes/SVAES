@@ -24,9 +24,6 @@
           }
         </div>
         <span class="gauge__marker"></span>
-        @if (stats?.ci; as ci) {
-          <span class="gauge__ci" [style.--lo]="ci.lo + '%'" [style.--hi]="ci.hi + '%'"></span>
-        }
       </div>
 
       <ul class="scale" aria-hidden="true">
@@ -37,35 +34,13 @@
           </li>
         }
       </ul>
-      @if (stats; as s) {
-        <dl class="stats">
-          <div class="stats__row">
-            <dt>{{ 'dashboard.stat_ci' | t }}</dt>
-            <dd>{{ s.ci.lo | number: '1.0-0' }}–{{ s.ci.hi | number: '1.0-0' }}%</dd>
-          </div>
-          <div class="stats__row">
-            <dt>{{ 'dashboard.stat_prob' | t }}</dt>
-            <dd>{{ s.prob | number: '1.0-0' }}%</dd>
-          </div>
-          <div class="stats__row">
-            <dt>{{ 'dashboard.stat_next' | t }}</dt>
-            <dd>{{ s.next | number: '1.0-0' }}%</dd>
-          </div>
-          <div class="stats__row">
-            <dt>{{ 'dashboard.stat_needed' | t }}</dt>
-            <dd>
-              @if (s.needed === null) {
-                {{ 'dashboard.needed_far' | t }}
-              } @else if (s.needed === 0) {
-                {{ 'dashboard.needed_done' | t }}
-              } @else {
-                +{{ s.needed | number }}
-              }
-            </dd>
-          </div>
-        </dl>
-        <p class="method">{{ 'dashboard.stat_method' | t }}</p>
-      }
+      <p class="explain">
+        @if (metrics.total_verifications) {
+          {{ 'dashboard.pass_explain' | t: { k: validVerifications, n: metrics.total_verifications } }}
+        } @else {
+          {{ 'dashboard.pass_none' | t }}
+        }
+      </p>
     </section>
 
     <section class="block" aria-labelledby="ruler-title">
@@ -97,7 +72,7 @@
           <span class="legend__n">{{ metrics.total_releases | number }}</span>
         </li>
       </ul>
-      <p class="foot">{{ 'dashboard.verifications_summary' | t: { v: metrics.total_verifications, r: metrics.total_releases } }}</p>
+      <p class="foot">{{ 'dashboard.release_status_explain' | t }}</p>
     </section>
   }
 </section>

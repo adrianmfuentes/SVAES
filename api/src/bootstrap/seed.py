@@ -40,7 +40,7 @@ async def seed_admin_user(settings: Settings) -> None:
 
     async with AsyncSessionLocal() as session:
         result = await session.execute(
-            select(UserModel).where(UserModel.role == UserRole.U3.value).limit(1)
+            select(UserModel).where(UserModel.is_platform_admin.is_(True)).limit(1)
         )
         existing_admin = result.scalar_one_or_none()
 
@@ -80,7 +80,7 @@ async def seed_admin_user(settings: Settings) -> None:
                 "Email %s is already taken by user id=%s (role=%s). Cannot seed admin.",
                 settings.admin_email,
                 email_taken.id,
-                email_taken.role,
+                "ADMIN" if email_taken.is_platform_admin else email_taken.role,
             )
             return
 
@@ -92,7 +92,8 @@ async def seed_admin_user(settings: Settings) -> None:
             email=settings.admin_email,
             hashed_password=hashed,
             display_name="Administrador",
-            role=UserRole.U3.value,
+            role=UserRole.U2.value,
+            is_platform_admin=True,
             is_active=True,
             created_at=now,
             updated_at=now,

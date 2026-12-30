@@ -1,3 +1,5 @@
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NotificationChannelsService } from './services/notification-channels.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -152,6 +154,27 @@ describe('NotificationChannelsComponent', () => {
       const banner = fixture.nativeElement.querySelector('.error-banner');
       expect(banner).toBeTruthy();
       expect(banner.textContent).toContain('notification_channels.loading_error');
+    });
+
+    it('explains what is missing instead of doing nothing, on save and on test alike', () => {
+      component.forms['SLACK'] = new FormGroup({ webhook_url: new FormControl('', Validators.required) });
+      for (const act of [() => component.save('SLACK'), () => component.sendTest('SLACK')]) {
+        component.forms['SLACK'].markAsUntouched();
+        act();
+        expect(component.showError('SLACK', 'webhook_url')).toBe(true);
+      }
+      component.forms['SLACK'].setValue({ webhook_url: 'https://example.com' });
+      component.sendTest('SLACK');
+      expect(component.saveFirst()).toBe(true);
+    });
+
+    it('pauses a configured channel keeping its settings', () => {
+      component.channels.set([
+        { id: 'ch-1', channel_type: 'SLACK', enabled: true, configured: true, config_data: { webhook_url: 'u' } } as any,
+      ]);
+      const update = vi.spyOn(TestBed.inject(NotificationChannelsService), 'updateChannel').mockReturnValue(of(null as any));
+      component.togglePause('SLACK');
+      expect(update).toHaveBeenCalledWith('ch-1', { channel_type: 'SLACK', enabled: false, config_data: { webhook_url: 'u' } });
     });
 
     it('should keep every form closed until asked, and open only one at a time', () => {

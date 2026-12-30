@@ -26,7 +26,7 @@ class TestGetConnectorForRule:
 
     @pytest.fixture(autouse=True)
     def _import(self):
-        from features.verification.application.rule_results import _get_connector_for_rule
+        from features.verification.application.execution.rule_results import _get_connector_for_rule
         self.fn = _get_connector_for_rule
 
     def _make_rule(self, connector_instance_id=None, params=None):
@@ -61,7 +61,7 @@ class TestEnrichRuleResults:
 
     @pytest.fixture(autouse=True)
     def _import(self):
-        from features.verification.application.rule_results import _enrich_rule_results
+        from features.verification.application.execution.rule_results import _enrich_rule_results
         self.fn = _enrich_rule_results
 
     def _make_rule(self, connector_instance_id=None):

@@ -11,6 +11,7 @@ import { routes } from './app.routes';
 import { SelectivePreloadStrategy } from './core/services/selective-preload.strategy';
 import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { paginationInterceptor } from './core/interceptors/pagination.interceptor';
 import { timeoutInterceptor } from './core/interceptors/timeout.interceptor';
 import { TranslationService } from './core/i18n/translation.service';
 import { firstValueFrom } from 'rxjs';
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withPreloading(SelectivePreloadStrategy), withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
-    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, timeoutInterceptor])),
+    provideHttpClient(withInterceptors([paginationInterceptor, jwtInterceptor, errorInterceptor, timeoutInterceptor])),
     provideAppInitializer(initializeTranslations),
     provideClientHydration(),
   ],

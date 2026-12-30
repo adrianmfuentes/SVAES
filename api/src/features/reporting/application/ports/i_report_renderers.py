@@ -1,12 +1,11 @@
 from typing import Protocol
 
-from features.projects_releases.domain.release import Release
-from features.verification.domain.verification_result import VerificationResult
+from features.reporting.application.ports.i_report_sources import ReportedRelease, ReportedResult
 
 
 class IPdfRenderer(Protocol):
     async def render(
-        self, path: str, result: VerificationResult, release: Release | None, lang: str,
+        self, path: str, result: ReportedResult, release: ReportedRelease | None, lang: str,
     ) -> None: ...
 
 

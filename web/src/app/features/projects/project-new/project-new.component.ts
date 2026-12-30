@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, computed, inject, OnInit, signal, ErrorHandler } from '@angular/core';
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { ProjectProfile, ProjectService } from '../services/project.service';
 @Component({
   selector: 'app-project-new',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './project-new.component.html',
   styleUrls: ['./project-new.component.scss'],
 })

@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, model, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ import { UserProfile } from '../../services/user-profile.service';
 /** Enrol in, or turn off, TOTP two-factor authentication. */
 @Component({
   selector: 'app-two-factor-card',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslatePipe],
   templateUrl: './two-factor-card.component.html',
   styleUrls: ['./two-factor-card.component.scss'],
 })

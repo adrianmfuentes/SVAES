@@ -154,7 +154,7 @@ can be found in section 4.8 of the SRS.
 | Component | Status | Notes |
 |---|---|---|
 | FastAPI Backend | Implemented | `api/src/` — domain, application, infrastructure complete |
-| Celery Worker | Implemented | `api/src/infrastructure/workers/verification_worker.py` — real worker |
+| Celery Worker | Implemented | `api/src/bootstrap/workers/verification_worker.py` — real worker |
 | Rust Engine | Implemented | `engine/src/` — evaluator, aggregator, 10 rules (RV-01…RV-10), parallel evaluation with Rayon |
 | Angular Frontend | Implemented | `web/` — auth (2FA), dashboard, releases, connectors, profiles, admin, i18n ES/EN |
 | Unit Tests | Implemented | `tests/unit/` — 1,238 cases (12 files): services, connectors CE+VL, routers, repositories, use cases, DI factories. Cobertura total: 70% |

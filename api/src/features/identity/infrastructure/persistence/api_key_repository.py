@@ -68,10 +68,10 @@ class SqlAPIKeyRepository(IAPIKeyRepository):
             rows = result.scalars().all()
             return [_model_to_entity(row) for row in rows]
 
-    async def list_by_user(self, user_id: uuid.UUID) -> List[APIKey]:
+    async def list_by_user(self, user_id: uuid.UUID, skip: int = 0, limit: Optional[int] = None) -> List[APIKey]:
         async with AsyncSessionLocal() as session:
             result = await session.execute(
-                select(APIKeyModel).where(APIKeyModel.user_id == user_id)
+                select(APIKeyModel).where(APIKeyModel.user_id == user_id).order_by(APIKeyModel.created_at, APIKeyModel.id).offset(skip).limit(limit)
             )
             rows = result.scalars().all()
             return [_model_to_entity(row) for row in rows]

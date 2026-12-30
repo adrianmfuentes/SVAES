@@ -13,5 +13,5 @@ class IVerificationResultRepository(ABC):
         pass
 
     @abstractmethod
-    async def find_by_release(self, release_id: UUID) -> List[VerificationResult]:
+    async def find_by_release(self, release_id: UUID, skip: int = 0, limit: Optional[int] = None) -> List[VerificationResult]:
         pass

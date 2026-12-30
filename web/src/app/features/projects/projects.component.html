@@ -123,6 +123,9 @@
           maxlength="100"
           autocomplete="off"
         />
+          @if (editTried() && !editName().trim()) {
+            <div class="field-error" role="alert">{{ 'common.field_required' | t }}</div>
+          }
       </div>
 
       <div class="form-group">
@@ -160,8 +163,7 @@
         <button
           class="btn-primary"
           (click)="saveEdit()"
-          [disabled]="editSubmitting() || !editName().trim()"
-          [title]="editSubmitting() ? ('common.disabled_tooltip.operation_in_progress' | t) : ''"
+          [disabled]="editSubmitting()"
         >
           {{ editSubmitting() ? ('common.loading' | t) : ('projects.edit_submit' | t) }}
         </button>

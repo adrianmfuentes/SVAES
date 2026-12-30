@@ -1,4 +1,5 @@
 from collections.abc import Awaitable, Callable
+from shared.domain.exceptions import DuplicateEntityError
 from functools import wraps
 
 from fastapi import HTTPException
@@ -19,7 +20,7 @@ def handle_internal_errors[**P, T](endpoint: Callable[P, Awaitable[T]]) -> Calla
     async def wrapped(*args: P.args, **kwargs: P.kwargs) -> T:
         try:
             return await endpoint(*args, **kwargs)
-        except HTTPException:
+        except (HTTPException, DuplicateEntityError):
             raise
         except Exception as exc:
             raise InternalApiError from exc

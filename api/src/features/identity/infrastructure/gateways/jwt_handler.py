@@ -3,9 +3,9 @@ from typing import Optional, cast, Set
 from uuid import UUID
 import jwt
 from jwt.exceptions import InvalidTokenError
-from features.identity.application.ports.i_token_service import ITokenService, TokenPayload
+from features.identity.application.ports.i_token_issuer import ITokenIssuer, TokenPayload
 
-class JwtHandler(ITokenService):
+class JwtHandler(ITokenIssuer):
     _blacklisted_tokens: Set[str] = set()
 
     def __init__(self, secret: str, algorithm: str = "HS256", access_token_expire_minutes: int = 15, refresh_token_expire_days: int = 30, redis_url: Optional[str] = None) -> None:

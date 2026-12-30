@@ -33,13 +33,13 @@ class TestExportServicePDF:
 
     @pytest.fixture
     def svc(self):
-        from features.reporting.application.use_cases.export_service import ExportService
+        from use_case_facades import export_use_cases
         from features.reporting.infrastructure.gateways.csv_exporter import CsvExporter
         from features.reporting.infrastructure.gateways.pdf_renderer import PdfRenderer
         release_repo = AsyncMock()
         verification_repo = AsyncMock()
         project_repo = AsyncMock()
-        return ExportService(release_repo, verification_repo, project_repo, PdfRenderer(), CsvExporter()), release_repo, verification_repo
+        return export_use_cases(release_repo, verification_repo, project_repo, PdfRenderer(), CsvExporter()), release_repo, verification_repo
 
     async def test_export_pdf_result_not_found_raises(self, svc):
         """Branch: result not found → ValueError"""
@@ -98,13 +98,13 @@ class TestExportServiceCSV:
 
     @pytest.fixture
     def svc(self):
-        from features.reporting.application.use_cases.export_service import ExportService
+        from use_case_facades import export_use_cases
         from features.reporting.infrastructure.gateways.csv_exporter import CsvExporter
         from features.reporting.infrastructure.gateways.pdf_renderer import PdfRenderer
         release_repo = AsyncMock()
         verification_repo = AsyncMock()
         project_repo = AsyncMock()
-        return ExportService(release_repo, verification_repo, project_repo, PdfRenderer(), CsvExporter()), release_repo, verification_repo, project_repo
+        return export_use_cases(release_repo, verification_repo, project_repo, PdfRenderer(), CsvExporter()), release_repo, verification_repo, project_repo
 
     async def test_export_csv_with_releases_and_verifications(self, svc):
         """Branch: project with releases and verification results → populated CSV"""

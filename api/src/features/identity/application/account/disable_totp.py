@@ -1,0 +1,43 @@
+from uuid import UUID
+
+from features.identity.application.ports.i_totp_authenticator import ITotpAuthenticator
+from features.identity.application.ports.i_user_repository import IUserRepository
+from shared.domain.exceptions import ValidationError
+from shared.application.i_audit_logger import IAuditLogger
+from shared.domain.audit import AuditEntry, AuditEvent
+
+
+class DisableTotp:
+    """Desactiva el 2FA tras validar un código."""
+
+    def __init__(
+        self,
+        user_repository: IUserRepository,
+        *,
+        totp_service: ITotpAuthenticator,
+        audit_logger: IAuditLogger,
+    ) -> None:
+        self._user_repo = user_repository
+        self._totp = totp_service
+        self._audit_logger = audit_logger
+
+    async def execute(self, user_id: UUID, code: str) -> None:
+
+        user = await self._user_repo.get_by_id(user_id)
+        if not user or not user.totp_enabled or not user.totp_secret:
+            raise ValidationError("El 2FA no está activado")
+
+        if not self._totp.verify(user.totp_secret, code):
+            raise ValidationError("Código inválido")
+
+        user.totp_enabled = False
+        user.totp_secret = None
+        await self._user_repo.update(user)
+
+        self._audit_logger.log(AuditEntry(
+            event=AuditEvent.TOTP_DISABLED,
+            user_id=user.id,
+            organization_id=user.organization_id,
+            resource_type="user",
+            resource_id=user.id,
+        ))

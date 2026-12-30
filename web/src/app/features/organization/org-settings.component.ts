@@ -1,3 +1,4 @@
+import { ToastService } from '../../core/services/toast.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -21,6 +22,7 @@ export class OrgSettingsComponent implements OnInit {
   private readonly orgService = inject(OrgService);
   private readonly authService = inject(AuthService);
   private readonly ts = inject(TranslationService);
+  private readonly toast = inject(ToastService);
 
   readonly currentUserId = this.authService.getUser()?.id ?? '';
   readonly currentUserRole = this.authService.getUserRole();
@@ -168,6 +170,7 @@ export class OrgSettingsComponent implements OnInit {
   }
 
   confirmTransfer(): void {
+    if (!this.transferTargetId) { this.toast.warning(this.ts.translateInstant('common.disabled_tooltip.no_target')); return; }
     if (!this.transferTargetId || this.transferring()) return;
     this.transferring.set(true);
     this.transferError.set(null);

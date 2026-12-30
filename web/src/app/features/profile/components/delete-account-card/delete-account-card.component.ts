@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../../../shared/ui/focus-invalid/focus-invalid.directive';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { ModalComponent } from '../../../../shared/ui/modal/modal.component';
 /** Account deletion, including the organisation-owner checks. */
 @Component({
   selector: 'app-delete-account-card',
-  imports: [ModalComponent, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [FocusInvalidDirective, ModalComponent, ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './delete-account-card.component.html',
   styleUrls: ['./delete-account-card.component.scss'],
 })

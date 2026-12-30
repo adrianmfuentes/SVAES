@@ -9,7 +9,7 @@
 @include r.form;
 
 .notif-page {
-  max-width: 60rem;
+  max-width: 72rem;
   margin-inline: auto;
 }
 
@@ -26,94 +26,114 @@
 
 .skeleton-list {
   display: grid;
-  gap: 1px;
+  gap: 1rem;
 }
 
 .skeleton-card {
   height: 5.5rem;
 }
 
-// One register of integrations: a row per channel, its settings unfold underneath.
 .channels-grid {
-  @include dash.panel;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
 }
 
 .channel-card {
-  padding: 1.25rem clamp(1rem, 2.5vw, 2rem);
+  @include dash.panel;
 
-  & + & {
-    border-top: 1px solid var(--line);
-  }
-}
-
-.channel-card-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 9rem 8rem;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.5rem;
 
   h2 {
     margin: 0;
-    font-size: var(--fs-base);
+    font-size: var(--fs-lg);
     font-weight: 800;
   }
 }
 
+.channel-card-head {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mono-tile {
+  @include dash.mono;
+
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  font-weight: 700;
+}
+
 .channel-desc {
-  margin: 0.125rem 0 0;
+  margin: 0;
   color: var(--fg-2);
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
+.channel-toggle {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.channel-pause {
+  align-self: stretch;
+}
+
 .status-badge {
   @include r.tag;
-
-  justify-self: start;
 }
 
 .status-configured {
   color: var(--ok);
 }
 
-.channel-panel form {
-  max-width: 36rem;
-  padding-top: 1.25rem;
-}
-
-.toggle-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  margin: 0;
+.email-note {
+  color: var(--fg-2);
   font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  cursor: pointer;
+
+  a {
+    color: var(--accent);
+    font-weight: 700;
+  }
 }
 
-.channel-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1rem;
+.guide {
+  margin: 0 0 1.25rem;
+  padding: 0.875rem 1rem 0.875rem 2.25rem;
+  background: var(--bg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  list-style: decimal;
 }
 
 .btn-danger-ghost:not(:disabled),
 .btn-danger-ghost:hover:not(:disabled) {
-  margin-left: auto;
+  margin-right: auto;
   border-color: var(--bad);
   color: var(--bad);
 }
 
-@media (max-width: 40rem) {
-  .channel-card-header {
-    grid-template-columns: minmax(0, 1fr) auto;
+input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
 
-    .channel-card-title {
-      grid-column: 1 / -1;
-    }
-  }
+.field-error {
+  margin: 0.375rem 0 0;
+  color: var(--bad);
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }

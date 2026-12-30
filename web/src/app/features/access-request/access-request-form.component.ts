@@ -1,3 +1,4 @@
+import { FocusInvalidDirective } from '../../shared/ui/focus-invalid/focus-invalid.directive';
 import { LangToggleComponent } from '../../core/components/lang-toggle/lang-toggle.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,7 +24,7 @@ function generateSlug(name: string): string {
 @Component({
   selector: 'app-access-request-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterModule, TranslatePipe, LangToggleComponent],
   templateUrl: './access-request-form.component.html',
   styleUrl: './access-request-form.component.scss',
 })

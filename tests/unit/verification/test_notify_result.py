@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from features.verification.application.use_cases.notify_result import NotifyResult
+from features.verification.application.results.notify_result import NotifyResult
 from shared.domain.enums import ReleaseStatus, VerdictType
 
 
