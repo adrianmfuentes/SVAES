@@ -8,7 +8,7 @@
 ## Système de Vérification Automatique des Livraisons de Logiciel
 
 Mémoire de fin de licence (TFG) — Licence en Ingénierie Informatique du Logiciel, Université d'Oviedo · 2025/2026 · Note : 10/10
-Mémoire de Master (TFM, en cours) — Master en Ingénierie Web, spécialité Cybersécurité, Université d'Oviedo
+Mémoire de Master (TFM, en cours) — Master en Ingénierie Web, Université d'Oviedo
 
 > **TFM :** _Vérification sémantique des livraisons logicielles via des modèles de langage locaux : extension de SVAES._ Prolongement du TFG ajoutant une vérification sémantique par LLM exécutés en local. La documentation du TFG est conservée comme historique. Voir [docs/tfm](../tfm/README.md).
 

@@ -14,7 +14,7 @@ configurable set of verification rules (RV-01 to RV-10).
 
 The project started as the Final Degree Project (TFG) of **Adrian Martinez Fuentes (UO295454)**
 (Software Engineering, University of Oviedo, EII) and continues as his Master's Thesis (TFM,
-Master in Web Engineering, Cybersecurity specialisation): "Semantic verification of software
+Master in Web Engineering): "Semantic verification of software
 deliveries using local language models: an extension of SVAES".
 
 **There is no real production environment.** All external connectors (GitLab, Jira, etc.)

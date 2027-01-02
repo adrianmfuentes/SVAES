@@ -1,6 +1,6 @@
 # TFM — Verificación semántica con modelos de lenguaje locales
 
-> **Trabajo Fin de Máster (en curso)** — Máster en Ingeniería Web, especialidad Ciberseguridad, Universidad de Oviedo.
+> **Trabajo Fin de Máster (en curso)** — Máster en Ingeniería Web, Universidad de Oviedo.
 > **Título:** *Verificación semántica de entregas software mediante modelos de lenguaje locales: extensión de SVAES.*
 > Autor: Adrián Martínez Fuentes
 

@@ -8,7 +8,7 @@
 ## Automatic Software Delivery Verification System
 
 Final Degree Project (TFG) — Bachelor's Degree in Software Engineering, University of Oviedo · 2025/2026 · Grade: 10/10
-Master's Thesis (TFM, in progress) — Master in Web Engineering, Cybersecurity specialisation, University of Oviedo
+Master's Thesis (TFM, in progress) — Master in Web Engineering, University of Oviedo
 
 > **TFM:** _Semantic verification of software deliveries using local language models: an extension of SVAES._ Continuation of the TFG adding semantic verification with locally-run LLMs. TFG documentation is kept as history. See [docs/tfm](../tfm/README.md).
 

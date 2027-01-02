@@ -90,3 +90,7 @@ sdd/
 .agents/
 .local/
 docs/*-plan.md
+
+# Método y memoria de trabajo: solo local
+/brain/
+/CLAUDE.md
